@@ -151,5 +151,6 @@ class AuthFlowIT extends IntegrationTest {
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(read(page).path("items").findValuesAsString("action")).contains("company.registered");
+        assertThat(read(page).path("items").path(0).path("actorName").asString()).isEqualTo("Admin Draa Mines");
     }
 }

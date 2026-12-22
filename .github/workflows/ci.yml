@@ -22,3 +22,42 @@ jobs:
           cache: maven
       - run: mvn -B verify
         working-directory: backend
+
+  frontend:
+    name: Interface (types, lint, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Docker Compose (démarrage complet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --detach --build --wait --wait-timeout 300
+      - name: Parcours de fumée à travers nginx
+        run: |
+          curl -fsS http://localhost:3000/ > /dev/null
+          curl -fsS -X POST http://localhost:3000/api/v1/auth/register \
+            -H 'Content-Type: application/json' \
+            -d '{"companyName":"Essai CI","companyType":"EMPLOYER","fullName":"Essai","email":"ci@exemple.ma","password":"essai-automatique-123"}' \
+            | grep -q accessToken
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose logs --no-color --tail 200

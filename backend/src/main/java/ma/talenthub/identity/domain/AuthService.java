@@ -3,7 +3,6 @@ package ma.talenthub.identity.domain;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import ma.talenthub.identity.CompanyView;
@@ -83,7 +82,7 @@ public class AuthService {
             return Optional.empty();
         }
         user.recordLogin(clock.instant());
-        audit.record("auth.login", "user", user.getId());
+        audit.recordAs(user.getId(), "auth.login", "user", user.getId());
         return Optional.of(open(user, identity.getTenantId(), Ids.next()).session());
     }
 
@@ -129,7 +128,7 @@ public class AuthService {
         refreshTokens.findTenantIdByTokenHash(hash).ifPresent(tenantId -> tenants.run(tenantId,
                 () -> refreshTokens.findByTokenHash(hash).ifPresent(token -> {
                     refreshTokens.revokeFamily(token.getFamilyId(), clock.instant());
-                    audit.record("auth.logout", "user", token.getUserId(), Map.of());
+                    audit.recordAs(token.getUserId(), "auth.logout", "user", token.getUserId());
                 })));
     }
 

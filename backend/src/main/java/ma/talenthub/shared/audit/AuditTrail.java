@@ -11,6 +11,9 @@ public interface AuditTrail {
 
     void record(String action, String entityType, UUID entityId, Map<String, Object> details);
 
+    /** Quand l'auteur n'est pas encore « connecté » au sens HTTP : inscription, connexion. */
+    void recordAs(UUID actorId, String action, String entityType, UUID entityId);
+
     default void record(String action, String entityType, UUID entityId) {
         record(action, entityType, entityId, Map.of());
     }

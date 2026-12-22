@@ -76,7 +76,8 @@ public class RegistrationService {
             UserAccount admin = users.save(new UserAccount(email, passwordEncoder.encode(command.password()),
                     command.fullName().strip(), Role.COMPANY_ADMIN, command.locale()));
             identities.save(new LoginIdentity(email, admin.getId(), companyId));
-            audit.record("company.registered", "company", company.getId());
+            admin.recordLogin(clock.instant());
+            audit.recordAs(admin.getId(), "company.registered", "company", company.getId());
             events.publishEvent(new CompanyRegistered(companyId, command.locale()));
             return auth.openSession(admin, companyId);
         });

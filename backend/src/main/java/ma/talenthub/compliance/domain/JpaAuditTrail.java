@@ -22,11 +22,21 @@ class JpaAuditTrail implements AuditTrail {
     @Override
     @Transactional
     public void record(String action, String entityType, UUID entityId, Map<String, Object> details) {
-        var user = CurrentUser.fromContext();
+        UUID actor = CurrentUser.fromContext().map(CurrentUser::userId).orElse(null);
+        save(actor, action, entityType, entityId, details);
+    }
+
+    @Override
+    @Transactional
+    public void recordAs(UUID actorId, String action, String entityType, UUID entityId) {
+        save(actorId, action, entityType, entityId, Map.of());
+    }
+
+    private void save(UUID actorId, String action, String entityType, UUID entityId, Map<String, Object> details) {
         HttpServletRequest request = currentRequest();
-        String actorType = user.isPresent() ? "USER" : request != null ? "ANONYMOUS" : "SYSTEM";
-        events.save(new AuditEvent(user.map(CurrentUser::userId).orElse(null), actorType, action, entityType,
-                entityId, request != null ? request.getRemoteAddr() : null, details));
+        String actorType = actorId != null ? "USER" : request != null ? "ANONYMOUS" : "SYSTEM";
+        events.save(new AuditEvent(actorId, actorType, action, entityType, entityId,
+                request != null ? request.getRemoteAddr() : null, details));
     }
 
     private static HttpServletRequest currentRequest() {
