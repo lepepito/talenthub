@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: talenthub
+  profiles:
+    default: api,worker
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:talenthub}
+    username: ${DB_APP_USER:talenthub_app}
+    password: ${DB_APP_PASSWORD:talenthub_app}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:15}
+  flyway:
+    # Les migrations tournent avec le propriétaire du schéma ; l'application, avec un compte limité.
+    url: ${spring.datasource.url}
+    user: ${DB_OWNER_USER:talenthub}
+    password: ${DB_OWNER_PASSWORD:talenthub}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  # Derrière un proxy (nginx) : l'adresse du client vient des en-têtes X-Forwarded-*.
+  forward-headers-strategy: native
+  error:
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+talenthub:
+  security:
+    # Vide = clé aléatoire à chaque démarrage (pratique en développement, à fixer en production).
+    jwt-secret: ${JWT_SECRET:}
+    access-token-ttl: 15m
+    refresh-token-ttl: 14d
+    refresh-reuse-grace: 10s
+    secure-cookies: ${SECURE_COOKIES:false}
+    allowed-origins: ${ALLOWED_ORIGINS:}
+    bcrypt-strength: 12
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    anonymous-per-minute: 120
+    user-per-minute: 600
+    login-per-ip-per-minute: 20
+    login-per-email-per-minute: 5
+    registrations-per-ip-per-hour: 5
+  platform-admin:
+    email: ${PLATFORM_ADMIN_EMAIL:}
+    password: ${PLATFORM_ADMIN_PASSWORD:}

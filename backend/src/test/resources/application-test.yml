@@ -1,0 +1,14 @@
+talenthub:
+  security:
+    jwt-secret: test-secret-only-used-by-automated-tests-000
+    bcrypt-strength: 4
+    refresh-reuse-grace: 0s
+  rate-limit:
+    anonymous-per-minute: 10000
+    user-per-minute: 10000
+    login-per-ip-per-minute: 10000
+    login-per-email-per-minute: 5
+    registrations-per-ip-per-hour: 10000
+logging:
+  level:
+    org.testcontainers: warn
