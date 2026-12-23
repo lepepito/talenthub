@@ -3,7 +3,7 @@ import { Form, useFetcher, useLocation, useNavigation } from 'react-router';
 import { AVAILABILITIES, MAX_CV_BYTES, prefill, type toApplication } from '../lib/application';
 import { messages, type Messages } from '../lib/i18n';
 import { withLang } from '../lib/links';
-import type { Company, CvPreview, Locale, Offer, Question } from '../lib/types';
+import type { Company, CvPreview, Locale, Offer, Profile, Question } from '../lib/types';
 
 export type ApplyResult =
   | { ok: true; email: string }
@@ -15,10 +15,12 @@ interface Props {
   locale: Locale;
   base: string;
   result: ApplyResult | undefined;
+  /** Candidat connecté à son espace : le formulaire est déjà rempli et son CV peut être repris. */
+  profile: Profile | null;
 }
 
 /** Candidature en moins de deux minutes : le CV d'abord, quatre champs, les questions, l'accord. */
-export function ApplyForm({ offer, company, locale, base, result }: Props) {
+export function ApplyForm({ offer, company, locale, base, result, profile }: Props) {
   const t = messages(locale);
   const location = useLocation();
   const navigation = useNavigation();
@@ -58,6 +60,7 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
   }
 
   const values = result?.values;
+  const savedCv = profile?.cv;
   const invalid = new Set(result?.fields);
   const currency = offer.salary?.currency ?? 'MAD';
   const salaryPeriod = offer.salary?.period === 'YEAR' ? t.perYear : t.perMonth;
@@ -72,7 +75,7 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
   return (
     <>
       <h2 id="apply-title">{t.apply}</h2>
-      <p className="muted">{t.applyIntro}</p>
+      <p className="muted">{profile ? t.space.signedInAs(profile.email) : t.applyIntro}</p>
       {result && (
         <div className="alert" role="alert" ref={feedback} tabIndex={-1}>
           {t.errors[result.code] ?? t.errors.default}
@@ -91,12 +94,14 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
       >
         <div className="file-field">
           <label className="file-drop">
-            <span className="file-drop__title">{fileName ?? t.cvTitle}</span>
-            <span className="file-drop__hint">{fileName ? t.cvChange : t.cvHint}</span>
+            <span className="file-drop__title">
+              {fileName ?? (savedCv ? t.space.savedCv(savedCv.filename) : t.cvTitle)}
+            </span>
+            <span className="file-drop__hint">{fileName ? t.cvChange : savedCv ? t.space.savedCvChange : t.cvHint}</span>
             <input
               type="file"
               name="cv"
-              required
+              required={!savedCv}
               accept=".pdf,.docx,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -115,7 +120,7 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
             />
           </label>
           {fileError && <p className="field-error">{fileError}</p>}
-          {result && !fileName && <p className="field-error">{t.cvAgain}</p>}
+          {result && !fileName && !savedCv && <p className="field-error">{t.cvAgain}</p>}
           <p className="file-note muted" role="status">
             {reading ? t.cvReading : filled > 0 ? t.cvFilled : t.cvPrivacy}
           </p>
@@ -123,17 +128,17 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
 
         <div className="row">
           <Field t={t} name="firstName" label={t.firstName} autoComplete="given-name" required maxLength={80}
-            defaultValue={values?.firstName} invalid={invalid} />
+            defaultValue={values?.firstName ?? profile?.firstName} invalid={invalid} />
           <Field t={t} name="lastName" label={t.lastName} autoComplete="family-name" required maxLength={80}
-            defaultValue={values?.lastName} invalid={invalid} />
+            defaultValue={values?.lastName ?? profile?.lastName} invalid={invalid} />
         </div>
         <Field t={t} name="email" type="email" label={t.email} autoComplete="email" required maxLength={254}
-          defaultValue={values?.email} invalid={invalid} dir="ltr" />
+          defaultValue={values?.email ?? profile?.email} invalid={invalid} dir="ltr" />
         <div className="row">
           <Field t={t} name="phone" type="tel" label={t.phone} autoComplete="tel" maxLength={40} optional
-            defaultValue={values?.phone} invalid={invalid} dir="ltr" />
+            defaultValue={values?.phone ?? profile?.phone ?? undefined} invalid={invalid} dir="ltr" />
           <Field t={t} name="city" label={t.city} autoComplete="address-level2" maxLength={80} optional
-            defaultValue={values?.city} invalid={invalid} />
+            defaultValue={values?.city ?? profile?.city ?? undefined} invalid={invalid} />
         </div>
         <div className="row">
           <Field t={t} name="expectedSalary" type="number" inputMode="numeric" min={0} max={10_000_000} optional

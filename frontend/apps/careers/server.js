@@ -23,7 +23,10 @@ app.use(express.static(client, { maxAge: '1h' }));
 app.use((request, response, next) => {
   const nonce = randomBytes(16).toString('base64');
   response.locals.nonce = nonce;
-  const personal = request.path.startsWith('/suivi/') || request.path.startsWith('/mes-donnees/');
+  const personal =
+    request.path.startsWith('/suivi/') ||
+    request.path.startsWith('/mes-donnees/') ||
+    /^(\/[a-z0-9-]+)?\/espace(\/|\.data$|$)/.test(request.path);
   response.set({
     'Content-Security-Policy': [
       "default-src 'self'",

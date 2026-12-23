@@ -233,6 +233,8 @@ export interface ApplicationCard {
   availability: Availability | null;
   /** Un autre profil ressemble à celui-ci : à vérifier. Toujours faux pour un responsable opérationnel. */
   possibleDuplicate: boolean;
+  /** Un message du candidat n'a pas encore été lu. */
+  newMessage: boolean;
 }
 
 export interface Board {
@@ -293,6 +295,7 @@ export type ApplicationEventType =
   | 'REOPENED'
   | 'WITHDRAWN'
   | 'MESSAGE_SENT'
+  | 'CANDIDATE_MESSAGE'
   | 'DUPLICATE_MERGED'
   | 'MERGED_INTO'
   | 'INTERVIEW_PROPOSED'
@@ -310,16 +313,20 @@ export interface ApplicationEvent {
   at: string;
 }
 
-export interface SentMessage {
+/** Un échange avec le candidat ; une réponse (`INBOUND`) n'a ni modèle, ni objet, ni état d'envoi. */
+export interface Message {
   id: string;
+  direction: 'OUTBOUND' | 'INBOUND';
   templateKey: string | null;
-  toEmail: string;
-  subject: string;
+  toEmail: string | null;
+  subject: string | null;
   body: string;
-  status: 'QUEUED' | 'SENT' | 'FAILED';
+  status: 'QUEUED' | 'SENT' | 'FAILED' | null;
   queuedAt: string;
   sentAt: string | null;
   sentBy: string | null;
+  /** Pour une réponse, le moment où l'équipe l'a lue. */
+  readAt: string | null;
 }
 
 export interface Consent {
@@ -372,7 +379,7 @@ export interface ApplicationDetail {
   cvDocumentId: string | null;
   documents: CandidateDocument[];
   events: ApplicationEvent[];
-  messages: SentMessage[];
+  messages: Message[];
   consents: Consent[];
   otherApplications: { id: string; offerId: string; offerTitle: string; status: ApplicationStatus; appliedAt: string }[];
   score: number | null;

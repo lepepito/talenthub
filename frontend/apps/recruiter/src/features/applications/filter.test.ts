@@ -15,6 +15,7 @@ function card(id: string, changes: Partial<ApplicationCard>): ApplicationCard {
     source: 'CAREER_SITE',
     knockoutStatus: 'PASSED',
     possibleDuplicate: false,
+    newMessage: false,
     rejectionReason: null,
     appliedAt: '2026-12-01T10:00:00Z',
     stageChangedAt: '2026-12-01T10:00:00Z',

@@ -15,24 +15,29 @@ export function SiteHeader({ company, locale, base }: { company: Company; locale
         <Link to={home} className="brand">
           {logo ? <img src={logo} alt={company.name} /> : <span>{company.name}</span>}
         </Link>
-        {company.locales.length > 1 && (
-          <nav aria-label={t.languages}>
-            <ul className="languages">
-              {company.locales.map((code) => (
-                <li key={code}>
-                  <Link
-                    to={withLang(location.pathname, code, company.defaultLocale)}
-                    lang={code}
-                    hrefLang={code}
-                    aria-current={code === locale ? 'true' : undefined}
-                  >
-                    {messages(code).languageName}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <div className="site-header__nav">
+          <Link to={withLang(`${base}/espace`, locale, company.defaultLocale)} className="site-header__space">
+            {t.space.nav}
+          </Link>
+          {company.locales.length > 1 && (
+            <nav aria-label={t.languages}>
+              <ul className="languages">
+                {company.locales.map((code) => (
+                  <li key={code}>
+                    <Link
+                      to={withLang(location.pathname, code, company.defaultLocale)}
+                      lang={code}
+                      hrefLang={code}
+                      aria-current={code === locale ? 'true' : undefined}
+                    >
+                      {messages(code).languageName}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
       </div>
     </header>
   );

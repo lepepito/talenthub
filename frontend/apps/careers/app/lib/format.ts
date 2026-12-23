@@ -12,6 +12,17 @@ export function formatDate(value: string, locale: Locale) {
   }).format(date);
 }
 
+/** « 23 décembre, 10:14 », à l'heure du Maroc. */
+export function formatDateTime(value: string, locale: Locale) {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Africa/Casablanca',
+  }).format(new Date(value));
+}
+
 /** « mardi 29 décembre, 14:00 – 15:00 » dans le fuseau demandé. */
 export function formatSlot(start: string, end: string, locale: Locale, timeZone: string) {
   const day = new Intl.DateTimeFormat(intlLocale(locale), {

@@ -11,7 +11,7 @@ import {
   useRouteError,
 } from 'react-router';
 import './lib/context';
-import { messages } from './lib/i18n';
+import { messages, type Messages } from './lib/i18n';
 import { NonceContext } from './lib/nonce';
 import { theme } from './lib/theme';
 import type { Locale } from './lib/types';
@@ -60,6 +60,14 @@ export default function App() {
   return <Outlet />;
 }
 
+/** Ce qui est introuvable, d'après l'adresse demandée. */
+function missingText(pathname: string, t: Messages['notFound']) {
+  if (pathname.startsWith('/suivi/') || pathname.includes('/espace/connexion/')) {
+    return t.link;
+  }
+  return pathname.startsWith('/mes-donnees/') ? t.dataLink : t.offer;
+}
+
 export function ErrorBoundary() {
   const error = useRouteError();
   const { locale } = usePageSettings();
@@ -73,7 +81,7 @@ export function ErrorBoundary() {
   return (
     <main id="contenu" className="container state">
       <h1>{missing ? t.title : status === 429 ? t.busy : t.down}</h1>
-      {missing && <p>{pathname.startsWith('/suivi/') ? t.link : pathname.startsWith('/mes-donnees/') ? t.dataLink : t.offer}</p>}
+      {missing && !/\/espace\/?$/.test(pathname) && <p>{missingText(pathname, t)}</p>}
     </main>
   );
 }

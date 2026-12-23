@@ -116,6 +116,36 @@ export type Availability = 'IMMEDIATE' | 'ONE_MONTH' | 'THREE_MONTHS' | 'LATER';
 /** Ce que la lecture du CV propose pour le formulaire. */
 export type CvPreview = Partial<Record<'firstName' | 'lastName' | 'email' | 'phone' | 'city', string | null>>;
 
+/** Profil du candidat connecté à son espace. */
+export interface Profile {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  city: string | null;
+  locale: Locale;
+  cv: { id: string; filename: string; size: number; uploadedAt: string } | null;
+  talentPool: boolean;
+  retentionMonths: number;
+}
+
+export interface MyApplication {
+  id: string;
+  offerTitle: string;
+  status: PublicStatus;
+  appliedAt: string;
+  updatedAt: string;
+  trackingToken: string;
+}
+
+/** Un échange autour d'une candidature, du point de vue du candidat. */
+export interface ThreadItem {
+  fromCandidate: boolean;
+  subject: string | null;
+  body: string;
+  at: string;
+}
+
 export interface Problem {
   code?: string;
   errors?: { field: string; code: string; message: string }[];

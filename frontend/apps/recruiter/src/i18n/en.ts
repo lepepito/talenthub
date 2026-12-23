@@ -338,6 +338,7 @@ export const en: Messages = {
         reopened: 'Application reopened',
         withdrawn: 'Application withdrawn',
         knockout_overridden: 'Knockout answer accepted',
+        message_received: 'Message received from the candidate',
       },
       candidate: {
         cv_corrected: 'CV reading corrected',
@@ -348,6 +349,9 @@ export const en: Messages = {
         data_downloaded: 'Candidate downloaded their data',
         anonymized: 'Data deleted',
         document_viewed: 'Candidate document opened',
+        signed_in: 'Candidate opened their space',
+        profile_updated: 'Candidate updated their profile',
+        cv_uploaded: 'Candidate added a CV',
       },
       pipeline: {
         updated: 'Job stages changed',
@@ -633,6 +637,7 @@ export const en: Messages = {
     },
     toReview: 'Needs review only',
     needsReview: 'Needs review',
+    newMessage: 'New message',
     sort: {
       label: 'Sort by',
       recent: 'Newest',
@@ -738,7 +743,10 @@ export const en: Messages = {
       openDocument: 'Open',
       answers: 'Answers to questions',
       coverLetter: 'Candidate\'s message',
-      messages: 'Messages sent',
+      messages: 'Messages',
+      replyFrom: 'Reply from {{name}}',
+      unread: 'New',
+      reply: 'Reply',
       noMessages: 'No message yet.',
       history: 'History',
       consents: 'Consents',
@@ -777,6 +785,7 @@ export const en: Messages = {
       REOPENED: 'Reopened',
       WITHDRAWN: 'Withdrawn by the candidate',
       MESSAGE_SENT: 'Message sent: {{subject}}',
+      CANDIDATE_MESSAGE: 'Message received from the candidate',
       WITHDRAWN_ERASED: 'Withdrawn when the data was deleted',
       MESSAGE_SENT_PLAIN: 'Email sent',
       DUPLICATE_MERGED: 'Application of {{date}} ({{source}}) merged into this one',
@@ -815,6 +824,7 @@ export const en: Messages = {
       send: 'Send',
       sent: 'Message on its way',
       noEmail: 'This candidate has no email address.',
+      replySubject: 'Your message about the {{offer}} role',
     },
     addDialog: {
       title: 'Add a candidate',

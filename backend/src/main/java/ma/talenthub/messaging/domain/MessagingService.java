@@ -111,7 +111,9 @@ public class MessagingService implements Messaging {
 
     @Override
     public void markRepliesRead(Collection<UUID> applicationIds, UUID userId) {
-        replies.findByApplicationIdIn(applicationIds).forEach(r -> r.markRead(userId, clock.instant()));
+        if (!applicationIds.isEmpty()) {
+            replies.markRead(applicationIds, userId, clock.instant());
+        }
     }
 
     @Override

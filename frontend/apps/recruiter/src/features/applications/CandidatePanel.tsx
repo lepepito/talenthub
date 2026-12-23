@@ -3,6 +3,7 @@ import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import EventOutlined from '@mui/icons-material/EventOutlined';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import Alert from '@mui/material/Alert';
+import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -41,6 +42,7 @@ import { formatDate, formatDateTime } from '../../i18n/format';
 import { ApplicationInterviews } from '../interviews/ApplicationInterviews';
 import { ScheduleDialog } from '../interviews/ScheduleDialog';
 import { useToast } from '../../ui/Toast';
+import { visuallyHidden } from '../../ui/visuallyHidden';
 import { EvaluationsPanel } from '../evaluations/EvaluationsPanel';
 import { CvPanel } from '../matching/CvPanel';
 import { formatPay, levelName } from '../matching/format';
@@ -48,7 +50,8 @@ import { ScoreMark } from '../matching/ScoreMark';
 import { ScorePanel } from '../matching/ScorePanel';
 import { languageName } from '../offers/labels';
 import { CandidateData } from '../privacy/CandidateData';
-import { ApplicationStatusChip, DuplicateChip } from './badges';
+import { ApplicationStatusChip, DuplicateChip, NewMessageChip } from './badges';
+import { Conversation, unread } from './Conversation';
 import { DuplicatesPanel } from './DuplicatesPanel';
 
 export interface PanelActions {
@@ -56,7 +59,8 @@ export interface PanelActions {
   onClose: () => void;
   onMove: (stageId: string) => void;
   onReject: (reason?: RejectionReason) => void;
-  onMessage: () => void;
+  /** Écrire au candidat ; {@code reply} quand on répond à son message. */
+  onMessage: (reply?: boolean) => void;
   onOpen: (applicationId: string) => void;
 }
 
@@ -119,6 +123,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
   const erased = candidate.anonymized;
   const shownTab: PanelTab = erased ? 'followUp' : tab;
   const open = status === 'ACTIVE' || status === 'HIRED';
+  const newMessage = !erased && application.messages.some(unread);
   // Comparer des profils montre des candidatures d'autres offres : réservé à qui peut écrire.
   const { currentData: duplicates = [] } = useDuplicatesQuery(application.id, {
     skip: !canWrite || erased || status === 'MERGED',
@@ -141,6 +146,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 0.75, color: 'text.secondary' }}>
               <ApplicationStatusChip status={status} />
+              {newMessage && shownTab !== 'followUp' && <NewMessageChip onClick={() => onTab('followUp')} />}
               {duplicates.length > 0 && <DuplicateChip onClick={() => onTab('file')} />}
               <Typography variant="body2">
                 <bdi>{application.offerTitle}</bdi>
@@ -175,7 +181,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             </Button>
           )}
           {canWrite && candidate.email && status !== 'MERGED' && (
-            <Button variant="outlined" startIcon={<MailOutlineRounded />} onClick={onMessage}>
+            <Button variant="outlined" startIcon={<MailOutlineRounded />} onClick={() => onMessage()}>
               {t('applications.panel.write')}
             </Button>
           )}
@@ -212,7 +218,19 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             value={value}
             id={`panel-tab-${value}`}
             aria-controls="panel-content"
-            label={t(`applications.panel.tabs.${value}`)}
+            label={
+              value === 'followUp' && newMessage ? (
+                <Badge color="primary" variant="dot">
+                  {t(`applications.panel.tabs.${value}`)}
+                  <Box component="span" sx={visuallyHidden}>
+                    {' '}
+                    ({t('applications.newMessage')})
+                  </Box>
+                </Badge>
+              ) : (
+                t(`applications.panel.tabs.${value}`)
+              )
+            }
             sx={{ minWidth: 0, px: { xs: 1, sm: 1.5 } }}
           />
         ))}
@@ -387,26 +405,13 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
           <>
             {!erased && (
             <Part title={t('applications.panel.messages')}>
-              {application.messages.length === 0 && (
-                <Typography variant="body2" color="textSecondary">
-                  {t('applications.panel.noMessages')}
-                </Typography>
-              )}
-              {application.messages.map((message) => (
-                <Box component="details" key={message.id} sx={{ '& summary': { cursor: 'pointer' } }}>
-                  <summary>
-                    <Typography component="span" variant="subtitle2" dir="auto">
-                      {message.subject}
-                    </Typography>
-                    <Typography variant="body2" color={message.status === 'FAILED' ? 'error' : 'textSecondary'}>
-                      {t(`applications.panel.messageStatus.${message.status}`)}, {dateTime(message.sentAt ?? message.queuedAt)}
-                    </Typography>
-                  </summary>
-                  <Typography variant="body2" dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', mt: 1 }}>
-                    {message.body}
-                  </Typography>
-                </Box>
-              ))}
+              <Conversation
+                key={application.id}
+                application={application}
+                canWrite={canWrite}
+                onReply={() => onMessage(true)}
+                dateTime={dateTime}
+              />
             </Part>
             )}
 

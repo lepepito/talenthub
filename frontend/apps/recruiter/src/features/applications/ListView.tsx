@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Checkbox from '@mui/material/Checkbox';
 import Paper from '@mui/material/Paper';
@@ -12,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../i18n/format';
 import { Highlight } from '../../ui/Highlight';
 import { ScoreMark } from '../matching/ScoreMark';
-import { ApplicationStatusChip, DuplicateChip, NeedsReviewChip } from './badges';
+import { ApplicationStatusChip, DuplicateChip, NeedsReviewChip, NewMessageChip } from './badges';
 import { daysSince } from './filter';
 import type { ViewProps } from './KanbanView';
 
@@ -77,9 +78,12 @@ export function ListView({ stages, cards, selected, openId, onToggle, onToggleAl
                   <bdi>{stageName(card.stageId)}</bdi>
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                  <ApplicationStatusChip status={card.status} />
-                  {card.knockoutStatus === 'TO_REVIEW' && <NeedsReviewChip />}
-                  {card.possibleDuplicate && <DuplicateChip />}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <ApplicationStatusChip status={card.status} />
+                    {card.newMessage && <NewMessageChip />}
+                    {card.knockoutStatus === 'TO_REVIEW' && <NeedsReviewChip />}
+                    {card.possibleDuplicate && <DuplicateChip />}
+                  </Box>
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>{t(`applications.sources.${card.source}`)}</TableCell>
                 <TableCell>

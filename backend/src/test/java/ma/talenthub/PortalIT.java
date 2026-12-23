@@ -166,6 +166,7 @@ class PortalIT extends IntegrationTest {
                 .doesNotContain("vous a écrit");
 
         send(company, post("/api/v1/applications/" + application + "/messages/read"), null, 204);
+        send(company, post("/api/v1/applications/" + application + "/messages/read"), null, 204);
         assertThat(board(company, offer).path("applications").path(0).path("newMessage").asBoolean()).isFalse();
         send(null, post(thread), body(Map.of("body", "Merci !")), 201);
         assertThat(teamAlerts(company)).isEqualTo(2);

@@ -27,13 +27,6 @@ public class CandidateReply extends TenantOwnedEntity {
         this.body = body;
     }
 
-    void markRead(UUID userId, Instant at) {
-        if (readAt == null) {
-            readAt = at;
-            readBy = userId;
-        }
-    }
-
     void moveTo(UUID candidate) {
         this.candidateId = candidate;
     }

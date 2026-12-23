@@ -106,9 +106,11 @@ public class PortalService implements CandidateSessions {
         CompanyView company = companies.get(TenantContext.require());
         String language = locale == null ? candidate.locale() : locale;
         String name = (candidate.firstName() + " " + candidate.lastName()).strip();
+        // La page s'ouvre dans la langue de l'e-mail.
+        String page = siteUrl(company) + "/espace/connexion/" + token
+                + (language.equals(company.defaultLocale()) ? "" : "?lang=" + language);
         messaging.sendTemplate(Messaging.PORTAL_LOGIN, new Messaging.Envelope(candidate.email(), name, language, null,
-                candidate.id(), Map.of("candidate.firstName", candidate.firstName(),
-                        "loginUrl", siteUrl(company) + "/espace/connexion/" + token), null));
+                candidate.id(), Map.of("candidate.firstName", candidate.firstName(), "loginUrl", page), null));
     }
 
     /** Échange le lien reçu contre une session ; le lien ne resservira pas. */

@@ -39,6 +39,14 @@ Zimbra, Fastmail…). Google Agenda et Microsoft 365 exigent OAuth et ne sont pa
 Le Maroc est revenu à l'heure UTC+0 le 20 septembre 2026 : la machine qui exécute l'application
 doit avoir la base des fuseaux horaires 2026c ou plus récente (JDK 25.0.5 ou mise à jour `tzdata`).
 
+## Espace candidat
+
+Sur le site carrière, « Mon espace » : connexion par un lien envoyé par e-mail (aucun mot de passe),
+suivi des candidatures, profil, CV réutilisé pour postuler, messages avec l'équipe de recrutement et
+demandes de copie ou de suppression des données. En développement, le lien arrive dans Mailpit.
+
+Côté recruteur, un message non lu est signalé sur la carte et dans la fiche du candidat.
+
 ## Recherche
 
 La base de candidats est indexée par Elasticsearch, un index par entreprise :

@@ -56,6 +56,9 @@ a { color: var(--accent-strong); }
 .languages a { display: block; padding: 0.3rem 0.55rem; border-radius: var(--radius); color: var(--muted); text-decoration: none; }
 .languages a:hover { color: var(--ink); }
 .languages a[aria-current] { color: var(--ink); background: var(--paper); font-weight: 600; }
+.site-header__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.site-header__space { font-weight: 600; font-size: 0.95rem; color: var(--accent-strong); text-decoration: none; }
+.site-header__space:hover { text-decoration: underline; }
 
 /* Accueil */
 .hero { background: var(--sheet); border-bottom: 1px solid var(--rule); padding-block: 3rem 2.25rem; }
@@ -221,6 +224,35 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent-strong)
 .notice { border: 1px solid var(--rule); border-inline-start: 4px solid var(--accent); background: var(--paper); border-radius: var(--radius); padding: 0.75rem 1rem; }
 .sheet ul { padding-inline-start: 1.25rem; }
 .sheet > :last-child { margin-bottom: 0; }
+
+/* Espace candidat */
+.narrow { max-width: 30rem; }
+.state .sheet { text-align: start; }
+.state form:not(.sheet) { display: grid; justify-items: center; gap: 0.5rem; }
+.space { max-width: 46rem; padding-block: 2.5rem 4rem; display: grid; gap: 2rem; }
+.space h1 { margin: 0; }
+.space h2 { font-size: 1.25rem; }
+.space__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.space section > p:last-child { margin: 1rem 0 0; }
+.space__signin { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.space .apply-form > button { justify-self: start; }
+.role__status { justify-self: start; font-weight: 600; color: var(--accent-strong); }
+@media (max-width: 30rem) {
+  .space .apply-form > button { justify-self: stretch; }
+}
+input[type='file'] { font: inherit; font-weight: 400; max-width: 100%; }
+
+/* Messages d'une candidature */
+.thread h2 { font-size: 1.15rem; }
+.thread__list { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: 0.75rem; }
+.thread__item { border-inline-start: 3px solid var(--rule); padding-inline-start: 0.85rem; }
+.thread__item--mine { border-inline-start-color: var(--accent); }
+.thread__meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: 0; font-size: 0.88rem; color: var(--muted); }
+.thread__author { font-weight: 700; color: var(--ink); }
+.thread__item summary { cursor: pointer; }
+.thread__body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.25rem 0 0; }
+.thread__form { display: grid; gap: 0.75rem; justify-items: start; }
+.thread__form .field { width: 100%; }
 
 .withdraw summary { cursor: pointer; color: var(--muted); text-decoration: underline; }
 .withdraw[open] { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.25rem; }

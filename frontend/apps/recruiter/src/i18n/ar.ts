@@ -342,6 +342,7 @@ export const ar: Messages = {
         reopened: 'إعادة فتح ترشيح',
         withdrawn: 'سحب ترشيح',
         knockout_overridden: 'قبول جواب إقصائي',
+        message_received: 'رسالة واردة من المترشح',
       },
       candidate: {
         cv_corrected: 'تصحيح قراءة السيرة الذاتية',
@@ -352,6 +353,9 @@ export const ar: Messages = {
         data_downloaded: 'المترشح ينزل معطياته',
         anonymized: 'حذف المعطيات',
         document_viewed: 'فتح وثيقة مترشح',
+        signed_in: 'المترشح يدخل إلى فضائه',
+        profile_updated: 'المترشح يحيّن ملفه',
+        cv_uploaded: 'المترشح يضيف سيرة ذاتية',
       },
       pipeline: {
         updated: 'تغيير مراحل عرض',
@@ -660,6 +664,7 @@ export const ar: Messages = {
     },
     toReview: 'ما يحتاج إلى تحقق فقط',
     needsReview: 'يحتاج إلى تحقق',
+    newMessage: 'رسالة جديدة',
     sort: {
       label: 'الترتيب',
       recent: 'الأحدث',
@@ -797,7 +802,10 @@ export const ar: Messages = {
       openDocument: 'فتح',
       answers: 'أجوبة الأسئلة',
       coverLetter: 'رسالة المترشح',
-      messages: 'الرسائل المرسلة',
+      messages: 'الرسائل',
+      replyFrom: 'رد {{name}}',
+      unread: 'جديد',
+      reply: 'رد',
       noMessages: 'لا رسائل بعد.',
       history: 'السجل',
       consents: 'الموافقات',
@@ -840,6 +848,7 @@ export const ar: Messages = {
       REOPENED: 'أعيد فتحه',
       WITHDRAWN: 'سحبه المترشح',
       MESSAGE_SENT: 'رسالة: {{subject}}',
+      CANDIDATE_MESSAGE: 'وصلت رسالة من المترشح',
       WITHDRAWN_ERASED: 'سُحب عند حذف المعطيات',
       MESSAGE_SENT_PLAIN: 'أُرسلت رسالة',
       DUPLICATE_MERGED: 'دُمج ترشيح {{date}} ({{source}}) مع هذا الترشيح',
@@ -882,6 +891,7 @@ export const ar: Messages = {
       send: 'إرسال',
       sent: 'الرسالة في طريقها',
       noEmail: 'ليس لهذا المترشح بريد إلكتروني.',
+      replySubject: 'رسالتكم بخصوص وظيفة {{offer}}',
     },
     addDialog: {
       title: 'إضافة مترشح',

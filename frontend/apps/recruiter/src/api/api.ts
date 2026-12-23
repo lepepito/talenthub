@@ -268,6 +268,13 @@ export const api = createApi({
       query: ({ id, ...body }) => ({ url: `/applications/${id}/messages`, method: 'POST', body }),
       invalidatesTags: (_result, _error, { id }) => [{ type: 'Application', id }],
     }),
+    markMessagesRead: build.mutation<void, { id: string; offerId: string }>({
+      query: ({ id }) => ({ url: `/applications/${id}/messages/read`, method: 'POST' }),
+      invalidatesTags: (_result, _error, { id, offerId }) => [
+        { type: 'Application', id },
+        { type: 'Board', id: offerId },
+      ],
+    }),
     documentLink: build.mutation<{ url: string }, { applicationId: string; documentId: string }>({
       query: ({ applicationId, documentId }) => `/applications/${applicationId}/documents/${documentId}/link`,
       invalidatesTags: ['Audit'],
@@ -530,6 +537,7 @@ export const {
   useMergeDuplicateMutation,
   useDismissDuplicateMutation,
   useDocumentLinkMutation,
+  useMarkMessagesReadMutation,
   useExportCandidateMutation,
   useEraseCandidateMutation,
   useRetentionQuery,

@@ -10,6 +10,7 @@ import { messages } from '../lib/i18n';
 import { logoPath, withLang } from '../lib/links';
 import { NonceContext } from '../lib/nonce';
 import { jobPosting, jsonForScript, pageMeta } from '../lib/seo';
+import { readProfile, readSession } from '../lib/session.server';
 import { requireSlug, resolveSite, type Site } from '../lib/site.server';
 import type { Offer, Problem } from '../lib/types';
 import type { Route } from './+types/offer';
@@ -26,7 +27,17 @@ async function load(request: Request, params: { company?: string; offer?: string
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const { site, offer } = await load(request, params, context);
-  return { ...site, brandColor: site.company.brandColor, offer };
+  // Un candidat connecté à son espace trouve ses informations déjà remplies.
+  const session = await readSession(request, site.base);
+  const profile = await readProfile(site.company.slug, session, context);
+  return data(
+    { ...site, brandColor: site.company.brandColor, offer, profile },
+    { headers: profile ? { 'Cache-Control': 'private, no-store' } : undefined },
+  );
+}
+
+export function headers({ loaderHeaders }: Route.HeadersArgs) {
+  return loaderHeaders;
 }
 
 export async function action({ request, params, context }: Route.ActionArgs) {
@@ -41,10 +52,11 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   if (cv instanceof File && cv.size > 0) {
     body.set('cv', cv, cv.name);
   }
+  const session = await readSession(request, site.base);
   const response = await callApi(
     `/api/v1/public/companies/${site.company.slug}/offers/${offer.slug}/applications`,
     context,
-    { method: 'POST', body },
+    { method: 'POST', body, headers: session ? { 'X-Candidate-Session': session } : undefined },
   );
   if (response.status === 202) {
     return { ok: true, email: application.email } satisfies ApplyResult;
@@ -88,7 +100,7 @@ export function shouldRevalidate({ formAction, defaultShouldRevalidate }: Should
 }
 
 export default function OfferPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { company, locale, base, origin, offer } = loaderData;
+  const { company, locale, base, origin, offer, profile } = loaderData;
   const t = messages(locale);
   const nonce = useContext(NonceContext);
   const home = withLang(base || '/', locale, company.defaultLocale);
@@ -194,6 +206,7 @@ export default function OfferPage({ loaderData, actionData }: Route.ComponentPro
                 locale={locale}
                 base={base}
                 result={actionData as ApplyResult | undefined}
+                profile={profile}
               />
             </section>
           </div>

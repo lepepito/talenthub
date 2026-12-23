@@ -339,6 +339,7 @@ export const fr = {
         reopened: 'Candidature rouverte',
         withdrawn: 'Candidature retirée',
         knockout_overridden: 'Réponse éliminatoire acceptée',
+        message_received: 'Message reçu du candidat',
       },
       candidate: {
         cv_corrected: 'Lecture du CV corrigée',
@@ -349,6 +350,9 @@ export const fr = {
         data_downloaded: 'Le candidat télécharge ses données',
         anonymized: 'Données supprimées',
         document_viewed: 'Document du candidat ouvert',
+        signed_in: 'Le candidat ouvre son espace',
+        profile_updated: 'Le candidat met à jour son profil',
+        cv_uploaded: 'Le candidat ajoute un CV',
       },
       pipeline: {
         updated: 'Étapes d\'une offre modifiées',
@@ -634,6 +638,7 @@ export const fr = {
     },
     toReview: 'À vérifier seulement',
     needsReview: 'À vérifier',
+    newMessage: 'Nouveau message',
     sort: {
       label: 'Trier par',
       recent: 'Plus récentes',
@@ -739,7 +744,10 @@ export const fr = {
       openDocument: 'Ouvrir',
       answers: 'Réponses aux questions',
       coverLetter: 'Message du candidat',
-      messages: 'Messages envoyés',
+      messages: 'Messages',
+      replyFrom: 'Réponse {{name, de}}',
+      unread: 'Nouveau',
+      reply: 'Répondre',
       noMessages: 'Aucun message pour le moment.',
       history: 'Historique',
       consents: 'Consentements',
@@ -778,6 +786,7 @@ export const fr = {
       REOPENED: 'Rouverte',
       WITHDRAWN: 'Retirée par le candidat',
       MESSAGE_SENT: 'Message envoyé : {{subject}}',
+      CANDIDATE_MESSAGE: 'Message du candidat reçu',
       WITHDRAWN_ERASED: 'Retirée à la suppression des données',
       MESSAGE_SENT_PLAIN: 'E-mail envoyé',
       DUPLICATE_MERGED: 'Candidature du {{date}} ({{source}}) fusionnée avec celle-ci',
@@ -816,6 +825,7 @@ export const fr = {
       send: 'Envoyer',
       sent: 'Message en cours d\'envoi',
       noEmail: 'Ce candidat n\'a pas d\'adresse e-mail.',
+      replySubject: 'Votre message au sujet du poste {{offer}}',
     },
     addDialog: {
       title: 'Ajouter un candidat',

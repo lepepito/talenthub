@@ -1,11 +1,13 @@
-import { data, Form, Link, useNavigation } from 'react-router';
+import { data, Form, Link } from 'react-router';
 import { MeetingCard } from '../components/MeetingCard';
+import { PrivacySection, type PrivacyResult } from '../components/PrivacySection';
 import { SiteHeader } from '../components/SiteHeader';
+import { Thread } from '../components/Thread';
 import { callApi, getJson } from '../lib/api.server';
 import { formatDate } from '../lib/format';
 import { messages } from '../lib/i18n';
 import { withLang } from '../lib/links';
-import type { Company, Locale, Meetings, Tracking } from '../lib/types';
+import type { Company, Locale, Meetings, ThreadItem, Tracking } from '../lib/types';
 import type { Route } from './+types/tracking';
 
 const TOKEN = /^[A-Za-z0-9._-]{20,300}$/;
@@ -20,16 +22,17 @@ function requireToken(value: string | undefined) {
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const token = requireToken(params.token);
-  const [tracking, meetings] = await Promise.all([
+  const [tracking, meetings, thread] = await Promise.all([
     getJson<Tracking>(`/api/v1/public/tracking/${token}`, context),
     getJson<Meetings>(`/api/v1/public/tracking/${token}/interviews`, context),
+    getJson<ThreadItem[]>(`/api/v1/public/tracking/${token}/messages`, context),
   ]);
   const company = await getJson<Company>(`/api/v1/public/companies/${tracking.companySlug}`, context);
   const url = new URL(request.url);
   const lang = url.searchParams.get('lang') as Locale | null;
   const locale = lang && ['fr', 'en', 'ar'].includes(lang) ? lang : tracking.locale;
   const base = url.hostname === company.careerDomain ? '' : `/${company.slug}`;
-  return { tracking, meetings, token, company, locale, base, brandColor: tracking.brandColor };
+  return { tracking, meetings, thread, token, company, locale, base, brandColor: tracking.brandColor };
 }
 
 export async function action({ request, params, context }: Route.ActionArgs) {
@@ -39,6 +42,18 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   if (intent === 'withdraw') {
     const response = await callApi(`${tracking}/withdraw`, context, { method: 'POST' });
     return { failed: !response.ok };
+  }
+  if (intent === 'message') {
+    const response = await callApi(`${tracking}/messages`, context, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ body: String(form.get('body') ?? '') }),
+    });
+    if (response.ok) {
+      return { messageSent: true };
+    }
+    const problem = (await response.json().catch(() => ({}))) as { code?: string };
+    return { messageError: problem.code ?? 'generic' };
   }
   if (intent === 'export' || intent === 'erasure' || intent === 'leave-pool') {
     const response =
@@ -83,14 +98,10 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 export const meta = () => [{ name: 'robots', content: 'noindex, nofollow' }, { title: 'TalentHub' }];
 
 export default function TrackingPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { tracking, meetings, token, company, locale, base } = loaderData;
+  const { tracking, meetings, thread, token, company, locale, base } = loaderData;
   const t = messages(locale).tracking;
   const current = tracking.steps.indexOf(tracking.status);
-  const busy = useNavigation().state !== 'idle';
-  const privacy =
-    actionData && 'privacy' in actionData
-      ? (actionData as { privacy: 'export' | 'erasure' | 'leave-pool'; error?: string })
-      : null;
+  const privacy = actionData && 'privacy' in actionData ? (actionData as PrivacyResult) : null;
   const closed = tracking.status === 'NOT_SELECTED' || tracking.status === 'WITHDRAWN';
 
   return (
@@ -146,39 +157,20 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
             {t.withdrawFailed}
           </p>
         )}
-        <section className="sheet privacy" aria-labelledby="privacy-title">
-          <h2 id="privacy-title">{t.data.title}</h2>
-          <p>{t.data.retention(tracking.companyName, tracking.retentionMonths)}</p>
-          {tracking.talentPool && (
-            <Form method="post" className="privacy__pool">
-              <input type="hidden" name="intent" value="leave-pool" />
-              <span>{t.data.pool}</span>
-              <button type="submit" className="button button--quiet" disabled={busy}>
-                {t.data.leavePool}
-              </button>
-            </Form>
-          )}
-          <Form method="post" className="privacy__actions">
-            <button type="submit" name="intent" value="export" className="button button--quiet" disabled={busy}>
-              {t.data.copy}
-            </button>
-            <button type="submit" name="intent" value="erasure" className="button button--quiet" disabled={busy}>
-              {t.data.erase}
-            </button>
-          </Form>
-          <p className="muted privacy__hint">{t.data.byEmail}</p>
-          {privacy && (
-            <p className={privacy.error ? 'alert' : 'notice'} role={privacy.error ? 'alert' : 'status'}>
-              {privacy.error
-                ? (t.data.errors[privacy.error] ?? t.data.errors.generic)
-                : privacy.privacy === 'export'
-                  ? t.data.sentCopy
-                  : privacy.privacy === 'erasure'
-                    ? t.data.sentErasure
-                    : t.data.leftPool}
-            </p>
-          )}
-        </section>
+        <Thread
+          t={t.messages}
+          items={thread}
+          companyName={tracking.companyName}
+          locale={locale}
+          error={actionData && 'messageError' in actionData ? actionData.messageError : undefined}
+        />
+        <PrivacySection
+          t={t.data}
+          companyName={tracking.companyName}
+          retentionMonths={tracking.retentionMonths}
+          talentPool={tracking.talentPool}
+          result={privacy}
+        />
         {tracking.canWithdraw && (
           <details className="withdraw">
             <summary>{t.withdraw}</summary>

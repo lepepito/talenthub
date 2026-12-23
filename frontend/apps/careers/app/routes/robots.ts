@@ -3,7 +3,7 @@ import type { Route } from './+types/robots';
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url);
-  const lines = ['User-agent: *', 'Allow: /', 'Disallow: /suivi/'];
+  const lines = ['User-agent: *', 'Allow: /', 'Disallow: /suivi/', 'Disallow: /espace', 'Disallow: /*/espace'];
   // Sur le domaine d'une entreprise, son plan de site est à la racine.
   const own = await callApi(`/api/v1/public/companies/by-domain?domain=${encodeURIComponent(url.hostname)}`, context);
   if (own.ok) {

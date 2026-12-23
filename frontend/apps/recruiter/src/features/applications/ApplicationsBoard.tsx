@@ -41,7 +41,7 @@ import { useShortcuts } from './useShortcuts';
 type View = 'kanban' | 'list';
 type OpenDialog =
   | { type: 'reject'; ids: string[]; reason?: RejectionReason }
-  | { type: 'message'; id: string }
+  | { type: 'message'; id: string; reply?: boolean }
   | { type: 'add' }
   | { type: 'help' }
   | null;
@@ -434,7 +434,7 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
             onClose={() => openPanel(null)}
             onMove={(stageId) => void moveTo([openId], stageId)}
             onReject={(reason) => askReject([openId], reason)}
-            onMessage={() => setDialog({ type: 'message', id: openId })}
+            onMessage={(reply) => setDialog({ type: 'message', id: openId, reply })}
             onOpen={openPanel}
           />
         )}
@@ -452,7 +452,9 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
           }}
         />
       )}
-      {dialog?.type === 'message' && <MessageDialog applicationId={dialog.id} onClose={() => setDialog(null)} />}
+      {dialog?.type === 'message' && (
+        <MessageDialog applicationId={dialog.id} reply={dialog.reply} onClose={() => setDialog(null)} />
+      )}
       {dialog?.type === 'add' && (
         <AddCandidateDialog
           offerId={offer.id}

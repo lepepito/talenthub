@@ -37,7 +37,14 @@ export const INTERVIEW_VARIABLES = [
   'interview.reason',
 ].map((name) => `{{${name}}}`);
 
-export function MessageDialog({ applicationId, onClose }: { applicationId: string; onClose: () => void }) {
+interface DialogProps {
+  applicationId: string;
+  /** Réponse à un message du candidat : l'objet est proposé, dans sa langue. */
+  reply?: boolean;
+  onClose: () => void;
+}
+
+export function MessageDialog({ applicationId, reply, onClose }: DialogProps) {
   const { t } = useTranslation();
   const { data: application, error } = useApplicationQuery(applicationId);
   const { data: templates } = useMessageTemplatesQuery();
@@ -47,6 +54,7 @@ export function MessageDialog({ applicationId, onClose }: { applicationId: strin
       {application && templates ? (
         <MessageForm
           application={application}
+          reply={reply}
           // Le message part dans la langue dans laquelle la personne a candidaté.
           // Les messages d'entretien partent avec leurs créneaux depuis « Planifier un entretien ».
           templates={templates.filter((template) => template.locale === application.locale && !template.key.startsWith('interview-'))}
@@ -64,15 +72,18 @@ export function MessageDialog({ applicationId, onClose }: { applicationId: strin
 interface FormProps {
   application: ApplicationDetail;
   templates: MessageTemplate[];
+  reply?: boolean;
   onClose: () => void;
 }
 
-function MessageForm({ application, templates, onClose }: FormProps) {
+function MessageForm({ application, templates, reply, onClose }: FormProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const [send, { isLoading, error }] = useSendMessageMutation();
   const [key, setKey] = useState('');
-  const [subject, setSubject] = useState('');
+  const [subject, setSubject] = useState(() =>
+    reply ? t('applications.messageDialog.replySubject', { lng: application.locale, offer: application.offerTitle }) : '',
+  );
   const [body, setBody] = useState('');
   const template = templates.find((item) => item.key === key);
   const { candidate } = application;
