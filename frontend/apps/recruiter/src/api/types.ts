@@ -24,6 +24,10 @@ export interface Company {
   careerDomain: string | null;
   careerIntro: string | null;
   retentionMonths: number;
+  careerLocales: Locale[];
+  careerTranslations: Partial<Record<Locale, string>>;
+  logoType: string | null;
+  version: number;
 }
 
 export interface Session {
@@ -85,7 +89,15 @@ export interface UpdateUserRequest {
 
 export type UpdateCompanyRequest = Pick<
   Company,
-  'name' | 'defaultLocale' | 'timezone' | 'brandColor' | 'careerDomain' | 'careerIntro' | 'retentionMonths'
+  | 'name'
+  | 'defaultLocale'
+  | 'timezone'
+  | 'brandColor'
+  | 'careerDomain'
+  | 'careerIntro'
+  | 'retentionMonths'
+  | 'careerLocales'
+  | 'careerTranslations'
 >;
 
 export type OfferStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED' | 'ARCHIVED';
@@ -164,3 +176,208 @@ export type OfferData = Omit<
   Offer,
   'id' | 'slug' | 'status' | 'publishedAt' | 'closedAt' | 'createdAt' | 'updatedAt' | 'version'
 > & { version?: number };
+
+export type ApplicationStatus = 'ACTIVE' | 'HIRED' | 'REJECTED' | 'WITHDRAWN';
+export type StageKind = 'SCREENING' | 'PHONE' | 'TEST' | 'INTERVIEW' | 'OFFER' | 'HIRED' | 'OTHER';
+export type AutoAdvance = 'NONE' | 'KNOCKOUT_PASSED';
+export type ApplicationSource = 'CAREER_SITE' | 'MANUAL' | 'REFERRAL' | 'JOB_BOARD' | 'SOCIAL_NETWORK' | 'AGENCY';
+export type KnockoutStatus = 'PASSED' | 'TO_REVIEW' | 'OVERRIDDEN' | 'CONFIRMED';
+export type RejectionReason =
+  | 'MISSING_SKILLS'
+  | 'EXPERIENCE'
+  | 'EDUCATION'
+  | 'LANGUAGE'
+  | 'LOCATION'
+  | 'SALARY'
+  | 'KNOCKOUT'
+  | 'NOT_A_FIT'
+  | 'NO_SHOW'
+  | 'POSITION_FILLED'
+  | 'OTHER';
+
+export interface Stage {
+  id: string;
+  name: string;
+  kind: StageKind;
+  position: number;
+  emailTemplate: string | null;
+  autoAdvance: AutoAdvance;
+}
+
+export interface StageInput {
+  id: string | null;
+  name: string;
+  kind: StageKind;
+  emailTemplate: string | null;
+  autoAdvance: AutoAdvance;
+}
+
+export interface ApplicationCard {
+  id: string;
+  candidateId: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  city: string | null;
+  stageId: string;
+  status: ApplicationStatus;
+  source: ApplicationSource;
+  knockoutStatus: KnockoutStatus;
+  rejectionReason: RejectionReason | null;
+  appliedAt: string;
+  stageChangedAt: string;
+}
+
+export interface Board {
+  offerId: string;
+  offerTitle: string;
+  offerStatus: OfferStatus;
+  stages: Stage[];
+  applications: ApplicationCard[];
+}
+
+export interface OfferCounts {
+  offerId: string;
+  total: number;
+  active: number;
+  hired: number;
+}
+
+export interface Candidate {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  phone: string | null;
+  city: string | null;
+  locale: Locale | null;
+  createdAt: string;
+  lastActivityAt: string;
+}
+
+export interface CandidateDocument {
+  id: string;
+  candidateId: string;
+  kind: 'CV' | 'COVER_LETTER' | 'OTHER';
+  filename: string;
+  contentType: string;
+  size: number;
+  uploadedAt: string;
+}
+
+export type ApplicationEventType =
+  | 'RECEIVED'
+  | 'ADDED_MANUALLY'
+  | 'DUPLICATE_ATTEMPT'
+  | 'STAGE_CHANGED'
+  | 'KNOCKOUT_OVERRIDDEN'
+  | 'REJECTED'
+  | 'REOPENED'
+  | 'WITHDRAWN'
+  | 'MESSAGE_SENT';
+
+export interface ApplicationEvent {
+  id: string;
+  type: ApplicationEventType;
+  actorName: string | null;
+  details: Record<string, string>;
+  at: string;
+}
+
+export interface SentMessage {
+  id: string;
+  templateKey: string | null;
+  toEmail: string;
+  subject: string;
+  body: string;
+  status: 'QUEUED' | 'SENT' | 'FAILED';
+  queuedAt: string;
+  sentAt: string | null;
+  sentBy: string | null;
+}
+
+export interface Consent {
+  id: string;
+  purpose: 'APPLICATION' | 'TALENT_POOL' | 'AGENCY_SHARING';
+  applicationId: string | null;
+  textVersion: string;
+  locale: Locale;
+  grantedAt: string;
+  withdrawnAt: string | null;
+}
+
+export interface Answer {
+  questionId: string;
+  label: string;
+  type: QuestionType;
+  value: string;
+}
+
+export interface KnockoutReason {
+  questionId: string;
+  label: string;
+  type: QuestionType;
+  answer: string | null;
+  accepted: string[];
+  minimum: number | null;
+}
+
+export interface ApplicationDetail {
+  id: string;
+  offerId: string;
+  offerTitle: string;
+  stageId: string;
+  stages: Stage[];
+  status: ApplicationStatus;
+  source: ApplicationSource;
+  sourceDetail: string | null;
+  locale: Locale;
+  appliedAt: string;
+  updatedAt: string;
+  knockoutStatus: KnockoutStatus;
+  knockoutReasons: KnockoutReason[];
+  rejectionReason: RejectionReason | null;
+  rejectionComment: string | null;
+  coverLetter: string | null;
+  answers: Answer[];
+  candidate: Candidate;
+  cvDocumentId: string | null;
+  documents: CandidateDocument[];
+  events: ApplicationEvent[];
+  messages: SentMessage[];
+  consents: Consent[];
+  otherApplications: { id: string; offerId: string; offerTitle: string; status: ApplicationStatus; appliedAt: string }[];
+}
+
+export interface ActionResult {
+  updated: number;
+  skipped: number;
+}
+
+export interface NewApplication {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  city: string;
+  source: ApplicationSource;
+  sourceDetail: string;
+  locale: Locale;
+  sendEmail: boolean;
+}
+
+export interface MessageTemplate {
+  key: string;
+  locale: Locale;
+  name: string;
+  subject: string;
+  body: string;
+  system: boolean;
+  customized: boolean;
+}
+
+export interface MessagePreview {
+  subject: string;
+  body: string;
+  unknownVariables: string[];
+}

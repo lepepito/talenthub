@@ -10,7 +10,9 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 2, mb: 3 }}>
       <Box sx={{ flex: '1 1 320px' }}>
-        <Typography variant="h1">{title}</Typography>
+        <Typography variant="h1">
+          <bdi>{title}</bdi>
+        </Typography>
         {description && (
           <Typography color="text.secondary" sx={{ mt: 0.5, maxWidth: 640 }}>
             {description}

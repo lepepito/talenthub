@@ -2,25 +2,40 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery, refreshSession } from './baseQuery';
 import { companyChanged, sessionClosed, sessionOpened } from './session';
 import type {
+  ActionResult,
+  ApplicationDetail,
   AuditEvent,
+  Board,
   Company,
   CreateUserRequest,
   LoginRequest,
+  MessagePreview,
+  MessageTemplate,
+  NewApplication,
   Offer,
+  OfferCounts,
   OfferData,
   OfferStatus,
   Page,
   RegisterRequest,
+  RejectionReason,
   Session,
+  Stage,
+  StageInput,
   UpdateCompanyRequest,
   UpdateUserRequest,
   User,
 } from './types';
 
+/** Après une action sur des candidatures : le tableau de l'offre et leurs fiches sont relus. */
+function changed(offerId: string, ids: string[]) {
+  return [{ type: 'Board' as const, id: offerId }, ...ids.map((id) => ({ type: 'Application' as const, id }))];
+}
+
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -96,6 +111,131 @@ export const api = createApi({
       query: (id) => ({ url: `/offers/${id}`, method: 'DELETE' }),
       invalidatesTags: [{ type: 'Offers', id: 'LIST' }, 'Audit'],
     }),
+    companySite: build.query<{ url: string }, void>({
+      query: () => '/company/site',
+      providesTags: ['Company'],
+    }),
+    uploadLogo: build.mutation<Company, File>({
+      query: (file) => {
+        const body = new FormData();
+        body.set('logo', file);
+        return { url: '/company/logo', method: 'PUT', body };
+      },
+      invalidatesTags: ['Company', 'Audit'],
+    }),
+    removeLogo: build.mutation<Company, void>({
+      query: () => ({ url: '/company/logo', method: 'DELETE' }),
+      invalidatesTags: ['Company', 'Audit'],
+    }),
+
+    board: build.query<Board, string>({
+      query: (offerId) => `/offers/${offerId}/applications`,
+      providesTags: (_result, _error, offerId) => [{ type: 'Board', id: offerId }],
+    }),
+    applicationCounts: build.query<OfferCounts[], string[]>({
+      query: (offerIds) => ({ url: '/applications/counts', params: { offerIds: offerIds.join(',') } }),
+      providesTags: ['Counts'],
+    }),
+    application: build.query<ApplicationDetail, string>({
+      query: (id) => `/applications/${id}`,
+      providesTags: (_result, _error, id) => [{ type: 'Application', id }],
+    }),
+    addApplication: build.mutation<{ id: string }, { offerId: string; data: NewApplication; cv: File | null }>({
+      query: ({ offerId, data, cv }) => {
+        const body = new FormData();
+        body.set('application', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+        if (cv) body.set('cv', cv);
+        return { url: `/offers/${offerId}/applications`, method: 'POST', body };
+      },
+      invalidatesTags: (_result, _error, { offerId }) => [{ type: 'Board', id: offerId }, 'Counts', 'Audit'],
+    }),
+    moveApplications: build.mutation<ActionResult, { offerId: string; ids: string[]; stageId: string }>({
+      query: ({ ids, stageId }) => ({ url: '/applications/move', method: 'POST', body: { ids, stageId } }),
+      invalidatesTags: (_result, _error, { offerId, ids }) => [...changed(offerId, ids), 'Counts', 'Audit'],
+      // Le tableau bouge tout de suite ; il revient en arrière si le serveur refuse.
+      async onQueryStarted({ offerId, ids, stageId }, { dispatch, queryFulfilled }) {
+        const patch = dispatch(
+          api.util.updateQueryData('board', offerId, (board) => {
+            const kind = board.stages.find((s) => s.id === stageId)?.kind;
+            for (const card of board.applications) {
+              if (ids.includes(card.id) && (card.status === 'ACTIVE' || card.status === 'HIRED')) {
+                card.stageId = stageId;
+                card.status = kind === 'HIRED' ? 'HIRED' : 'ACTIVE';
+                card.stageChangedAt = new Date().toISOString();
+              }
+            }
+          }),
+        );
+        await queryFulfilled.catch(patch.undo);
+      },
+    }),
+    rejectApplications: build.mutation<
+      ActionResult,
+      { offerId: string; ids: string[]; reason: RejectionReason; comment: string; sendEmail: boolean }
+    >({
+      query: ({ ids, reason, comment, sendEmail }) => ({
+        url: '/applications/reject',
+        method: 'POST',
+        body: { ids, reason, comment, sendEmail },
+      }),
+      invalidatesTags: (_result, _error, { offerId, ids }) => [...changed(offerId, ids), 'Counts', 'Audit'],
+    }),
+    reviewApplication: build.mutation<void, { offerId: string; id: string; action: 'keep' | 'reopen' }>({
+      query: ({ id, action }) => ({ url: `/applications/${id}/${action}`, method: 'POST' }),
+      invalidatesTags: (_result, _error, { offerId, id }) => [...changed(offerId, [id]), 'Counts', 'Audit'],
+    }),
+    sendMessage: build.mutation<void, { id: string; templateKey?: string; subject?: string; body?: string }>({
+      query: ({ id, ...body }) => ({ url: `/applications/${id}/messages`, method: 'POST', body }),
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'Application', id }],
+    }),
+    documentLink: build.mutation<{ url: string }, { applicationId: string; documentId: string }>({
+      query: ({ applicationId, documentId }) => `/applications/${applicationId}/documents/${documentId}/link`,
+      invalidatesTags: ['Audit'],
+    }),
+
+    pipeline: build.query<Stage[], string>({
+      query: (offerId) => `/offers/${offerId}/pipeline`,
+      providesTags: (_result, _error, offerId) => [{ type: 'Pipeline', id: offerId }],
+    }),
+    savePipeline: build.mutation<Stage[], { offerId: string; stages: StageInput[] }>({
+      query: ({ offerId, stages }) => ({ url: `/offers/${offerId}/pipeline`, method: 'PUT', body: { stages } }),
+      invalidatesTags: (_result, _error, { offerId }) => [
+        { type: 'Pipeline', id: offerId },
+        { type: 'Board', id: offerId },
+        'Audit',
+      ],
+    }),
+    pipelineTemplate: build.query<Stage[], void>({
+      query: () => '/pipeline-template',
+      providesTags: [{ type: 'Pipeline', id: 'TEMPLATE' }],
+    }),
+    savePipelineTemplate: build.mutation<Stage[], StageInput[]>({
+      query: (stages) => ({ url: '/pipeline-template', method: 'PUT', body: { stages } }),
+      invalidatesTags: [{ type: 'Pipeline', id: 'TEMPLATE' }, 'Audit'],
+    }),
+
+    messageTemplates: build.query<MessageTemplate[], void>({
+      query: () => '/message-templates',
+      providesTags: ['Templates'],
+    }),
+    saveMessageTemplate: build.mutation<
+      MessageTemplate,
+      { key: string | null; locale: string; name: string; subject: string; body: string }
+    >({
+      query: ({ key, locale, ...body }) =>
+        key
+          ? { url: `/message-templates/${key}/${locale}`, method: 'PUT', body }
+          : { url: '/message-templates', method: 'POST', body: { locale, ...body } },
+      invalidatesTags: ['Templates', 'Audit'],
+    }),
+    deleteMessageTemplate: build.mutation<void, { key: string; locale: string }>({
+      query: ({ key, locale }) => ({ url: `/message-templates/${key}/${locale}`, method: 'DELETE' }),
+      invalidatesTags: ['Templates', 'Audit'],
+    }),
+    previewMessage: build.mutation<MessagePreview, { subject: string; body: string }>({
+      query: (body) => ({ url: '/message-templates/preview', method: 'POST', body }),
+    }),
+
     auditEvents: build.query<Page<AuditEvent>, { page: number; size: number; action?: string }>({
       query: (params) => ({ url: '/audit-events', params }),
       providesTags: ['Audit'],
@@ -120,4 +260,24 @@ export const {
   useUpdateOfferMutation,
   useOfferActionMutation,
   useDeleteOfferMutation,
+  useCompanySiteQuery,
+  useUploadLogoMutation,
+  useRemoveLogoMutation,
+  useBoardQuery,
+  useApplicationCountsQuery,
+  useApplicationQuery,
+  useAddApplicationMutation,
+  useMoveApplicationsMutation,
+  useRejectApplicationsMutation,
+  useReviewApplicationMutation,
+  useSendMessageMutation,
+  useDocumentLinkMutation,
+  usePipelineQuery,
+  useSavePipelineMutation,
+  usePipelineTemplateQuery,
+  useSavePipelineTemplateMutation,
+  useMessageTemplatesQuery,
+  useSaveMessageTemplateMutation,
+  useDeleteMessageTemplateMutation,
+  usePreviewMessageMutation,
 } = api;

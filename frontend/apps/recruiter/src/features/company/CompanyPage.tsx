@@ -1,14 +1,18 @@
+import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormGroup from '@mui/material/FormGroup';
 import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCompanyQuery, useUpdateCompanyMutation } from '../../api/api';
+import { useCompanyQuery, useCompanySiteQuery, useUpdateCompanyMutation } from '../../api/api';
 import { errorMessage, fieldErrors } from '../../api/errors';
 import type { Company, Locale } from '../../api/types';
 import { useAppSelector } from '../../app/store';
@@ -16,10 +20,13 @@ import { LANGUAGES } from '../../i18n';
 import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
 import { useToast } from '../../ui/Toast';
+import { DefaultPipeline } from '../pipeline/OfferPipeline';
+import { LogoField } from './LogoField';
 
 export function CompanyPage() {
   const { t } = useTranslation();
   const { data: company, isLoading, error } = useCompanyQuery();
+  const isAdmin = useAppSelector((s) => s.auth.user?.role === 'COMPANY_ADMIN');
 
   return (
     <>
@@ -27,6 +34,11 @@ export function CompanyPage() {
       {isLoading && <LinearProgress aria-label={t('common.loading')} />}
       {error && <Alert severity="error">{errorMessage(error, t)}</Alert>}
       {company && <CompanyForm key={company.id} company={company} />}
+      <Box sx={{ maxWidth: 760, mt: 4 }}>
+        <Section title={t('pipeline.defaults')} hint={t('pipeline.defaultsHint')}>
+          <DefaultPipeline readOnly={!isAdmin} />
+        </Section>
+      </Box>
     </>
   );
 }
@@ -36,6 +48,7 @@ function CompanyForm({ company }: { company: Company }) {
   const toast = useToast();
   const isAdmin = useAppSelector((s) => s.auth.user?.role === 'COMPANY_ADMIN');
   const [updateCompany, { isLoading, error }] = useUpdateCompanyMutation();
+  const { data: site } = useCompanySiteQuery();
   const errors = fieldErrors(error, t);
   const [form, setForm] = useState({
     name: company.name,
@@ -46,6 +59,14 @@ function CompanyForm({ company }: { company: Company }) {
     careerIntro: company.careerIntro ?? '',
     retentionMonths: String(company.retentionMonths),
   });
+  const [languages, setLanguages] = useState<Locale[]>(company.careerLocales);
+  const [translations, setTranslations] = useState(company.careerTranslations);
+  const defaultLocale = form.defaultLocale as Locale;
+  // Quand des langues sont choisies, la langue par défaut en fait toujours partie.
+  const selected = languages.length === 0 ? [] : LANGUAGES.map((l) => l.code).filter((c) => c === defaultLocale || languages.includes(c));
+  const introLanguages = LANGUAGES.filter((l) => l.code !== defaultLocale && (selected.length === 0 || selected.includes(l.code)));
+  const toggle = (code: Locale) =>
+    setLanguages((current) => (current.includes(code) ? current.filter((c) => c !== code) : [...current, code]));
   const timeZones = Intl.supportedValuesOf('timeZone');
 
   const set = (name: keyof typeof form) => (e: { target: { value: string } }) =>
@@ -59,12 +80,16 @@ function CompanyForm({ company }: { company: Company }) {
       careerDomain: form.careerDomain || null,
       careerIntro: form.careerIntro || null,
       retentionMonths: Number(form.retentionMonths),
+      careerLocales: selected,
+      careerTranslations: Object.fromEntries(
+        Object.entries(translations).filter(([code, text]) => code !== defaultLocale && text?.trim()),
+      ),
     });
     if (!result.error) toast(t('company.saved'));
   };
 
   return (
-    <Box component="form" onSubmit={(e: FormEvent) => void submit(e)} noValidate sx={{ maxWidth: 640 }}>
+    <Box component="form" onSubmit={(e: FormEvent) => void submit(e)} noValidate sx={{ maxWidth: 760 }}>
       {!isAdmin && (
         <Alert severity="info" sx={{ mb: 2 }}>
           {t('company.adminOnly')}
@@ -100,9 +125,17 @@ function CompanyForm({ company }: { company: Company }) {
         </Section>
 
         <Section title={t('company.career')}>
-          <Typography variant="body2" color="text.secondary">
-            {t('company.slug', { slug: company.slug })}
-          </Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
+            <Typography variant="body2" color="text.secondary">
+              {t('company.slug', { slug: company.slug })}
+            </Typography>
+            {site && (
+              <Button size="small" href={site.url} target="_blank" rel="noreferrer" endIcon={<OpenInNewRounded />}>
+                {t('company.viewSite')}
+              </Button>
+            )}
+          </Box>
+          <LogoField company={company} disabled={!isAdmin} />
           <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
             <Box
               component="input"
@@ -121,14 +154,48 @@ function CompanyForm({ company }: { company: Company }) {
               slotProps={{ htmlInput: { dir: 'ltr', maxLength: 7 } }}
             />
           </Box>
+          <Box component="fieldset" sx={{ border: 0, m: 0, p: 0 }}>
+            <Typography component="legend" variant="subtitle2">
+              {t('company.languages')}
+            </Typography>
+            <FormGroup row>
+              {LANGUAGES.map((language) => (
+                <FormControlLabel
+                  key={language.code}
+                  label={language.label}
+                  control={
+                    <Checkbox
+                      checked={selected.includes(language.code)}
+                      disabled={!isAdmin || (selected.length > 1 && language.code === defaultLocale)}
+                      onChange={() => toggle(language.code)}
+                    />
+                  }
+                />
+              ))}
+            </FormGroup>
+            <Typography variant="body2" color="text.secondary">
+              {t('company.languagesHint')}
+            </Typography>
+          </Box>
           <TextField
             label={t('company.careerIntro')}
             value={form.careerIntro}
             onChange={set('careerIntro')}
             multiline
             minRows={4}
-            slotProps={{ htmlInput: { maxLength: 2000 } }}
+            slotProps={{ htmlInput: { maxLength: 2000, dir: 'auto' } }}
           />
+          {introLanguages.map((language) => (
+            <TextField
+              key={language.code}
+              label={t('company.introIn', { language: language.label })}
+              value={translations[language.code] ?? ''}
+              onChange={(e) => setTranslations((current) => ({ ...current, [language.code]: e.target.value }))}
+              multiline
+              minRows={2}
+              slotProps={{ htmlInput: { maxLength: 2000, dir: 'auto', lang: language.code } }}
+            />
+          ))}
           <TextField
             label={t('company.careerDomain')}
             value={form.careerDomain}

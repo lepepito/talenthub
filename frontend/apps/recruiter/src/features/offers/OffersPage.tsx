@@ -21,7 +21,7 @@ import Typography from '@mui/material/Typography';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { useOffersQuery } from '../../api/api';
+import { useApplicationCountsQuery, useOffersQuery } from '../../api/api';
 import { errorMessage } from '../../api/errors';
 import type { OfferStatus } from '../../api/types';
 import { useAppSelector } from '../../app/store';
@@ -47,6 +47,11 @@ export function OffersPage() {
     ...(status !== 'ALL' && { status }),
     ...(q && { q }),
   });
+
+  const { data: counts = [] } = useApplicationCountsQuery(data?.items.map((offer) => offer.id) ?? [], {
+    skip: !data?.items.length,
+  });
+  const total = (id: string) => counts.find((c) => c.offerId === id)?.total ?? 0;
 
   const update = (name: string, value: string) => {
     setParams((current) => {
@@ -111,6 +116,7 @@ export function OffersPage() {
               <TableCell>{t('offers.columns.location')}</TableCell>
               <TableCell>{t('offers.columns.contract')}</TableCell>
               <TableCell>{t('offers.columns.status')}</TableCell>
+              <TableCell align="right">{t('offers.columns.applications')}</TableCell>
               <TableCell>{t('offers.columns.closesOn')}</TableCell>
             </TableRow>
           </TableHead>
@@ -119,7 +125,7 @@ export function OffersPage() {
               <TableRow key={offer.id} hover>
                 <TableCell sx={{ minWidth: 220 }}>
                   <MuiLink component={Link} to={`/offres/${offer.id}`} underline="hover" sx={{ fontWeight: 650 }}>
-                    {offer.title}
+                    <bdi>{offer.title}</bdi>
                   </MuiLink>
                   {offer.department && (
                     <Typography variant="body2" color="text.secondary">
@@ -139,6 +145,18 @@ export function OffersPage() {
                 <TableCell>
                   <StatusLabel status={offer.status} />
                 </TableCell>
+                <TableCell align="right">
+                  {total(offer.id) > 0 && (
+                    <MuiLink
+                      component={Link}
+                      to={`/offres/${offer.id}?onglet=candidatures`}
+                      aria-label={t('offers.applicationsCount', { count: total(offer.id) })}
+                      sx={{ fontWeight: 650 }}
+                    >
+                      {total(offer.id)}
+                    </MuiLink>
+                  )}
+                </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
                   {offer.closesOn ? formatDate(offer.closesOn, i18n.language) : ''}
                 </TableCell>
@@ -146,7 +164,7 @@ export function OffersPage() {
             ))}
             {data && data.items.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} sx={{ py: 6, textAlign: 'center' }}>
+                <TableCell colSpan={6} sx={{ py: 6, textAlign: 'center' }}>
                   <Typography color="text.secondary">
                     {t(q || status !== 'ALL' ? 'offers.emptyFiltered' : 'offers.empty')}
                   </Typography>

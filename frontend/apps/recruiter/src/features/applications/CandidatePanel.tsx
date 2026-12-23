@@ -1,0 +1,378 @@
+import CloseRounded from '@mui/icons-material/CloseRounded';
+import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
+import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import LinearProgress from '@mui/material/LinearProgress';
+import MuiLink from '@mui/material/Link';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import type { TFunction } from 'i18next';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import {
+  useApplicationQuery,
+  useDocumentLinkMutation,
+  useMessageTemplatesQuery,
+  useReviewApplicationMutation,
+} from '../../api/api';
+import { errorMessage } from '../../api/errors';
+import type { ApplicationDetail, ApplicationEvent, KnockoutReason, MessageTemplate, RejectionReason } from '../../api/types';
+import { useAppSelector } from '../../app/store';
+import { formatDateTime } from '../../i18n/format';
+import { useToast } from '../../ui/Toast';
+import { ApplicationStatusChip } from './badges';
+
+export interface PanelActions {
+  canWrite: boolean;
+  onClose: () => void;
+  onMove: (stageId: string) => void;
+  onReject: (reason?: RejectionReason) => void;
+  onMessage: () => void;
+}
+
+export function CandidatePanel({ applicationId, ...actions }: PanelActions & { applicationId: string }) {
+  const { t } = useTranslation();
+  const { currentData: application, error } = useApplicationQuery(applicationId);
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+      {application ? (
+        <Profile application={application} {...actions} />
+      ) : (
+        <Box sx={{ p: 3 }}>
+          <CloseButton onClose={actions.onClose} />
+          {error ? (
+            <Alert severity="error">{errorMessage(error, t)}</Alert>
+          ) : (
+            <LinearProgress aria-label={t('common.loading')} />
+          )}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <IconButton onClick={onClose} aria-label={t('applications.panel.close')} sx={{ float: 'inline-end' }}>
+      <CloseRounded />
+    </IconButton>
+  );
+}
+
+function Profile({ application, canWrite, onClose, onMove, onReject, onMessage }: PanelActions & { application: ApplicationDetail }) {
+  const { t, i18n } = useTranslation();
+  const toast = useToast();
+  const timeZone = useAppSelector((s) => s.auth.company?.timezone);
+  const { data: templates = [] } = useMessageTemplatesQuery();
+  const [review, { isLoading: reviewing }] = useReviewApplicationMutation();
+  const { candidate, status } = application;
+  const open = status === 'ACTIVE' || status === 'HIRED';
+  const dateTime = (value: string) => formatDateTime(value, i18n.language, timeZone);
+
+  const run = async (action: 'keep' | 'reopen') => {
+    const result = await review({ offerId: application.offerId, id: application.id, action });
+    toast(result.error ? errorMessage(result.error, t) : t(action === 'keep' ? 'applications.kept' : 'applications.reopened'));
+  };
+
+  return (
+    <>
+      <Box component="header" sx={{ px: 3, pt: 2.5, pb: 2, borderBottom: 1, borderColor: 'divider' }}>
+        <CloseButton onClose={onClose} />
+        <Typography id="candidate-name" variant="h2">
+          <bdi>
+            {candidate.firstName} {candidate.lastName}
+          </bdi>
+        </Typography>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 0.75, color: 'text.secondary' }}>
+          <ApplicationStatusChip status={status} />
+          <Typography variant="body2">
+            <bdi>{application.offerTitle}</bdi>
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2, alignItems: 'center' }}>
+          {canWrite && open && (
+            <TextField
+              select
+              label={t('applications.panel.stage')}
+              value={application.stageId}
+              onChange={(e) => onMove(e.target.value)}
+              sx={{ width: { xs: '100%', sm: 220 } }}
+            >
+              {application.stages.map((stage) => (
+                <MenuItem key={stage.id} value={stage.id}>
+                  <bdi>{stage.name}</bdi>
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
+          {canWrite && candidate.email && (
+            <Button variant="outlined" startIcon={<MailOutlineRounded />} onClick={onMessage}>
+              {t('applications.panel.write')}
+            </Button>
+          )}
+          {canWrite && status === 'ACTIVE' && (
+            <Button color="error" onClick={() => onReject()}>
+              {t('applications.reject')}
+            </Button>
+          )}
+          {canWrite && status === 'REJECTED' && (
+            <Button variant="outlined" loading={reviewing} onClick={() => void run('reopen')}>
+              {t('applications.reopen')}
+            </Button>
+          )}
+        </Box>
+      </Box>
+
+      <Box sx={{ px: 3, pb: 4 }}>
+        {application.knockoutStatus === 'TO_REVIEW' && status === 'ACTIVE' && (
+          <Alert severity="warning" sx={{ mt: 2 }}>
+            <Typography variant="subtitle2">{t('applications.panel.knockoutTitle')}</Typography>
+            {application.knockoutReasons.map((reason) => (
+              <Box key={reason.questionId} sx={{ mt: 0.5 }}>
+                <Typography variant="body2">
+                  <bdi>{reason.label}</bdi>
+                </Typography>
+                <Typography variant="body2">{knockoutText(reason, t)}</Typography>
+              </Box>
+            ))}
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              {t('applications.panel.knockoutHint')}
+            </Typography>
+            {canWrite && (
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
+                <Button size="small" variant="contained" loading={reviewing} onClick={() => void run('keep')}>
+                  {t('applications.keep')}
+                </Button>
+                <Button size="small" color="error" onClick={() => onReject('KNOCKOUT')}>
+                  {t('applications.reject')}
+                </Button>
+              </Box>
+            )}
+          </Alert>
+        )}
+        {status === 'REJECTED' && application.rejectionReason && (
+          <Alert severity="info" icon={false} sx={{ mt: 2 }}>
+            {t('applications.panel.rejectedFor', { reason: t(`applications.reasons.${application.rejectionReason}`) })}
+            {application.rejectionComment && (
+              <Typography variant="body2" dir="auto" sx={{ mt: 0.5, whiteSpace: 'pre-wrap' }}>
+                {application.rejectionComment}
+              </Typography>
+            )}
+          </Alert>
+        )}
+
+        <Box sx={{ mt: 2 }}>
+          <Facts
+            facts={[
+            [t('applications.panel.email'), candidate.email && <MuiLink href={`mailto:${candidate.email}`}><bdi>{candidate.email}</bdi></MuiLink>],
+            [t('applications.panel.phone'), candidate.phone && <MuiLink href={`tel:${candidate.phone}`}><bdi dir="ltr">{candidate.phone}</bdi></MuiLink>],
+            [t('applications.panel.city'), candidate.city],
+            [t('applications.panel.source'), [t(`applications.sources.${application.source}`), application.sourceDetail].filter(Boolean).join(', ')],
+            [t('applications.panel.applied'), dateTime(application.appliedAt)],
+            ]}
+          />
+        </Box>
+
+        {application.documents.length > 0 && <Documents application={application} />}
+
+        {application.answers.length > 0 && (
+          <Part title={t('applications.panel.answers')}>
+            <Facts
+              facts={application.answers.map((answer) => [
+                answer.label,
+                answer.type === 'YES_NO' ? t(answer.value === 'yes' ? 'common.yes' : 'common.no') : answer.value,
+              ])}
+            />
+          </Part>
+        )}
+
+        {application.coverLetter && (
+          <Part title={t('applications.panel.coverLetter')}>
+            <Typography dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+              {application.coverLetter}
+            </Typography>
+          </Part>
+        )}
+
+        <Part title={t('applications.panel.messages')}>
+          {application.messages.length === 0 && (
+            <Typography variant="body2" color="text.secondary">
+              {t('applications.panel.noMessages')}
+            </Typography>
+          )}
+          {application.messages.map((message) => (
+            <Box component="details" key={message.id} sx={{ '& summary': { cursor: 'pointer' } }}>
+              <summary>
+                <Typography component="span" variant="subtitle2" dir="auto">
+                  {message.subject}
+                </Typography>
+                <Typography variant="body2" color={message.status === 'FAILED' ? 'error' : 'text.secondary'}>
+                  {t(`applications.panel.messageStatus.${message.status}`)}, {dateTime(message.sentAt ?? message.queuedAt)}
+                </Typography>
+              </summary>
+              <Typography variant="body2" dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', mt: 1 }}>
+                {message.body}
+              </Typography>
+            </Box>
+          ))}
+        </Part>
+
+        <Part title={t('applications.panel.history')}>
+          <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.25 }}>
+            {application.events.map((event) => (
+              <li key={event.id}>
+                <Typography variant="body2" dir="auto">
+                  {eventText(event, templates, i18n.language, t)}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {dateTime(event.at)}
+                  {event.actorName && `, ${t('applications.events.by', { name: event.actorName })}`}
+                </Typography>
+              </li>
+            ))}
+          </Box>
+        </Part>
+
+        {application.consents.length > 0 && (
+          <Part title={t('applications.panel.consents')}>
+            {application.consents.map((consent) => (
+              <Box key={consent.id}>
+                <Typography variant="body2">{t(`applications.panel.purposes.${consent.purpose}`)}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {consent.withdrawnAt
+                    ? t('applications.panel.withdrawnOn', { date: dateTime(consent.withdrawnAt) })
+                    : t('applications.panel.grantedOn', { date: dateTime(consent.grantedAt) })}
+                </Typography>
+              </Box>
+            ))}
+          </Part>
+        )}
+
+        {application.otherApplications.length > 0 && (
+          <Part title={t('applications.panel.others')}>
+            {application.otherApplications.map((other) => (
+              <Box key={other.id} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+                <MuiLink component={Link} to={`/offres/${other.offerId}?candidature=${other.id}`} dir="auto">
+                  {other.offerTitle}
+                </MuiLink>
+                <ApplicationStatusChip status={other.status} />
+              </Box>
+            ))}
+          </Part>
+        )}
+      </Box>
+    </>
+  );
+}
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Box component="section" sx={{ borderTop: 1, borderColor: 'divider', pt: 2, mt: 2.5, display: 'grid', gap: 1.5 }}>
+      <Typography variant="h3">{title}</Typography>
+      {children}
+    </Box>
+  );
+}
+
+/** Liste « intitulé : valeur » ; les valeurs absentes ne prennent pas de place. */
+function Facts({ facts }: { facts: [string, ReactNode][] }) {
+  return (
+    <Box
+      component="dl"
+      sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'minmax(90px, max-content) 1fr' }, columnGap: 2, rowGap: 0.5, m: 0 }}
+    >
+      {facts
+        .filter(([, value]) => value)
+        .map(([label, value], index) => (
+          <Box key={index} sx={{ display: 'contents' }}>
+            <Typography component="dt" variant="body2" color="text.secondary">
+              <bdi>{label}</bdi>
+            </Typography>
+            <Typography component="dd" variant="body2" sx={{ m: 0, overflowWrap: 'anywhere' }}>
+              <bdi>{value}</bdi>
+            </Typography>
+          </Box>
+        ))}
+    </Box>
+  );
+}
+
+function Documents({ application }: { application: ApplicationDetail }) {
+  const { t, i18n } = useTranslation();
+  const toast = useToast();
+  const [getLink, { isLoading }] = useDocumentLinkMutation();
+  const size = new Intl.NumberFormat(i18n.language, { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 0 });
+
+  // Le lien est demandé au moment du clic : chaque ouverture est inscrite au journal.
+  const open = async (documentId: string) => {
+    // L'onglet est ouvert pendant le clic, sinon le navigateur le bloque.
+    const tab = window.open('', '_blank');
+    if (tab) tab.opener = null;
+    const result = await getLink({ applicationId: application.id, documentId });
+    if (result.error) {
+      tab?.close();
+      toast(errorMessage(result.error, t));
+      return;
+    }
+    const url = new URL(result.data.url, window.location.origin).href;
+    if (tab) tab.location.replace(url);
+    else window.location.assign(url);
+  };
+
+  return (
+    <Part title={t('applications.panel.documents')}>
+      {application.documents.map((document) => (
+        <Box key={document.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <DescriptionOutlined color="action" />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="body2" noWrap title={document.filename}>
+              <bdi>{document.filename}</bdi>
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {size.format(Math.max(1, document.size / 1024))}
+            </Typography>
+          </Box>
+          <Button size="small" variant="outlined" disabled={isLoading} onClick={() => void open(document.id)}>
+            {t('applications.panel.openDocument')}
+          </Button>
+        </Box>
+      ))}
+    </Part>
+  );
+}
+
+function knockoutText(reason: KnockoutReason, t: TFunction): string {
+  const yesNo = (value: string) => (reason.type === 'YES_NO' ? t(value === 'yes' ? 'common.yes' : 'common.no') : value);
+  const answer = reason.answer ? yesNo(reason.answer) : t('applications.panel.noAnswer');
+  const expected =
+    reason.minimum !== null
+      ? t('applications.panel.atLeast', { value: reason.minimum })
+      : reason.accepted.map(yesNo).join(', ');
+  return `${t('applications.panel.answered', { answer })}. ${t('applications.panel.expected', { expected })}.`;
+}
+
+function eventText(event: ApplicationEvent, templates: MessageTemplate[], language: string, t: TFunction): string {
+  const { details } = event;
+  switch (event.type) {
+    case 'STAGE_CHANGED':
+      return t(details.rule ? 'applications.events.autoMoved' : 'applications.events.STAGE_CHANGED', {
+        from: details.from,
+        to: details.to,
+      });
+    case 'REJECTED':
+      return t('applications.events.REJECTED', { reason: t(`applications.reasons.${details.reason}`) });
+    case 'MESSAGE_SENT': {
+      const template = templates.find((item) => item.key === details.template && item.locale === language);
+      return t('applications.events.MESSAGE_SENT', { subject: details.subject ?? template?.name ?? details.template });
+    }
+    default:
+      return t(`applications.events.${event.type}`);
+  }
+}

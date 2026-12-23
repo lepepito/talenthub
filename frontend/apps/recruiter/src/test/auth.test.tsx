@@ -28,6 +28,10 @@ const session: Session = {
     careerDomain: null,
     careerIntro: null,
     retentionMonths: 24,
+    careerLocales: [],
+    careerTranslations: {},
+    logoType: null,
+    version: 0,
   },
 };
 

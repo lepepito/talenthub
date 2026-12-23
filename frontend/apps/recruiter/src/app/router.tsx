@@ -26,6 +26,10 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('../features/offers/NewOfferPage')).NewOfferPage }),
       },
       { path: '/offres/:id', lazy: async () => ({ Component: (await import('../features/offers/OfferPage')).OfferPage }) },
+      {
+        path: '/modeles',
+        lazy: async () => ({ Component: (await import('../features/templates/TemplatesPage')).TemplatesPage }),
+      },
       { path: '/equipe', lazy: async () => ({ Component: (await import('../features/team/TeamPage')).TeamPage }) },
       {
         path: '/entreprise',

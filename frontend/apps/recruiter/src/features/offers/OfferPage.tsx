@@ -3,29 +3,39 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useDeleteOfferMutation, useOfferActionMutation, useOfferQuery, useUpdateOfferMutation } from '../../api/api';
 import { errorMessage } from '../../api/errors';
 import type { Offer, OfferData } from '../../api/types';
 import { useAppSelector } from '../../app/store';
 import { formatDate } from '../../i18n/format';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { ApplicationsBoard } from '../applications/ApplicationsBoard';
+import { OfferPipeline } from '../pipeline/OfferPipeline';
 import { PageHeader } from '../../ui/PageHeader';
 import { useToast } from '../../ui/Toast';
 import { OfferEditor } from './OfferEditor';
 import { toForm } from './offerForm';
 import { StatusLabel } from './StatusLabel';
 
+type TabName = 'candidatures' | 'annonce' | 'etapes';
+
 export function OfferPage() {
   const { id = '' } = useParams();
   const { t } = useTranslation();
-  const { data: offer, isLoading, error } = useOfferQuery(id);
+  // « currentData » ne montre jamais l'offre précédente pendant qu'une autre se charge.
+  const { currentData: offer, error } = useOfferQuery(id);
 
-  if (isLoading) return <LinearProgress aria-label={t('common.loading')} />;
-  if (!offer) return <Alert severity="error">{errorMessage(error, t)}</Alert>;
-  return <OfferDetails offer={offer} />;
+  if (!offer) {
+    if (error) return <Alert severity="error">{errorMessage(error, t)}</Alert>;
+    return <LinearProgress aria-label={t('common.loading')} />;
+  }
+  // La clé repart d'un état propre quand on passe d'une offre à une autre.
+  return <OfferDetails key={offer.id} offer={offer} />;
 }
 
 function OfferDetails({ offer }: { offer: Offer }) {
@@ -38,6 +48,11 @@ function OfferDetails({ offer }: { offer: Offer }) {
   const [deleteOffer] = useDeleteOfferMutation();
   const [confirm, setConfirm] = useState<'close' | 'delete' | null>(null);
   const canWrite = role !== 'HIRING_MANAGER';
+  const [params, setParams] = useSearchParams();
+  // Un brouillon s'ouvre sur l'annonce ; ensuite, ce sont les candidatures qui comptent.
+  const tab: TabName =
+    (['candidatures', 'annonce', 'etapes'] as const).find((name) => name === params.get('onglet')) ??
+    (offer.status === 'DRAFT' && !params.has('candidature') ? 'annonce' : 'candidatures');
 
   const save = async (data: OfferData) => {
     const result = await updateOffer({ ...data, id: offer.id });
@@ -73,7 +88,7 @@ function OfferDetails({ offer }: { offer: Offer }) {
 
   const status = offer.status;
   return (
-    <Box sx={{ maxWidth: 760 }}>
+    <Box sx={{ maxWidth: tab === 'candidatures' ? 'none' : 760 }}>
       <PageHeader
         title={offer.title}
         actions={
@@ -105,23 +120,38 @@ function OfferDetails({ offer }: { offer: Offer }) {
         {offer.closesOn && <span>{t('offers.closesOnLabel', { date: formatDate(offer.closesOn, i18n.language) })}</span>}
       </Box>
 
-      <OfferEditor
-        key={offer.version}
-        initial={toForm(offer)}
-        version={offer.version}
-        readOnly={!canWrite || status === 'ARCHIVED'}
-        saving={saving}
-        error={error}
-        onSubmit={(data) => void save(data)}
-        actions={(data, dirty) =>
-          canWrite &&
-          (status === 'DRAFT' || status === 'CLOSED') && (
-            <Button variant="contained" disabled={acting || saving} onClick={() => void publish(data(), dirty)}>
-              {t(status === 'DRAFT' ? 'offers.publish' : 'offers.republish')}
-            </Button>
-          )
-        }
-      />
+      <Tabs
+        value={tab}
+        onChange={(_, value: TabName) => setParams({ onglet: value }, { replace: true })}
+        sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}
+      >
+        <Tab value="candidatures" label={t('applications.tabs.applications')} />
+        <Tab value="annonce" label={t('applications.tabs.ad')} />
+        <Tab value="etapes" label={t('applications.tabs.stages')} />
+      </Tabs>
+
+      {tab === 'candidatures' && <ApplicationsBoard offer={offer} canWrite={canWrite} />}
+      {tab === 'etapes' && <OfferPipeline offerId={offer.id} readOnly={!canWrite || status === 'ARCHIVED'} />}
+      {/* L'éditeur reste monté : changer d'onglet ne doit pas perdre une saisie non enregistrée. */}
+      <Box hidden={tab !== 'annonce'}>
+        <OfferEditor
+          key={offer.version}
+          initial={toForm(offer)}
+          version={offer.version}
+          readOnly={!canWrite || status === 'ARCHIVED'}
+          saving={saving}
+          error={error}
+          onSubmit={(data) => void save(data)}
+          actions={(data, dirty) =>
+            canWrite &&
+            (status === 'DRAFT' || status === 'CLOSED') && (
+              <Button variant="contained" disabled={acting || saving} onClick={() => void publish(data(), dirty)}>
+                {t(status === 'DRAFT' ? 'offers.publish' : 'offers.republish')}
+              </Button>
+            )
+          }
+        />
+      </Box>
 
       {confirm === 'close' && (
         <ConfirmDialog
