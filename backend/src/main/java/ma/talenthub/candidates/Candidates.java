@@ -43,6 +43,12 @@ public interface Candidates {
      */
     void merge(UUID keptId, UUID absorbedId);
 
+    /** Vrai pour un profil qui désigne une personne : identité connue et pas réuni avec un autre. */
+    boolean isSearchable(UUID candidateId);
+
+    /** Ces profils-là, par lots dans l'ordre des identifiants ; {@code after} nul pour commencer. */
+    List<UUID> searchableAfter(UUID after, int limit);
+
     /** Profils à identité connue sans activité depuis cette date (profils absorbés exclus). */
     List<UUID> inactiveSince(Instant cutoff);
 

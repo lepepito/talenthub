@@ -646,3 +646,34 @@ export interface CalendarInfo {
   url: string;
   name: string;
 }
+
+export interface FoundCandidate {
+  candidateId: string;
+  applicationId: string | null;
+  offerId: string | null;
+  offerTitle: string | null;
+  firstName: string;
+  lastName: string;
+  headline: string | null;
+  city: string | null;
+  experienceMonths: number | null;
+  education: 'NONE' | 'BAC' | 'BAC2' | 'BAC3' | 'BAC5' | 'DOCTORATE' | null;
+  availability: Availability | null;
+  languages: string[];
+  skills: string[];
+  matchedSkills: string[];
+  /** Extraits du CV ; les mots trouvés sont entre les caractères U+0002 et U+0003. */
+  excerpts: string[];
+  lastAppliedAt: string | null;
+  applications: number;
+}
+
+export type FacetName = 'skills' | 'cities' | 'availability' | 'experience' | 'education' | 'languages';
+
+export interface SearchResult {
+  total: number;
+  page: number;
+  size: number;
+  results: FoundCandidate[];
+  facets: Record<FacetName, { value: string; count: number }[]>;
+}

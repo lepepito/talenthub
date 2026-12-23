@@ -16,6 +16,9 @@ public interface Applications {
 
     List<ApplicationRef> byOffer(UUID offerId);
 
+    /** Candidatures d'une personne, de la plus récente à la plus ancienne, doublons fusionnés exclus. */
+    List<Candidacy> history(UUID candidateId);
+
     /** Candidatures qui ont ce CV en pièce jointe. */
     List<ApplicationRef> byDocument(UUID documentId);
 

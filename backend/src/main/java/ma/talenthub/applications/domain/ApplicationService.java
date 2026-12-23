@@ -14,10 +14,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import ma.talenthub.offers.QuestionType;
 import ma.talenthub.applications.Activity;
 import ma.talenthub.applications.ApplicationClosed;
 import ma.talenthub.applications.ApplicationReceived;
 import ma.talenthub.applications.ApplicationRef;
+import ma.talenthub.applications.Candidacy;
 import ma.talenthub.applications.ApplicationSource;
 import ma.talenthub.applications.ApplicationStatus;
 import ma.talenthub.applications.Applications;
@@ -166,6 +168,20 @@ public class ApplicationService implements Applications {
     @Transactional(readOnly = true)
     public List<ApplicationRef> byDocument(UUID documentId) {
         return applications.findByCvDocumentId(documentId).stream().map(ApplicationService::ref).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Candidacy> history(UUID candidateId) {
+        return applications.findByCandidateIdOrderByAppliedAtDesc(candidateId).stream()
+                .filter(a -> a.getStatus() != ApplicationStatus.MERGED)
+                .map(a -> new Candidacy(a.getId(), a.getOfferId(), a.getCvDocumentId(), a.getStatus(),
+                        a.getAppliedAt(), a.getAvailability(), a.getCoverLetter(),
+                        // Seules les réponses qui disent quelque chose se cherchent : ni « oui » ni un nombre.
+                        a.getAnswers().stream()
+                                .filter(r -> r.type() == QuestionType.TEXT || r.type() == QuestionType.CHOICE)
+                                .map(Answer::value).toList()))
+                .toList();
     }
 
     static ApplicationRef ref(JobApplication a) {

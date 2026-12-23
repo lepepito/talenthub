@@ -7,6 +7,7 @@ import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import MenuRounded from '@mui/icons-material/MenuRounded';
+import PersonSearchOutlined from '@mui/icons-material/PersonSearchOutlined';
 import WorkOutlineRounded from '@mui/icons-material/WorkOutlineRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -89,6 +90,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const links = [
     { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
+    { to: '/candidats', label: t('nav.candidates'), icon: PersonSearchOutlined, visible: user?.role !== 'HIRING_MANAGER' },
     { to: '/entretiens', label: t('nav.interviews'), icon: EventOutlined, visible: true },
     { to: '/agenda', label: t('nav.agenda'), icon: EventAvailableOutlined, visible: true },
     { to: '/modeles', label: t('nav.templates'), icon: MailOutlineRounded, visible: user?.role !== 'HIRING_MANAGER' },

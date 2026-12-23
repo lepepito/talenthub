@@ -34,6 +34,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.CONFLICT, code, detail);
     }
 
+    public static ApiException unavailable(String code, String detail) {
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, code, detail);
+    }
+
     public static ApiException tooManyRequests(String detail) {
         return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "rate_limit.exceeded", detail);
     }

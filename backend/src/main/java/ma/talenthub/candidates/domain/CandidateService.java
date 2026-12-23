@@ -22,6 +22,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import ma.talenthub.candidates.CandidateContact;
 import ma.talenthub.candidates.CandidateView;
+import ma.talenthub.candidates.CandidatesMerged;
 import ma.talenthub.candidates.Candidates;
 import ma.talenthub.candidates.DocumentContent;
 import ma.talenthub.candidates.DocumentKind;
@@ -30,6 +31,8 @@ import ma.talenthub.shared.Emails;
 import ma.talenthub.shared.storage.FileStorage;
 import ma.talenthub.shared.upload.Uploads;
 import ma.talenthub.shared.web.ApiException;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,15 +46,18 @@ public class CandidateService implements Candidates {
     private final FileStorage storage;
     private final FileTokens tokens;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     CandidateService(CandidateRepository candidates, CandidateDocumentRepository documents,
-            DuplicateDismissalRepository dismissals, FileStorage storage, FileTokens tokens, Clock clock) {
+            DuplicateDismissalRepository dismissals, FileStorage storage, FileTokens tokens, Clock clock,
+            ApplicationEventPublisher events) {
         this.candidates = candidates;
         this.documents = documents;
         this.dismissals = dismissals;
         this.storage = storage;
         this.tokens = tokens;
         this.clock = clock;
+        this.events = events;
     }
 
     @Override
@@ -163,6 +169,21 @@ public class CandidateService implements Candidates {
         }
         kept.absorb(absorbed, now);
         absorbed.redirectTo(keptId, now);
+        events.publishEvent(new CandidatesMerged(keptId, absorbedId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isSearchable(UUID candidateId) {
+        return candidates.findById(candidateId)
+                .filter(c -> !c.isAnonymized() && c.getMergedInto() == null)
+                .isPresent();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UUID> searchableAfter(UUID after, int limit) {
+        return candidates.findSearchableAfter(after == null ? new UUID(0, 0) : after, Limit.of(limit));
     }
 
     @Override

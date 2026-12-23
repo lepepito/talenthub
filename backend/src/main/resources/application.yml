@@ -24,6 +24,13 @@ spring:
     open-in-view: false
     properties:
       hibernate.jdbc.time_zone: UTC
+  elasticsearch:
+    # Moteur de recherche de la CVthèque. En production, activer sa sécurité et renseigner le compte.
+    uris: ${SEARCH_URL:http://localhost:9200}
+    username: ${SEARCH_USERNAME:}
+    password: ${SEARCH_PASSWORD:}
+    connection-timeout: 2s
+    socket-timeout: 30s
   data:
     redis:
       host: ${REDIS_HOST:localhost}

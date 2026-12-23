@@ -1,11 +1,13 @@
 package ma.talenthub;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -113,6 +115,9 @@ class TenantIsolationIT extends IntegrationTest {
         assertThat(apiRoutes()).as("toute route de l'API doit avoir un scénario d'isolation")
                 .isSubsetOf(declared);
 
+        // La fiche de B est bien dans son index, sinon la recherche de A ne prouverait rien.
+        awaitIndexed(b, victim.email());
+
         for (var entry : attacks.entrySet()) {
             String route = entry.getKey();
             Attack attack = entry.getValue();
@@ -158,6 +163,13 @@ class TenantIsolationIT extends IntegrationTest {
         var interview = send(b, request(HttpMethod.GET, "/api/v1/interviews/" + victim.interview()), null, 200);
         assertThat(interview.path("status").asString()).isEqualTo("PROPOSED");
         assertThat(interview.path("slots")).hasSize(1);
+        awaitIndexed(b, victim.email());
+    }
+
+    private void awaitIndexed(Tenant tenant, String email) {
+        await().atMost(Duration.ofSeconds(40)).untilAsserted(() -> assertThat(send(tenant,
+                request(HttpMethod.GET, "/api/v1/search/candidates?q=" + email), null, 200).path("total").asInt())
+                .isEqualTo(1));
     }
 
     private Victim applicationOf(Tenant tenant) throws Exception {
@@ -250,6 +262,10 @@ class TenantIsolationIT extends IntegrationTest {
         attacks.put("DELETE /api/v1/candidates/{candidateId}/personal-data",
                 new Attack("/api/v1/candidates/" + candidature.candidate() + "/personal-data", null, 404));
         attacks.put("GET /api/v1/compliance/retention", new Attack("/api/v1/compliance/retention", null, 200));
+        attacks.put("GET /api/v1/search/candidates",
+                new Attack("/api/v1/search/candidates?q=" + candidature.email(), null, 200));
+        // La reconstruction ne porte que sur son propre index.
+        attacks.put("POST /api/v1/search/reindex", new Attack("/api/v1/search/reindex", null, 202));
         // La purge ne porte que sur sa propre entreprise.
         attacks.put("POST /api/v1/compliance/retention/run",
                 new Attack("/api/v1/compliance/retention/run", null, 200));

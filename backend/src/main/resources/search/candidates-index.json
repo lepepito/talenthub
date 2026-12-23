@@ -1,0 +1,119 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "auto_expand_replicas": "0-1",
+    "analysis": {
+      "char_filter": {
+        "technos": {
+          "type": "mapping",
+          "mappings": [
+            "C++ => cplusplus", "c++ => cplusplus",
+            "C# => csharp", "c# => csharp",
+            ".NET => dotnet", ".Net => dotnet", ".net => dotnet"
+          ]
+        }
+      },
+      "filter": {
+        "elision_fr": { "type": "elision", "articles_case": true, "articles": ["l", "d", "j", "m", "t", "qu", "c", "s", "n"] },
+        "mots_outils": { "type": "stop", "stopwords": ["de", "des", "du", "la", "le", "les", "et", "un", "une", "the", "of", "and", "من", "في", "و"] },
+        "racine_fr": { "type": "stemmer", "language": "light_french" },
+        "possessif_en": { "type": "stemmer", "language": "possessive_english" },
+        "racine_en": { "type": "stemmer", "language": "light_english" },
+        "racine_ar": { "type": "stemmer", "language": "arabic" },
+        "metiers_fr": {
+          "type": "synonym_graph",
+          "synonyms": [
+            "développeur, développeuse, développement, développer",
+            "ingénieur, ingénieure, ingénierie",
+            "comptable, comptabilité",
+            "recruteur, recruteuse, recrutement",
+            "vendeur, vendeuse, vente",
+            "administrateur, administratrice, administration"
+          ]
+        },
+        "metiers_en": {
+          "type": "synonym_graph",
+          "synonyms": ["developer, development", "engineer, engineering", "accountant, accounting", "recruiter, recruitment"]
+        },
+        "metiers_ar": {
+          "type": "synonym_graph",
+          "synonyms": ["مطور, تطوير", "مهندس, هندسة", "محاسب, محاسبة"]
+        }
+      },
+      "analyzer": {
+        "exact": {
+          "type": "custom", "char_filter": ["technos"], "tokenizer": "standard",
+          "filter": ["elision_fr", "lowercase", "decimal_digit", "asciifolding", "arabic_normalization", "mots_outils"]
+        },
+        "francais": {
+          "type": "custom", "char_filter": ["technos"], "tokenizer": "standard",
+          "filter": ["elision_fr", "lowercase", "mots_outils", "racine_fr", "asciifolding"]
+        },
+        "anglais": {
+          "type": "custom", "char_filter": ["technos"], "tokenizer": "standard",
+          "filter": ["possessif_en", "lowercase", "mots_outils", "racine_en"]
+        },
+        "arabe": {
+          "type": "custom", "char_filter": ["technos"], "tokenizer": "standard",
+          "filter": ["lowercase", "decimal_digit", "arabic_normalization", "mots_outils", "racine_ar"]
+        },
+        "francais_recherche": {
+          "type": "custom", "char_filter": ["technos"], "tokenizer": "standard",
+          "filter": ["elision_fr", "lowercase", "mots_outils", "racine_fr", "asciifolding", "metiers_fr"]
+        },
+        "anglais_recherche": {
+          "type": "custom", "char_filter": ["technos"], "tokenizer": "standard",
+          "filter": ["possessif_en", "lowercase", "mots_outils", "racine_en", "metiers_en"]
+        },
+        "arabe_recherche": {
+          "type": "custom", "char_filter": ["technos"], "tokenizer": "standard",
+          "filter": ["lowercase", "decimal_digit", "arabic_normalization", "mots_outils", "racine_ar", "metiers_ar"]
+        }
+      },
+      "normalizer": {
+        "sans_accents": { "type": "custom", "filter": ["lowercase", "asciifolding"] }
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "name": { "type": "text", "analyzer": "exact" },
+      "email": { "type": "keyword", "normalizer": "sans_accents" },
+      "headline": {
+        "type": "text", "analyzer": "exact",
+        "fields": {
+          "fr": { "type": "text", "analyzer": "francais", "search_analyzer": "francais_recherche" },
+          "en": { "type": "text", "analyzer": "anglais", "search_analyzer": "anglais_recherche" },
+          "ar": { "type": "text", "analyzer": "arabe", "search_analyzer": "arabe_recherche" }
+        }
+      },
+      "city": { "type": "keyword", "fields": { "text": { "type": "text", "analyzer": "exact" } } },
+      "skills": { "type": "keyword", "fields": { "text": { "type": "text", "analyzer": "exact" } } },
+      "languages": { "type": "keyword" },
+      "education": { "type": "keyword" },
+      "experienceMonths": { "type": "integer" },
+      "availability": { "type": "keyword" },
+      "applicationId": { "type": "keyword", "index": false },
+      "offerId": { "type": "keyword", "index": false },
+      "applications": { "type": "integer" },
+      "lastAppliedAt": { "type": "date" },
+      "text": {
+        "type": "text", "analyzer": "exact",
+        "fields": {
+          "fr": { "type": "text", "analyzer": "francais", "search_analyzer": "francais_recherche" },
+          "en": { "type": "text", "analyzer": "anglais", "search_analyzer": "anglais_recherche" },
+          "ar": { "type": "text", "analyzer": "arabe", "search_analyzer": "arabe_recherche" }
+        }
+      },
+      "letters": {
+        "type": "text", "analyzer": "exact",
+        "fields": {
+          "fr": { "type": "text", "analyzer": "francais", "search_analyzer": "francais_recherche" },
+          "en": { "type": "text", "analyzer": "anglais", "search_analyzer": "anglais_recherche" },
+          "ar": { "type": "text", "analyzer": "arabe", "search_analyzer": "arabe_recherche" }
+        }
+      }
+    }
+  }
+}

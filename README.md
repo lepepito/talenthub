@@ -39,6 +39,11 @@ Zimbra, Fastmail…). Google Agenda et Microsoft 365 exigent OAuth et ne sont pa
 Le Maroc est revenu à l'heure UTC+0 le 20 septembre 2026 : la machine qui exécute l'application
 doit avoir la base des fuseaux horaires 2026c ou plus récente (JDK 25.0.5 ou mise à jour `tzdata`).
 
+## Recherche
+
+La base de candidats est indexée par Elasticsearch, un index par entreprise :
+[docs/recherche.md](docs/recherche.md). Le moteur demande environ 1 Go de mémoire.
+
 ## Données personnelles
 
 Durée de conservation, purge, export et droits des candidats : [docs/conservation.md](docs/conservation.md).
@@ -50,7 +55,7 @@ l'arabe (`apt-get install tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng tess
 pour lire les CV scannés ou photographiés.
 
 ```bash
-docker compose up -d postgres redis storage mailpit   # base, Redis, fichiers, e-mails
+docker compose up -d postgres redis storage mailpit elasticsearch   # base, Redis, fichiers, e-mails, recherche
 cd backend && mvn spring-boot:run     # API sur http://localhost:8080
 cd frontend && npm install && npm run dev   # espace recruteur sur http://localhost:5173
 cd frontend && npm run dev:careers          # site carrière sur http://localhost:3001
@@ -83,7 +88,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
-| `docs/` | Rapport de pertinence, jeu annoté |
+| `docs/` | Conservation des données, recherche, rapport de pertinence et jeu annoté |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises

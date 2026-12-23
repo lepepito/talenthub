@@ -2,7 +2,7 @@ Vos données chez {{company.name}}
 
 Bonjour {{candidate.firstName}},
 
-Voici le lien pour télécharger une copie des données que {{company.name}} détient sur vous. Il est valable 24 heures.
+Voici le lien pour télécharger une copie des données vous concernant détenues par {{company.name}}. Il est valable 24 heures.
 
 {{dataUrl}}
 

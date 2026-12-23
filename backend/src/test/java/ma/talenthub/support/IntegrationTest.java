@@ -32,8 +32,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.elasticsearch.ElasticsearchContainer;
 import org.testcontainers.lifecycle.Startables;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -68,8 +70,16 @@ public abstract class IntegrationTest {
             .withExposedPorts(1025, 8025)
             .waitingFor(Wait.forHttp("/readyz").forPort(8025));
 
+    protected static final ElasticsearchContainer SEARCH = new ElasticsearchContainer(DockerImageName
+            .parse("elasticsearch:9.4.10")
+            .asCompatibleSubstituteFor("docker.elastic.co/elasticsearch/elasticsearch"))
+            .withEnv("xpack.security.enabled", "false")
+            .withEnv("action.auto_create_index", "false")
+            .withEnv("cluster.routing.allocation.disk.threshold_enabled", "false")
+            .withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m");
+
     static {
-        Startables.deepStart(POSTGRES, REDIS, S3, MAILPIT).join();
+        Startables.deepStart(POSTGRES, REDIS, S3, MAILPIT, SEARCH).join();
     }
 
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
@@ -77,6 +87,7 @@ public abstract class IntegrationTest {
     @DynamicPropertySource
     static void containers(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.elasticsearch.uris", () -> "http://" + SEARCH.getHttpHostAddress());
         registry.add("spring.datasource.username", () -> "talenthub_app");
         registry.add("spring.datasource.password", () -> "talenthub_app");
         registry.add("spring.flyway.user", POSTGRES::getUsername);

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,12 @@ interface CandidateRepository extends JpaRepository<Candidate, UUID> {
     List<UUID> findInactive(Instant cutoff);
 
     long countByAnonymizedAtIsNotNullAndMergedIntoIsNull();
+
+    @Query("""
+            select c.id from Candidate c
+            where c.anonymizedAt is null and c.mergedInto is null and c.id > :after
+            order by c.id""")
+    List<UUID> findSearchableAfter(UUID after, Limit limit);
 
     List<Candidate> findByMergedInto(UUID mergedInto);
 

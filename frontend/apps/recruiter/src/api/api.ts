@@ -29,6 +29,7 @@ import type {
   RejectionReason,
   Retention,
   ScheduleRequest,
+  SearchResult,
   Session,
   SkillOption,
   Stage,
@@ -53,7 +54,7 @@ function rescored(offerId: string, id: string) {
 }
 
 /** Un effacement touche toutes les vues d'un candidat. */
-const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Retention', 'Audit'] as const;
+const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Retention', 'Search', 'Audit'] as const;
 
 /** Après une action sur des candidatures : le tableau de l'offre et leurs fiches sont relus. */
 function changed(offerId: string, ids: string[]) {
@@ -63,7 +64,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -102,6 +103,13 @@ export const api = createApi({
     updateUser: build.mutation<User, UpdateUserRequest>({
       query: ({ id, ...body }) => ({ url: `/users/${id}`, method: 'PATCH', body }),
       invalidatesTags: ['Users', 'Audit'],
+    }),
+    /** Les paramètres sont répétés pour chaque valeur choisie, d'où la requête écrite à la main. */
+    searchCandidates: build.query<SearchResult, string>({
+      query: (queryString) => `/search/candidates?${queryString}`,
+      providesTags: ['Search'],
+      // Les nouvelles candidatures arrivent dans l'index en tâche de fond : on relit en revenant sur la page.
+      keepUnusedDataFor: 30,
     }),
     company: build.query<Company, void>({
       query: () => '/company',
@@ -422,6 +430,7 @@ export const {
   useCreateUserMutation,
   useUpdateUserMutation,
   useCompanyQuery,
+  useSearchCandidatesQuery,
   useUpdateCompanyMutation,
   useAuditEventsQuery,
   useOffersQuery,
