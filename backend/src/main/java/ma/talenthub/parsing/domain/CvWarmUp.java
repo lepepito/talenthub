@@ -34,7 +34,7 @@ class CvWarmUp {
 
     @EventListener(ApplicationReadyEvent.class)
     void warmUp() {
-        Thread.ofVirtual().name("cv-warm-up").start(() -> {
+        Thread.ofPlatform().name("cv-warm-up").daemon().start(() -> {
             long started = System.nanoTime();
             try {
                 extractor.extract(DocumentType.PDF, sample());

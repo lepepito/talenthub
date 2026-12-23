@@ -90,7 +90,7 @@ class Availability {
         });
 
         Map<UUID, String> failures = new LinkedHashMap<>();
-        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+        try (var executor = Executors.newThreadPerTaskExecutor(Thread.ofPlatform().name("agenda-", 0).factory())) {
             Map<UUID, Future<List<Interval>>> readings = new LinkedHashMap<>();
             sources.forEach(source -> readings.put(source.userId(),
                     executor.submit(() -> busy(source, from, to, ownUid))));

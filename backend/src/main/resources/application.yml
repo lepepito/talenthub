@@ -52,7 +52,15 @@ spring:
       mail.smtp.writetimeout: 10000
   threads:
     virtual:
-      enabled: true
+      # Désactivés exprès : quand un thread virtuel attend une classe en cours de chargement, il
+      # garde son processeur. Sur une petite machine, tous les processeurs se bloquaient ainsi et le
+      # serveur se figeait au démarrage sous charge.
+      enabled: false
+  task:
+    scheduling:
+      pool:
+        # Plusieurs tâches planifiées : une lente ne doit pas retarder la reprise des autres.
+        size: 4
   mvc:
     problemdetails:
       enabled: true

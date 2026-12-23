@@ -65,7 +65,7 @@ class JobWorker implements SmartLifecycle {
     @Override
     public void start() {
         running = true;
-        executor = Executors.newVirtualThreadPerTaskExecutor();
+        executor = Executors.newFixedThreadPool(workers, Thread.ofPlatform().name("job-", 0).factory());
         for (int i = 0; i < workers; i++) {
             executor.submit(this::consume);
         }
