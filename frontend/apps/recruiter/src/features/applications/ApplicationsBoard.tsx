@@ -30,7 +30,7 @@ import type { ApplicationSource, Offer, RejectionReason } from '../../api/types'
 import { useToast } from '../../ui/Toast';
 import { AddCandidateDialog } from './AddCandidateDialog';
 import { CandidatePanel } from './CandidatePanel';
-import { DEFAULT_FILTERS, filterCards, isFiltered, isMovable, type Filters, type Sort, type StatusFilter } from './filter';
+import { DEFAULT_FILTERS, filterCards, isFiltered, isMovable, needsAttention, type Filters, type Sort, type StatusFilter } from './filter';
 import { KanbanView } from './KanbanView';
 import { ListView } from './ListView';
 import { MessageDialog } from './MessageDialog';
@@ -308,7 +308,7 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
                 </MenuItem>
               ))}
             </TextField>
-            {(filters.toReview || all.some((c) => c.knockoutStatus === 'TO_REVIEW' && c.status === 'ACTIVE')) && (
+            {(filters.toReview || all.some((c) => needsAttention(c) && c.status === 'ACTIVE')) && (
               <FormControlLabel
                 control={<Checkbox checked={filters.toReview} onChange={(e) => set('toReview', e.target.checked)} />}
                 label={t('applications.toReview')}
@@ -425,6 +425,7 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
             onMove={(stageId) => void moveTo([openId], stageId)}
             onReject={(reason) => askReject([openId], reason)}
             onMessage={() => setDialog({ type: 'message', id: openId })}
+            onOpen={openPanel}
           />
         )}
       </Drawer>

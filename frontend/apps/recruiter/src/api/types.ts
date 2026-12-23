@@ -178,7 +178,8 @@ export type OfferData = Omit<
 > & { version?: number };
 
 export type Availability = 'IMMEDIATE' | 'ONE_MONTH' | 'THREE_MONTHS' | 'LATER';
-export type ApplicationStatus = 'ACTIVE' | 'HIRED' | 'REJECTED' | 'WITHDRAWN';
+/** MERGED : doublon réuni avec une autre candidature à la même offre, conservé pour l'historique. */
+export type ApplicationStatus = 'ACTIVE' | 'HIRED' | 'REJECTED' | 'WITHDRAWN' | 'MERGED';
 export type StageKind = 'SCREENING' | 'PHONE' | 'TEST' | 'INTERVIEW' | 'OFFER' | 'HIRED' | 'OTHER';
 export type AutoAdvance = 'NONE' | 'KNOCKOUT_PASSED';
 export type ApplicationSource = 'CAREER_SITE' | 'MANUAL' | 'REFERRAL' | 'JOB_BOARD' | 'SOCIAL_NETWORK' | 'AGENCY';
@@ -230,6 +231,8 @@ export interface ApplicationCard {
   /** Adéquation au poste sur 100 ; absente tant que le CV n'est pas lu. */
   score: number | null;
   availability: Availability | null;
+  /** Un autre profil ressemble à celui-ci : à vérifier. Toujours faux pour un responsable opérationnel. */
+  possibleDuplicate: boolean;
 }
 
 export interface Board {
@@ -278,7 +281,9 @@ export type ApplicationEventType =
   | 'REJECTED'
   | 'REOPENED'
   | 'WITHDRAWN'
-  | 'MESSAGE_SENT';
+  | 'MESSAGE_SENT'
+  | 'DUPLICATE_MERGED'
+  | 'MERGED_INTO';
 
 export interface ApplicationEvent {
   id: string;
@@ -356,6 +361,25 @@ export interface ApplicationDetail {
   score: number | null;
   expectedSalary: number | null;
   availability: Availability | null;
+  /** Profils réunis avec celui-ci. */
+  mergedProfiles: Candidate[];
+  /** La candidature gardée, quand celle-ci a été fusionnée. */
+  mergedInto: string | null;
+}
+
+export type DuplicateReason = 'SAME_PHONE' | 'SAME_CV' | 'SAME_NAME_AND_CITY';
+
+export interface DuplicateProfile {
+  candidate: Candidate;
+  reasons: DuplicateReason[];
+  applications: {
+    id: string;
+    offerId: string;
+    offerTitle: string;
+    status: ApplicationStatus;
+    source: ApplicationSource;
+    appliedAt: string;
+  }[];
 }
 
 export interface ActionResult {

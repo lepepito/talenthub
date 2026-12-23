@@ -32,8 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class DuplicateService {
 
-    public record Submission(UUID id, String offerTitle, ApplicationStatus status, ApplicationSource source,
-            Instant appliedAt) {
+    public record Submission(UUID id, UUID offerId, String offerTitle, ApplicationStatus status,
+            ApplicationSource source, Instant appliedAt) {
     }
 
     public record Profile(CandidateView candidate, List<DuplicateReason> reasons, List<Submission> applications) {
@@ -71,8 +71,8 @@ public class DuplicateService {
                     .findByCandidateIdOrderByAppliedAtDesc(duplicate.candidate().id());
             Map<UUID, OfferView> byId = offers.byIds(theirs.stream().map(JobApplication::getOfferId).toList());
             return new Profile(duplicate.candidate(), duplicate.reasons(), theirs.stream()
-                    .map(a -> new Submission(a.getId(), byId.get(a.getOfferId()).title(), a.getStatus(),
-                            a.getSource(), a.getAppliedAt()))
+                    .map(a -> new Submission(a.getId(), a.getOfferId(), byId.get(a.getOfferId()).title(),
+                            a.getStatus(), a.getSource(), a.getAppliedAt()))
                     .toList());
         }).toList();
     }

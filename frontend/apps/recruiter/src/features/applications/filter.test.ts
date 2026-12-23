@@ -14,6 +14,7 @@ function card(id: string, changes: Partial<ApplicationCard>): ApplicationCard {
     status: 'ACTIVE',
     source: 'CAREER_SITE',
     knockoutStatus: 'PASSED',
+    possibleDuplicate: false,
     rejectionReason: null,
     appliedAt: '2026-12-01T10:00:00Z',
     stageChangedAt: '2026-12-01T10:00:00Z',
@@ -46,6 +47,9 @@ describe('filtres du tableau', () => {
 
   it('isole les réponses à vérifier et trie par ancienneté dans l’étape', () => {
     expect(ids({ toReview: true })).toEqual(['c']);
+    // Un doublon possible attend aussi un regard.
+    const flagged = filterCards([card('d', { possibleDuplicate: true })], { ...DEFAULT_FILTERS, toReview: true });
+    expect(flagged).toHaveLength(1);
     expect(ids({ sort: 'stale' })).toEqual(['c', 'a']);
   });
 

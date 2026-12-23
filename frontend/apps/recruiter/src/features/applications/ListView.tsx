@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../i18n/format';
 import { Highlight } from '../../ui/Highlight';
 import { ScoreMark } from '../matching/ScoreMark';
-import { ApplicationStatusChip, NeedsReviewChip } from './badges';
+import { ApplicationStatusChip, DuplicateChip, NeedsReviewChip } from './badges';
 import { daysSince } from './filter';
 import type { ViewProps } from './KanbanView';
 
@@ -79,6 +79,7 @@ export function ListView({ stages, cards, selected, openId, onToggle, onToggleAl
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
                   <ApplicationStatusChip status={card.status} />
                   {card.knockoutStatus === 'TO_REVIEW' && <NeedsReviewChip />}
+                  {card.possibleDuplicate && <DuplicateChip />}
                 </TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>{t(`applications.sources.${card.source}`)}</TableCell>
                 <TableCell>

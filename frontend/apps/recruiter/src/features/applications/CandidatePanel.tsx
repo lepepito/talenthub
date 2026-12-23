@@ -14,27 +14,36 @@ import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import type { TFunction } from 'i18next';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
   useApplicationQuery,
   useDocumentLinkMutation,
+  useDuplicatesQuery,
   useMessageTemplatesQuery,
   useOfferQuery,
   useReviewApplicationMutation,
 } from '../../api/api';
 import { errorMessage } from '../../api/errors';
-import type { ApplicationDetail, ApplicationEvent, KnockoutReason, MessageTemplate, RejectionReason } from '../../api/types';
+import type {
+  ApplicationDetail,
+  ApplicationEvent,
+  ApplicationSource,
+  KnockoutReason,
+  MessageTemplate,
+  RejectionReason,
+} from '../../api/types';
 import { useAppSelector } from '../../app/store';
-import { formatDateTime } from '../../i18n/format';
+import { formatDate, formatDateTime } from '../../i18n/format';
 import { useToast } from '../../ui/Toast';
 import { CvPanel } from '../matching/CvPanel';
 import { formatPay, levelName } from '../matching/format';
 import { ScoreMark } from '../matching/ScoreMark';
 import { ScorePanel } from '../matching/ScorePanel';
 import { languageName } from '../offers/labels';
-import { ApplicationStatusChip } from './badges';
+import { ApplicationStatusChip, DuplicateChip } from './badges';
+import { DuplicatesPanel } from './DuplicatesPanel';
 
 export interface PanelActions {
   canWrite: boolean;
@@ -42,6 +51,7 @@ export interface PanelActions {
   onMove: (stageId: string) => void;
   onReject: (reason?: RejectionReason) => void;
   onMessage: () => void;
+  onOpen: (applicationId: string) => void;
 }
 
 export function CandidatePanel({ applicationId, ...actions }: PanelActions & { applicationId: string }) {
@@ -49,9 +59,14 @@ export function CandidatePanel({ applicationId, ...actions }: PanelActions & { a
   const { currentData: application, error } = useApplicationQuery(applicationId);
   // L'onglet reste le même d'un candidat à l'autre : on les compare avec j et k.
   const [tab, setTab] = useState<PanelTab>('file');
+  const root = useRef<HTMLDivElement>(null);
+  // Une autre fiche s'ouvre en haut : son nom et ses alertes se voient d'emblée.
+  useEffect(() => {
+    root.current?.parentElement?.scrollTo?.(0, 0);
+  }, [applicationId]);
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+    <Box ref={root} sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
       {application ? (
         <Profile application={application} tab={tab} onTab={setTab} {...actions} />
       ) : (
@@ -82,7 +97,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, tab, onTab }: ProfileProps) {
+function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, onOpen, tab, onTab }: ProfileProps) {
   const { t, i18n } = useTranslation();
   const { data: offer } = useOfferQuery(application.offerId);
   const toast = useToast();
@@ -91,6 +106,8 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
   const [review, { isLoading: reviewing }] = useReviewApplicationMutation();
   const { candidate, status } = application;
   const open = status === 'ACTIVE' || status === 'HIRED';
+  // Comparer des profils montre des candidatures d'autres offres : réservé à qui peut écrire.
+  const { currentData: duplicates = [] } = useDuplicatesQuery(application.id, { skip: !canWrite || status === 'MERGED' });
   const dateTime = (value: string) => formatDateTime(value, i18n.language, timeZone);
 
   const run = async (action: 'keep' | 'reopen') => {
@@ -111,6 +128,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 0.75, color: 'text.secondary' }}>
               <ApplicationStatusChip status={status} />
+              {duplicates.length > 0 && <DuplicateChip onClick={() => onTab('file')} />}
               <Typography variant="body2">
                 <bdi>{application.offerTitle}</bdi>
               </Typography>
@@ -138,7 +156,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
               ))}
             </TextField>
           )}
-          {canWrite && candidate.email && (
+          {canWrite && candidate.email && status !== 'MERGED' && (
             <Button variant="outlined" startIcon={<MailOutlineRounded />} onClick={onMessage}>
               {t('applications.panel.write')}
             </Button>
@@ -168,6 +186,19 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
       </Tabs>
 
       <Box sx={{ px: 3, pb: 4 }} role="tabpanel" id="panel-content" aria-labelledby={`panel-tab-${tab}`}>
+        {application.mergedInto && (
+          <Alert severity="info" sx={{ mt: 2 }}>
+            {t('duplicates.mergedInto')}
+            <Box sx={{ mt: 1 }}>
+              <Button size="small" variant="outlined" color="inherit" onClick={() => onOpen(application.mergedInto!)}>
+                {t('duplicates.openKept')}
+              </Button>
+            </Box>
+          </Alert>
+        )}
+        {tab === 'file' && duplicates.length > 0 && (
+          <DuplicatesPanel application={application} duplicates={duplicates} onOpen={onOpen} />
+        )}
         {application.knockoutStatus === 'TO_REVIEW' && status === 'ACTIVE' && (
           <Alert severity="warning" sx={{ mt: 2 }}>
             <Typography variant="subtitle2">{t('applications.panel.knockoutTitle')}</Typography>
@@ -253,6 +284,23 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                         : t('applications.panel.grantedOn', { date: dateTime(consent.grantedAt) })}
                     </Typography>
                   </Box>
+                ))}
+              </Part>
+            )}
+
+            {application.mergedProfiles.length > 0 && (
+              <Part title={t('duplicates.mergedProfiles')}>
+                {application.mergedProfiles.map((profile) => (
+                  <Typography key={profile.id} variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                    <bdi>
+                      {profile.firstName} {profile.lastName}
+                    </bdi>
+                    {[profile.email, profile.phone].filter(Boolean).map((value) => (
+                      <Box component="span" key={value} sx={{ color: 'text.secondary' }}>
+                        , <bdi dir="ltr">{value}</bdi>
+                      </Box>
+                    ))}
+                  </Typography>
                 ))}
               </Part>
             )}
@@ -426,6 +474,11 @@ function eventText(event: ApplicationEvent, templates: MessageTemplate[], langua
       });
     case 'REJECTED':
       return t('applications.events.REJECTED', { reason: t(`applications.reasons.${details.reason}`) });
+    case 'DUPLICATE_MERGED':
+      return t('applications.events.DUPLICATE_MERGED', {
+        date: formatDate(details.appliedAt ?? event.at, language),
+        source: t(`applications.sources.${details.source as ApplicationSource}`),
+      });
     case 'MESSAGE_SENT': {
       const template = templates.find((item) => item.key === details.template && item.locale === language);
       return t('applications.events.MESSAGE_SENT', { subject: details.subject ?? template?.name ?? details.template });

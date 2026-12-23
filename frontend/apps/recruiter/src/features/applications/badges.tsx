@@ -1,8 +1,9 @@
+import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded';
 import Chip from '@mui/material/Chip';
 import { useTranslation } from 'react-i18next';
 import type { ApplicationStatus } from '../../api/types';
 
-const STATUS_COLORS = { ACTIVE: 'default', HIRED: 'success', REJECTED: 'error', WITHDRAWN: 'default' } as const;
+const STATUS_COLORS = { ACTIVE: 'default', HIRED: 'success', REJECTED: 'error', WITHDRAWN: 'default', MERGED: 'default' } as const;
 
 export function ApplicationStatusChip({ status }: { status: ApplicationStatus }) {
   const { t } = useTranslation();
@@ -13,4 +14,19 @@ export function ApplicationStatusChip({ status }: { status: ApplicationStatus })
 export function NeedsReviewChip() {
   const { t } = useTranslation();
   return <Chip size="small" variant="outlined" color="warning" label={t('applications.needsReview')} />;
+}
+
+/** Un autre profil ressemble à celui-ci. */
+export function DuplicateChip({ onClick }: { onClick?: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Chip
+      size="small"
+      variant="outlined"
+      color="warning"
+      icon={<ContentCopyRounded />}
+      label={t('duplicates.badge')}
+      onClick={onClick}
+    />
+  );
 }

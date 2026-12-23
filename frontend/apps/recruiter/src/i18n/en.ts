@@ -428,6 +428,38 @@ export const en: Messages = {
       scanner_unavailable: 'The antivirus is not responding. Try again shortly.',
     },
   },
+  duplicates: {
+    badge: 'Possible duplicate',
+    title_one: 'Possible duplicate',
+    title_other: 'Possible duplicates',
+    comparison: 'Comparison of the two profiles',
+    thisProfile: 'This profile',
+    otherProfile: 'Other profile',
+    fields: {
+      name: 'Name',
+      since: 'Since',
+      cv: 'CV',
+    },
+    sameFile: 'Same file',
+    empty: 'Not provided',
+    common: 'In common: {{reasons}}.',
+    separator: ', ',
+    reasons: {
+      SAME_PHONE: 'same phone number',
+      SAME_CV: 'same CV',
+      SAME_NAME_AND_CITY: 'same name and city',
+    },
+    merge: 'Merge profiles',
+    dismiss: 'Not the same person',
+    confirmTitle: 'Merge the two profiles?',
+    confirmText:
+      'CVs, messages and consents are brought together on this profile. If both applied to the same job, the more advanced application is kept and the other stays in the history. Merging cannot be undone.',
+    merged: 'Profiles merged',
+    dismissed: 'Profiles kept separate',
+    mergedInto: 'This application was merged with another one for the same job.',
+    openKept: 'Open the kept application',
+    mergedProfiles: 'Merged profiles',
+  },
   applications: {
     tabs: {
       applications: 'Applications',
@@ -448,6 +480,7 @@ export const en: Messages = {
       HIRED: 'Hired',
       REJECTED: 'Rejected',
       WITHDRAWN: 'Withdrawn',
+      MERGED: 'Merged',
       all: 'All',
     },
     status: {
@@ -455,6 +488,7 @@ export const en: Messages = {
       HIRED: 'Hired',
       REJECTED: 'Rejected',
       WITHDRAWN: 'Withdrawn',
+      MERGED: 'Merged',
     },
     sourceFilter: 'Source',
     allSources: 'All',
@@ -598,6 +632,8 @@ export const en: Messages = {
       REOPENED: 'Reopened',
       WITHDRAWN: 'Withdrawn by the candidate',
       MESSAGE_SENT: 'Message sent: {{subject}}',
+      DUPLICATE_MERGED: 'Application of {{date}} ({{source}}) merged into this one',
+      MERGED_INTO: 'Merged with another application for the same job',
       by: 'by {{name}}',
     },
     reasons: {

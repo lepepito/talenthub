@@ -429,6 +429,38 @@ export const fr = {
       scanner_unavailable: 'L\'antivirus ne répond pas. Réessayez dans un instant.',
     },
   },
+  duplicates: {
+    badge: 'Doublon possible',
+    title_one: 'Doublon possible',
+    title_other: 'Doublons possibles',
+    comparison: 'Comparaison des deux profils',
+    thisProfile: 'Cette fiche',
+    otherProfile: 'Autre profil',
+    fields: {
+      name: 'Nom',
+      since: 'Depuis le',
+      cv: 'CV',
+    },
+    sameFile: 'Même fichier',
+    empty: 'Non renseigné',
+    common: 'Points communs : {{reasons}}.',
+    separator: ', ',
+    reasons: {
+      SAME_PHONE: 'même téléphone',
+      SAME_CV: 'même CV',
+      SAME_NAME_AND_CITY: 'même nom et même ville',
+    },
+    merge: 'Fusionner les profils',
+    dismiss: 'Ce n’est pas la même personne',
+    confirmTitle: 'Fusionner les deux profils ?',
+    confirmText:
+      'Les CV, messages et consentements sont réunis sur cette fiche. Si les deux ont postulé à la même offre, la candidature la plus avancée est gardée et l’autre reste dans l’historique. La fusion ne s’annule pas.',
+    merged: 'Profils fusionnés',
+    dismissed: 'Profils gardés séparés',
+    mergedInto: 'Cette candidature a été fusionnée avec une autre à la même offre.',
+    openKept: 'Voir la candidature gardée',
+    mergedProfiles: 'Profils fusionnés',
+  },
   applications: {
     tabs: {
       applications: 'Candidatures',
@@ -449,6 +481,7 @@ export const fr = {
       HIRED: 'Embauchés',
       REJECTED: 'Refusés',
       WITHDRAWN: 'Retirés',
+      MERGED: 'Fusionnés',
       all: 'Tous',
     },
     status: {
@@ -456,6 +489,7 @@ export const fr = {
       HIRED: 'Embauché',
       REJECTED: 'Refusé',
       WITHDRAWN: 'Retiré',
+      MERGED: 'Fusionnée',
     },
     sourceFilter: 'Origine',
     allSources: 'Toutes',
@@ -599,6 +633,8 @@ export const fr = {
       REOPENED: 'Rouverte',
       WITHDRAWN: 'Retirée par le candidat',
       MESSAGE_SENT: 'Message envoyé : {{subject}}',
+      DUPLICATE_MERGED: 'Candidature du {{date}} ({{source}}) fusionnée avec celle-ci',
+      MERGED_INTO: 'Fusionnée avec une autre candidature à la même offre',
       by: 'par {{name}}',
     },
     reasons: {

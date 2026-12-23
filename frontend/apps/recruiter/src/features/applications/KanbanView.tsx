@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { ApplicationCard, Stage } from '../../api/types';
 import { Highlight } from '../../ui/Highlight';
 import { ScoreMark } from '../matching/ScoreMark';
-import { ApplicationStatusChip, NeedsReviewChip } from './badges';
+import { ApplicationStatusChip, DuplicateChip, NeedsReviewChip } from './badges';
 import { daysSince, isMovable } from './filter';
 
 /** Type privé : seules des cartes de ce tableau peuvent être déposées dans une colonne. */
@@ -186,6 +186,7 @@ function Card({ card, selected, open, draggable, onDragStart, onToggle, onOpen }
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
           {card.status !== 'ACTIVE' && <ApplicationStatusChip status={card.status} />}
           {card.knockoutStatus === 'TO_REVIEW' && <NeedsReviewChip />}
+          {card.possibleDuplicate && <DuplicateChip />}
           <Typography variant="body2" color="text.secondary" title={t('applications.sinceStage', { duration })} sx={{ marginInlineStart: 'auto' }}>
             {duration}
           </Typography>

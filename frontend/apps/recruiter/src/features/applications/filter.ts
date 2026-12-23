@@ -19,6 +19,9 @@ export const isFiltered = (filters: Filters) =>
 /** Minuscules sans accents : « Émilie » se trouve en tapant « emilie ». */
 export const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+/** Attend un regard humain : réponse éliminatoire à trancher ou doublon à vérifier. */
+export const needsAttention = (card: ApplicationCard) => card.possibleDuplicate || card.knockoutStatus === 'TO_REVIEW';
+
 /** Encore dans le recrutement : ce sont les candidatures qu'on peut déplacer. */
 export const isMovable = (card: ApplicationCard) => card.status === 'ACTIVE' || card.status === 'HIRED';
 
@@ -30,7 +33,7 @@ export function filterCards(cards: ApplicationCard[], filters: Filters): Applica
       return false;
     }
     if (filters.source && card.source !== filters.source) return false;
-    if (filters.toReview && card.knockoutStatus !== 'TO_REVIEW') return false;
+    if (filters.toReview && !needsAttention(card)) return false;
     const text = fold(`${card.firstName} ${card.lastName} ${card.email ?? ''} ${card.city ?? ''}`);
     return words.every((word) => text.includes(word));
   });

@@ -9,6 +9,7 @@ import type {
   Company,
   CvAnalysis,
   CvCorrection,
+  DuplicateProfile,
   CreateUserRequest,
   LoginRequest,
   MatchScore,
@@ -44,7 +45,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -193,6 +194,25 @@ export const api = createApi({
       query: ({ id, action }) => ({ url: `/applications/${id}/${action}`, method: 'POST' }),
       invalidatesTags: (_result, _error, { offerId, id }) => [...changed(offerId, [id]), 'Counts', 'Audit'],
     }),
+    duplicates: build.query<DuplicateProfile[], string>({
+      query: (applicationId) => `/applications/${applicationId}/duplicates`,
+      providesTags: ['Duplicates'],
+    }),
+    // Deux fiches et leurs candidatures changent ensemble : tout ce qui en dépend est relu.
+    mergeDuplicate: build.mutation<{ applicationId: string }, { applicationId: string; candidateId: string }>({
+      query: ({ applicationId, candidateId }) => ({
+        url: `/applications/${applicationId}/duplicates/${candidateId}/merge`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Audit'],
+    }),
+    dismissDuplicate: build.mutation<void, { applicationId: string; candidateId: string }>({
+      query: ({ applicationId, candidateId }) => ({
+        url: `/applications/${applicationId}/duplicates/${candidateId}/dismiss`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Board', 'Duplicates', 'Audit'],
+    }),
     sendMessage: build.mutation<void, { id: string; templateKey?: string; subject?: string; body?: string }>({
       query: ({ id, ...body }) => ({ url: `/applications/${id}/messages`, method: 'POST', body }),
       invalidatesTags: (_result, _error, { id }) => [{ type: 'Application', id }],
@@ -312,6 +332,9 @@ export const {
   useRejectApplicationsMutation,
   useReviewApplicationMutation,
   useSendMessageMutation,
+  useDuplicatesQuery,
+  useMergeDuplicateMutation,
+  useDismissDuplicateMutation,
   useDocumentLinkMutation,
   usePipelineQuery,
   useSavePipelineMutation,
