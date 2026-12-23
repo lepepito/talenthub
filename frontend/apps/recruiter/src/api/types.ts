@@ -775,3 +775,105 @@ export interface PendingEvaluation {
   draft: boolean;
   canOpen: boolean;
 }
+
+export interface DashboardKpis {
+  received: number;
+  hired: number;
+  /** De la publication de l'offre à l'embauche. */
+  daysToHire: number | null;
+  daysFromApplication: number | null;
+  /** Absent pour un responsable de recrutement. */
+  cost: number | null;
+  costPerHire: number | null;
+  firstResponseDays: number | null;
+  unanswered: number;
+  topThirdHits: number;
+  topThirdTotal: number;
+}
+
+export interface FunnelStep {
+  key: string;
+  stageId: string | null;
+  name: string | null;
+  kind: StageKind | null;
+  count: number;
+}
+
+export interface StageDelay {
+  key: string;
+  stageId: string | null;
+  name: string | null;
+  kind: StageKind;
+  completed: number;
+  averageDays: number | null;
+  medianDays: number | null;
+  waiting: number;
+  waitingDays: number | null;
+}
+
+export interface SourceRow {
+  source: ApplicationSource;
+  applications: number;
+  interviews: number;
+  hires: number;
+  cost: number | null;
+  costPerHire: number | null;
+}
+
+export interface ActivityPoint {
+  /** Premier jour de la semaine ou du mois. */
+  start: string;
+  received: number;
+  hired: number;
+}
+
+export interface RecruiterLoad {
+  userId: string | null;
+  name: string | null;
+  role: Role | null;
+  openOffers: number;
+  activeApplications: number;
+  unanswered: number;
+  upcomingInterviews: number;
+  pendingEvaluations: number;
+  hires: number;
+}
+
+export interface Dashboard {
+  from: string;
+  to: string;
+  offerId: string | null;
+  kpis: DashboardKpis;
+  previous: DashboardKpis;
+  funnel: FunnelStep[];
+  stages: StageDelay[];
+  sources: SourceRow[];
+  bucket: 'WEEK' | 'MONTH';
+  activity: ActivityPoint[];
+  recruiters: RecruiterLoad[] | null;
+}
+
+export interface DashboardQuery {
+  from?: string;
+  to?: string;
+  offerId?: string;
+}
+
+export interface Expense {
+  id: string;
+  offerId: string | null;
+  offerTitle: string | null;
+  source: ApplicationSource | null;
+  label: string;
+  amount: number;
+  spentOn: string;
+  createdByName: string | null;
+}
+
+export interface ExpenseInput {
+  offerId: string | null;
+  source: ApplicationSource | null;
+  label: string;
+  amount: number;
+  spentOn: string;
+}

@@ -69,11 +69,11 @@ export function RetentionStatus() {
         </Table>
       )}
       {data.expiringSoon.length > SHOWN && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {t('privacy.retention.more', { count: data.expiringSoon.length - SHOWN })}
         </Typography>
       )}
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {t('privacy.retention.erased', { count: data.erased })}
       </Typography>
       {due > 0 && (

@@ -24,7 +24,7 @@ export function EvaluationsPanel({ applicationId, canWrite }: { applicationId: s
   const stage = stages.find((s) => s.stageId === chosen) ?? stages.find((s) => s.current) ?? stages[0];
   if (!stage) {
     return (
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
         {t('evaluations.none')}
       </Typography>
     );
@@ -38,7 +38,7 @@ export function EvaluationsPanel({ applicationId, canWrite }: { applicationId: s
           return (
             <MenuItem key={item.stageId} value={item.stageId} sx={{ whiteSpace: 'normal' }}>
               <bdi>{item.stageName}</bdi>
-              <Typography component="span" variant="body2" color="text.secondary" sx={{ marginInlineStart: 1.5 }}>
+              <Typography component="span" variant="body2" color="textSecondary" sx={{ marginInlineStart: 1.5 }}>
                 {[item.current && t('evaluations.current'), count > 0 && t('evaluations.count', { count })]
                   .filter(Boolean)
                   .join(comma(i18n.language))}

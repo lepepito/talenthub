@@ -47,7 +47,7 @@ export function ScorePanel({ application, offer, canWrite }: Props) {
       <Typography id="score-title" variant="h3">
         {t('score.title')}
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {t('score.hint')}
       </Typography>
 
@@ -57,7 +57,7 @@ export function ScorePanel({ application, offer, canWrite }: Props) {
         </Typography>
       )}
       {application.cvDocumentId && !score && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 1.5 }}>
           {error && 'status' in error && error.status !== 404 ? errorMessage(error, t) : t('score.pending')}
         </Typography>
       )}
@@ -106,7 +106,7 @@ function CriterionRow({ application, offer, criterion, canWrite }: Props & { cri
           </Typography>
           {criterion.required && <Chip size="small" variant="outlined" label={t('score.required')} />}
         </Box>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {criterionDetail(criterion, offer, i18n.language, t)}
         </Typography>
         {criterion.correction && (

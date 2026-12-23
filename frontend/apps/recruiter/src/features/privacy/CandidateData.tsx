@@ -45,7 +45,7 @@ export function CandidateData({ candidate }: { candidate: Candidate }) {
     <Box component="section" sx={{ borderTop: 1, borderColor: 'divider', pt: 2, mt: 2.5, display: 'grid', gap: 1.5 }}>
       <Box>
         <Typography variant="h3">{t('privacy.title')}</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
           {t('privacy.hint')}
         </Typography>
       </Box>

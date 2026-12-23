@@ -134,7 +134,7 @@ function CompanyForm({ company }: { company: Company }) {
 
         <Section title={t('company.career')}>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {t('company.slug', { slug: company.slug })}
             </Typography>
             {site && (
@@ -181,7 +181,7 @@ function CompanyForm({ company }: { company: Company }) {
                 />
               ))}
             </FormGroup>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {t('company.languagesHint')}
             </Typography>
           </Box>

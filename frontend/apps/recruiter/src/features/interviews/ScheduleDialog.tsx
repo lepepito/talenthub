@@ -157,7 +157,7 @@ export function ScheduleDialog({ applicationId, offerId, candidateName, intervie
       <DialogTitle id={titleId} sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
         <Box sx={{ flex: 1 }}>
           {t(interview ? 'interviews.form.titleAgain' : 'interviews.form.title')}
-          <Typography color="text.secondary">
+          <Typography color="textSecondary">
             <bdi>{candidateName}</bdi>
           </Typography>
         </Box>
@@ -175,7 +175,7 @@ export function ScheduleDialog({ applicationId, offerId, candidateName, intervie
           <Box sx={{ display: 'grid', gap: 2.5, alignContent: 'start' }}>
             {interview ? (
               <Box>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {t('interviews.form.unchanged')}
                 </Typography>
                 <Typography variant="body2">
@@ -209,7 +209,7 @@ export function ScheduleDialog({ applicationId, offerId, candidateName, intervie
                                   <bdi>{person.name}</bdi>
                                   {person.userId === me && ` (${t('interviews.form.you')})`}
                                 </Typography>
-                                <Typography variant="body2" color={check?.reachable === false ? 'error' : 'text.secondary'}>
+                                <Typography variant="body2" color={check?.reachable === false ? 'error' : 'textSecondary'}>
                                   {t(`roles.${person.role}`)}
                                   {check?.reachable === false
                                     ? `, ${t('interviews.form.unreachableShort')}`
@@ -312,7 +312,7 @@ export function ScheduleDialog({ applicationId, offerId, candidateName, intervie
 
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="h3">{t('interviews.form.slots')}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
               {t('interviews.form.slotsHint', { zone: suggestions ? zoneCity(suggestions.timeZone) : '…' })}
             </Typography>
             <Box sx={{ height: 4, mb: 1 }}>{(isFetching || !team) && <LinearProgress aria-label={t('common.loading')} />}</Box>
@@ -372,7 +372,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       <Box>
         <Typography variant="subtitle2">{label}</Typography>
         {hint && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {hint}
           </Typography>
         )}

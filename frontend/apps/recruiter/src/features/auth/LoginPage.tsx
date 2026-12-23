@@ -59,7 +59,7 @@ export function LoginPage() {
           {t('auth.login.submit')}
         </Button>
       </Box>
-      <Typography sx={{ mt: 3 }} color="text.secondary">
+      <Typography sx={{ mt: 3 }} color="textSecondary">
         {t('auth.login.noAccount')}{' '}
         <Link component={RouterLink} to="/inscription" state={location.state} sx={{ whiteSpace: 'nowrap' }}>
           {t('auth.login.create')}

@@ -328,7 +328,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                 {application.consents.map((consent) => (
                   <Box key={consent.id}>
                     <Typography variant="body2">{t(`applications.panel.purposes.${consent.purpose}`)}</Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {consent.withdrawnAt
                         ? t('applications.panel.withdrawnOn', { date: dateTime(consent.withdrawnAt) })
                         : t('applications.panel.grantedOn', { date: dateTime(consent.grantedAt) })}
@@ -388,7 +388,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             {!erased && (
             <Part title={t('applications.panel.messages')}>
               {application.messages.length === 0 && (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {t('applications.panel.noMessages')}
                 </Typography>
               )}
@@ -398,7 +398,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                     <Typography component="span" variant="subtitle2" dir="auto">
                       {message.subject}
                     </Typography>
-                    <Typography variant="body2" color={message.status === 'FAILED' ? 'error' : 'text.secondary'}>
+                    <Typography variant="body2" color={message.status === 'FAILED' ? 'error' : 'textSecondary'}>
                       {t(`applications.panel.messageStatus.${message.status}`)}, {dateTime(message.sentAt ?? message.queuedAt)}
                     </Typography>
                   </summary>
@@ -417,7 +417,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                     <Typography variant="body2" dir="auto">
                       {eventText(event, templates, i18n.language, t, timeZone)}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {dateTime(event.at)}
                       {event.actorName && `, ${t('applications.events.by', { name: event.actorName })}`}
                     </Typography>
@@ -461,7 +461,7 @@ function Facts({ facts }: { facts: [string, ReactNode][] }) {
         .filter(([, value]) => value)
         .map(([label, value], index) => (
           <Box key={index} sx={{ display: 'contents' }}>
-            <Typography component="dt" variant="body2" color="text.secondary">
+            <Typography component="dt" variant="body2" color="textSecondary">
               <bdi>{label}</bdi>
             </Typography>
             <Typography component="dd" variant="body2" sx={{ m: 0, overflowWrap: 'anywhere' }}>
@@ -504,7 +504,7 @@ function Documents({ application }: { application: ApplicationDetail }) {
             <Typography variant="body2" noWrap title={document.filename}>
               <bdi>{document.filename}</bdi>
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {size.format(Math.max(1, document.size / 1024))}
             </Typography>
           </Box>

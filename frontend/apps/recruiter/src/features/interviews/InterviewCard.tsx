@@ -89,7 +89,7 @@ export function InterviewCard({ interview, canWrite, showCandidate }: Props) {
               ? slotLabel(interview.startsAt, interview.endsAt)
               : t(open ? 'interviews.card.waiting' : 'interviews.card.cancelled')}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t(`interviews.modes.${interview.mode}`)}
             {comma(i18n.language)}
             {t('interviews.minutes', { count: interview.durationMinutes })}
@@ -236,7 +236,7 @@ export function InterviewCard({ interview, canWrite, showCandidate }: Props) {
                 {slotLabel(slot.start, slot.end)}
               </Typography>
               {slot.status === 'UNAVAILABLE' ? (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {t('interviews.card.taken')}
                 </Typography>
               ) : (

@@ -191,7 +191,7 @@ function TemplateForm({ choice, template, fallbackName, readOnly, onSaved, onDel
         slotProps={{ htmlInput: { maxLength: 10000, ...written } }}
       />
       <Box>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {t('templates.variables')}
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 0.5 }} dir="ltr">
@@ -227,7 +227,7 @@ function TemplateForm({ choice, template, fallbackName, readOnly, onSaved, onDel
       </Box>
       {rendered && (
         <Paper variant="outlined" sx={{ p: 2 }}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t('templates.previewHint')}
           </Typography>
           {rendered.unknownVariables.length > 0 && (

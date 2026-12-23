@@ -9,7 +9,7 @@ export function Section({ title, hint, children }: { title: string; hint?: strin
       <Box>
         <Typography variant="h2">{title}</Typography>
         {hint && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
             {hint}
           </Typography>
         )}

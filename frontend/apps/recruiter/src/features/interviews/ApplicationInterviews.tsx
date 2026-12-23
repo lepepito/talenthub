@@ -21,7 +21,7 @@ export function ApplicationInterviews({ applicationId, canWrite }: { application
   return (
     <Box sx={{ display: 'grid', gap: 2, mt: 2 }}>
       {!ordered.length && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {t('interviews.none')}
         </Typography>
       )}

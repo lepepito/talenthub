@@ -77,7 +77,7 @@ export function TeamPage() {
                       {user.fullName}
                     </Typography>
                     {self && (
-                      <Typography variant="body2" component="span" color="text.secondary">
+                      <Typography variant="body2" component="span" color="textSecondary">
                         {` (${t('team.you')})`}
                       </Typography>
                     )}

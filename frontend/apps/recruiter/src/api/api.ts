@@ -16,7 +16,11 @@ import type {
   Company,
   CvAnalysis,
   CvCorrection,
+  Dashboard,
+  DashboardQuery,
   DuplicateProfile,
+  Expense,
+  ExpenseInput,
   CreateUserRequest,
   Interview,
   Interviewer,
@@ -69,7 +73,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -127,6 +131,22 @@ export const api = createApi({
         const result = await queryFulfilled.catch(() => null);
         if (result) dispatch(companyChanged(result.data));
       },
+    }),
+    dashboard: build.query<Dashboard, DashboardQuery>({
+      query: (params) => ({ url: '/dashboard', params }),
+      providesTags: ['Dashboard'],
+    }),
+    expenses: build.query<Expense[], { from: string; to: string; offerId?: string }>({
+      query: (params) => ({ url: '/expenses', params }),
+      providesTags: ['Expenses'],
+    }),
+    createExpense: build.mutation<Expense, ExpenseInput>({
+      query: (body) => ({ url: '/expenses', method: 'POST', body }),
+      invalidatesTags: ['Dashboard', 'Expenses', 'Audit'],
+    }),
+    deleteExpense: build.mutation<void, string>({
+      query: (id) => ({ url: `/expenses/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Dashboard', 'Expenses', 'Audit'],
     }),
     offers: build.query<Page<Offer>, { page: number; size: number; status?: OfferStatus; q?: string }>({
       query: (params) => ({ url: '/offers', params }),
@@ -546,4 +566,8 @@ export const {
   useDiscoverCalendarsMutation,
   useConnectCalendarMutation,
   useDisconnectCalendarMutation,
+  useDashboardQuery,
+  useExpensesQuery,
+  useCreateExpenseMutation,
+  useDeleteExpenseMutation,
 } = api;

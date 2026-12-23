@@ -300,7 +300,7 @@ export function OfferEditor({ initial, version, readOnly, saving, error, actions
           )}
           {actions(data, dirty)}
           {dirty && (
-            <Typography variant="body2" color="text.secondary" role="status">
+            <Typography variant="body2" color="textSecondary" role="status">
               {t('offers.unsaved')}
             </Typography>
           )}

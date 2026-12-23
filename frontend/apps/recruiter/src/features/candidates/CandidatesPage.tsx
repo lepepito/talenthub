@@ -141,7 +141,7 @@ function CandidateSearch() {
 
             {shown.results.length === 0 ? (
               <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
-                <Typography color="text.secondary">{t(filtered ? 'search.noMatch' : 'search.empty')}</Typography>
+                <Typography color="textSecondary">{t(filtered ? 'search.noMatch' : 'search.empty')}</Typography>
               </Paper>
             ) : (
               <Paper component="ul" variant="outlined" sx={{ listStyle: 'none', m: 0, p: 0, overflow: 'hidden' }}>

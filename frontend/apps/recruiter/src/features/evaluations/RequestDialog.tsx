@@ -48,7 +48,7 @@ export function RequestDialog({
     <Dialog open onClose={onClose} aria-labelledby={titleId} maxWidth="xs" fullWidth>
       <DialogTitle id={titleId}>{t('evaluations.request')}</DialogTitle>
       <DialogContent>
-        <Typography color="text.secondary" sx={{ mb: 2 }}>
+        <Typography color="textSecondary" sx={{ mb: 2 }}>
           {t('evaluations.requestDialog.text', { name: candidateName, stage: stage.stageName })}
         </Typography>
         {!users && <LinearProgress aria-label={t('common.loading')} />}
@@ -77,7 +77,7 @@ export function RequestDialog({
                       <Typography variant="body2">
                         <bdi>{user.fullName}</bdi>
                       </Typography>
-                      <Typography variant="body2" color="text.secondary">
+                      <Typography variant="body2" color="textSecondary">
                         {state?.submitted
                           ? t('evaluations.requestDialog.alreadySubmitted')
                           : state?.requested
@@ -91,7 +91,7 @@ export function RequestDialog({
             })}
         </Box>
         {chosen.length >= MAX && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t('evaluations.requestDialog.max')}
           </Typography>
         )}

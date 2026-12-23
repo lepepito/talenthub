@@ -14,7 +14,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
           <bdi>{title}</bdi>
         </Typography>
         {description && (
-          <Typography color="text.secondary" sx={{ mt: 0.5, maxWidth: 640 }}>
+          <Typography color="textSecondary" sx={{ mt: 0.5, maxWidth: 640 }}>
             {description}
           </Typography>
         )}

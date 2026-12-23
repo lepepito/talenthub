@@ -53,7 +53,7 @@ export function HomePage() {
                 <Typography variant="h3" component="h2">
                   {t(`home.${step.key}.title`)}
                 </Typography>
-                <Typography color="text.secondary" variant="body2">
+                <Typography color="textSecondary" variant="body2">
                   {t(`home.${step.key}.text`)}
                 </Typography>
               </Box>

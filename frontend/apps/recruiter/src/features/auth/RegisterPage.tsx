@@ -54,7 +54,7 @@ export function RegisterPage() {
   return (
     <AuthLayout>
       <Typography variant="h1">{t('auth.register.title')}</Typography>
-      <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
+      <Typography color="textSecondary" sx={{ mt: 1, mb: 3 }}>
         {t('auth.register.subtitle')}
       </Typography>
       <Box component="form" onSubmit={submit} noValidate sx={{ display: 'grid', gap: 2 }}>
@@ -97,7 +97,7 @@ export function RegisterPage() {
           {t('auth.register.submit')}
         </Button>
       </Box>
-      <Typography sx={{ mt: 3 }} color="text.secondary">
+      <Typography sx={{ mt: 3 }} color="textSecondary">
         {t('auth.register.haveAccount')}{' '}
         <Link component={RouterLink} to="/connexion" sx={{ whiteSpace: 'nowrap' }}>
           {t('auth.register.login')}

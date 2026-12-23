@@ -84,7 +84,7 @@ class TenantIsolationIT extends IntegrationTest {
 
     /** La candidature de B que A va viser, avec son entretien. */
     private record Victim(String application, String stage, String document, String email, String interview,
-            String slot, String candidate, String offer) {
+            String slot, String candidate, String offer, String expense) {
     }
 
     private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
@@ -167,6 +167,10 @@ class TenantIsolationIT extends IntegrationTest {
                 "/api/v1/applications/" + victim.application() + "/evaluations"), null, 200);
         assertThat(evaluations.toString()).contains("Avis Secrete", "Critère Secrete").doesNotContain("Intrus");
         awaitIndexed(b, victim.email());
+        assertThat(send(a, request(HttpMethod.GET, "/api/v1/dashboard"), null, 200).path("kpis").path("received")
+                .asInt()).isZero();
+        assertThat(send(b, request(HttpMethod.GET, "/api/v1/expenses?from=2000-01-01&to=2100-01-01"), null, 200))
+                .extracting(e -> e.path("id").asString()).containsExactly(victim.expense());
     }
 
     private void awaitIndexed(Tenant tenant, String email) {
@@ -189,10 +193,13 @@ class TenantIsolationIT extends IntegrationTest {
                 "/api/v1/applications/" + card.path("id").asString() + "/interviews"),
                 interviewRequest(tenant.adminId().toString()), 201);
         evaluate(tenant, offer.path("id").asString(), card.path("id").asString(), card.path("stageId").asString());
+        String expense = send(tenant, request(HttpMethod.POST, "/api/v1/expenses"), """
+                {"label":"Dépense Secrete","amount":900,"offerId":"%s","spentOn":"%s"}"""
+                .formatted(offer.path("id").asString(), LocalDate.now()), 201).path("id").asString();
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
                 detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
                 interview.path("slots").path(0).path("id").asString(), card.path("candidateId").asString(),
-                offer.path("id").asString());
+                offer.path("id").asString(), expense);
     }
 
     /** Une grille et un avis, dont les textes ne doivent jamais sortir de l'entreprise. */
@@ -407,6 +414,13 @@ class TenantIsolationIT extends IntegrationTest {
         attacks.put("POST /api/v1/applications/{applicationId}/evaluations/{stageId}/requests",
                 new Attack(evaluation + "/requests", "{\"userIds\":[\"%s\"]}".formatted(victim.adminId()), 404));
         attacks.put("GET /api/v1/evaluations/pending", new Attack("/api/v1/evaluations/pending", null, 200));
+        attacks.put("GET /api/v1/dashboard", new Attack("/api/v1/dashboard?offerId=" + candidature.offer(), null, 404));
+        attacks.put("GET /api/v1/expenses", new Attack("/api/v1/expenses?from=2000-01-01&to=2100-01-01", null, 200));
+        attacks.put("POST /api/v1/expenses", new Attack("/api/v1/expenses", """
+                {"label":"Intrus","amount":1,"offerId":"%s","spentOn":"2026-01-01"}""".formatted(candidature.offer()),
+                404));
+        attacks.put("DELETE /api/v1/expenses/{id}",
+                new Attack("/api/v1/expenses/" + candidature.expense(), null, 404));
         return attacks;
     }
 

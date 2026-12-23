@@ -67,7 +67,7 @@ export function ListView({ stages, cards, selected, openId, onToggle, onToggleAl
                     <bdi>{openId === card.id ? <Highlight>{name}</Highlight> : name}</bdi>
                   </ButtonBase>
                   {card.email && (
-                    <Typography variant="body2" color="text.secondary" noWrap title={card.email} sx={{ maxWidth: 230 }}>
+                    <Typography variant="body2" color="textSecondary" noWrap title={card.email} sx={{ maxWidth: 230 }}>
                       <bdi>{card.email}</bdi>
                     </Typography>
                   )}

@@ -128,7 +128,7 @@ export function OffersPage() {
                     <bdi>{offer.title}</bdi>
                   </MuiLink>
                   {offer.department && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {offer.department}
                     </Typography>
                   )}
@@ -136,7 +136,7 @@ export function OffersPage() {
                 <TableCell>
                   {offer.city ?? t(`offers.workMode.${offer.workMode}`)}
                   {offer.city && offer.workMode !== 'ONSITE' && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {t(`offers.workMode.${offer.workMode}`)}
                     </Typography>
                   )}
@@ -165,7 +165,7 @@ export function OffersPage() {
             {data && data.items.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} sx={{ py: 6, textAlign: 'center' }}>
-                  <Typography color="text.secondary">
+                  <Typography color="textSecondary">
                     {t(q || status !== 'ALL' ? 'offers.emptyFiltered' : 'offers.empty')}
                   </Typography>
                   {canWrite && !q && status === 'ALL' && (

@@ -96,7 +96,7 @@ function Facet({
               <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
                 <bdi>{label(v.value)}</bdi>
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {formatNumber(v.count, i18n.language)}
               </Typography>
             </Box>

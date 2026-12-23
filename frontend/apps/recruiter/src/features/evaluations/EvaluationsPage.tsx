@@ -37,7 +37,7 @@ export function EvaluationsPage() {
       {pending && !pending.length && (
         <Box sx={{ borderTop: 1, borderColor: 'divider', py: 4 }}>
           <Typography variant="h2">{t('evaluations.page.emptyTitle')}</Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography color="textSecondary" sx={{ mt: 0.5 }}>
             {t('evaluations.page.emptyText')}
           </Typography>
         </Box>
@@ -85,7 +85,7 @@ function Row({ item, onEvaluate }: { item: PendingEvaluation; onEvaluate: () => 
         <Typography variant="body2">
           <bdi>{item.offerTitle}</bdi>, <bdi>{item.stageName}</bdi>
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {reason.join('. ')}
         </Typography>
       </Box>
@@ -134,7 +134,7 @@ function Answer({ applicationId, stageId, onClose }: { applicationId: string; st
           <bdi>{name}</bdi>
         </Typography>
         {stage && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             <bdi>{currentData?.offerTitle}</bdi>, <bdi>{stage.stageName}</bdi>
           </Typography>
         )}

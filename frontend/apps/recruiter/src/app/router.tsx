@@ -20,6 +20,10 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <FullPageLoading />,
     children: [
       { path: '/', element: <HomePage /> },
+      {
+        path: '/pilotage',
+        lazy: async () => ({ Component: (await import('../features/dashboard/DashboardPage')).DashboardPage }),
+      },
       { path: '/offres', lazy: async () => ({ Component: (await import('../features/offers/OffersPage')).OffersPage }) },
       {
         path: '/offres/nouvelle',

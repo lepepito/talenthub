@@ -32,11 +32,11 @@ export function Showcase() {
             <Typography variant="h3" component="p">
               {t('showcase.name')}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {t('showcase.role')}
             </Typography>
           </Box>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t('showcase.example')}
           </Typography>
         </Box>

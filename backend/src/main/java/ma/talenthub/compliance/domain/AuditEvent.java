@@ -6,14 +6,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import ma.talenthub.shared.persistence.TenantOwnedEntity;
+import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
  * Une ligne du journal d'audit. En ajout seul : le compte applicatif n'a pas le droit de la
- * modifier ni de la supprimer (voir la migration V1).
+ * modifier ni de la supprimer (voir la migration V1). {@code @Immutable} évite qu'Hibernate tente une
+ * mise à jour quand un détail relu du JSON n'a plus le même type Java (un montant, par exemple).
  */
 @Entity
+@Immutable
 @Table(name = "audit_event")
 public class AuditEvent extends TenantOwnedEntity {
 

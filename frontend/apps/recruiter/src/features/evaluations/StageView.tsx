@@ -50,7 +50,7 @@ export function StageView({
           {t('evaluations.evaluators')}
         </Typography>
         {stage.evaluators.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t('evaluations.nobody')}
           </Typography>
         ) : (
@@ -61,7 +61,7 @@ export function StageView({
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     <bdi>{person.name}</bdi>
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="textSecondary">
                     {[person.interviewer && t('evaluations.interviewer'), person.requested && t('evaluations.asked')]
                       .filter(Boolean)
                       .join(comma(i18n.language))}

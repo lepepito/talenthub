@@ -49,7 +49,7 @@ export function InterviewsPage() {
       {interviews && !interviews.length && (
         <Box sx={{ borderTop: 1, borderColor: 'divider', py: 4 }}>
           <Typography variant="h2">{t('interviews.page.emptyTitle')}</Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+          <Typography color="textSecondary" sx={{ mt: 0.5, mb: 2 }}>
             {t('interviews.page.emptyText')}
           </Typography>
           <Button component={Link} to="/offres" variant="contained">

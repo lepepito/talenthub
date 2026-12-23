@@ -67,7 +67,7 @@ export function DuplicatesPanel({ application, duplicates, onOpen }: Props) {
                 {submission.offerTitle}
               </MuiLink>
               <ApplicationStatusChip status={submission.status} />
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {t(`applications.sources.${submission.source}`)}, {formatDate(submission.appliedAt, i18n.language)}
               </Typography>
             </Box>
@@ -160,7 +160,7 @@ function Comparison({ current, other, reasons }: { current: Candidate; other: Ca
           <Typography
             role="rowheader"
             variant="body2"
-            color="text.secondary"
+            color="textSecondary"
             sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' }, mt: { xs: 0.5, sm: 0 } }}
           >
             {label}

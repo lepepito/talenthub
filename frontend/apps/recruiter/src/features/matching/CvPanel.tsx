@@ -67,7 +67,7 @@ export function CvPanel({ application, offer, canWrite }: Props) {
       {error && !never && <Alert severity="error">{errorMessage(error, t)}</Alert>}
       {analysis?.status === 'PENDING' && (
         <Box>
-          <Typography variant="body2" color="text.secondary" role="status">
+          <Typography variant="body2" color="textSecondary" role="status">
             {t('cv.reading')}
           </Typography>
           <LinearProgress sx={{ mt: 1 }} aria-label={t('cv.reading')} />
@@ -119,7 +119,7 @@ function Profile({ analysis, offer }: { analysis: CvAnalysis; offer: Offer | und
   return (
     <>
       {(analysis.edited || analysis.method === 'OCR') && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {t(analysis.edited ? 'cv.edited' : 'cv.ocr')}
         </Typography>
       )}
@@ -128,7 +128,7 @@ function Profile({ analysis, offer }: { analysis: CvAnalysis; offer: Offer | und
           .filter(([, value]) => value)
           .map(([label, value]) => (
             <Box key={label} sx={{ display: 'contents' }}>
-              <Typography component="dt" variant="body2" color="text.secondary">
+              <Typography component="dt" variant="body2" color="textSecondary">
                 {label}
               </Typography>
               <Typography component="dd" variant="body2" sx={{ m: 0 }}>
@@ -143,7 +143,7 @@ function Profile({ analysis, offer }: { analysis: CvAnalysis; offer: Offer | und
           {t('cv.skills')}
         </Typography>
         {profile.skills.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t('cv.noSkills')}
           </Typography>
         ) : (
@@ -171,7 +171,7 @@ function Profile({ analysis, offer }: { analysis: CvAnalysis; offer: Offer | und
               <Typography variant="body2">
                 <bdi>{[experience.title, experience.organization].filter(Boolean).join(', ')}</bdi>
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {t('cv.period', { start: month(experience.start), end: experience.end ? month(experience.end) : t('cv.present') })}
                 {experience.internship && ` (${t('cv.internship')})`}
               </Typography>
@@ -201,7 +201,7 @@ function Profile({ analysis, offer }: { analysis: CvAnalysis; offer: Offer | und
               {t('cv.text')}
             </Typography>
           </summary>
-          <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ my: 1 }}>
             {t('cv.textHint')}
           </Typography>
           <Typography

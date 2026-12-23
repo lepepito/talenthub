@@ -76,7 +76,7 @@ function Editor({ scorecard, offerId, stage, readOnly, onClose }: Props & { scor
   return (
     <Box component="form" onSubmit={(e) => void submit(e)} noValidate sx={{ display: 'contents' }}>
       <DialogContent sx={{ display: 'grid', gap: 2 }}>
-        <Typography color="text.secondary">{t('evaluations.grid.text')}</Typography>
+        <Typography color="textSecondary">{t('evaluations.grid.text')}</Typography>
         {!scorecard.configured && !readOnly && <Alert severity="info">{t('evaluations.grid.suggested')}</Alert>}
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.5 }}>
           {rows.map((row, index) => (

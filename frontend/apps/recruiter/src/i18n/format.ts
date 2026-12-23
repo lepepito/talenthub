@@ -41,3 +41,29 @@ export function formatMonth(value: string, language: string): string {
     timeZone: 'UTC',
   }).format(new Date(`${value}-01T00:00:00Z`));
 }
+
+/** « 7 déc. » à partir de « 2026-12-07 ». */
+export function formatShortDay(value: string, language: string): string {
+  return new Intl.DateTimeFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${value}T00:00:00Z`));
+}
+
+/** « janv. » à partir de « 2026-01-01 ». */
+export function formatShortMonth(value: string, language: string): string {
+  return new Intl.DateTimeFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', {
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${value}T00:00:00Z`));
+}
+
+/** « +12 », « −3,5 » : le sens de l'écart se lit sans couleur. */
+export function formatDelta(value: number, language: string, currency?: string): string {
+  return new Intl.NumberFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', {
+    signDisplay: 'exceptZero',
+    maximumFractionDigits: currency ? 0 : 1,
+    ...(currency && { style: 'currency', currency }),
+  }).format(value);
+}

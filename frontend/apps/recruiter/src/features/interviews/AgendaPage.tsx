@@ -174,10 +174,10 @@ function CalendarPart({ agenda }: { agenda: Agenda }) {
             label={t(`agenda.calendar.status.${calendar.status}`)}
           />
         </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+        <Typography variant="body2" color="textSecondary" sx={{ overflowWrap: 'anywhere' }}>
           <bdi dir="ltr">{calendar.url}</bdi>
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {t('agenda.calendar.account', { name: calendar.username })}
           {calendar.lastSyncAt && `, ${t('agenda.calendar.lastSync', { date: formatDateTime(calendar.lastSyncAt, i18n.language) })}`}
         </Typography>

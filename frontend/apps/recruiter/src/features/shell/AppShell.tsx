@@ -4,6 +4,7 @@ import EventOutlined from '@mui/icons-material/EventOutlined';
 import GroupOutlined from '@mui/icons-material/GroupOutlined';
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
+import InsightsOutlined from '@mui/icons-material/InsightsOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import MenuRounded from '@mui/icons-material/MenuRounded';
@@ -92,6 +93,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 
   const links = [
     { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true },
+    { to: '/pilotage', label: t('nav.dashboard'), icon: InsightsOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
     { to: '/candidats', label: t('nav.candidates'), icon: PersonSearchOutlined, visible: user?.role !== 'HIRING_MANAGER' },
     { to: '/entretiens', label: t('nav.interviews'), icon: EventOutlined, visible: true },
@@ -112,7 +114,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%', p: 2 }}>
       <Box sx={{ px: 1 }}>
         <Logo />
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }} noWrap title={company?.name}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }} noWrap title={company?.name}>
           {company?.name}
         </Typography>
       </Box>
@@ -170,7 +172,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
             {user?.fullName}
           </Typography>
           {user && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {t(`roles.${user.role}`)}
             </Typography>
           )}

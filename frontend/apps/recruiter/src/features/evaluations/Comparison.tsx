@@ -39,7 +39,7 @@ export function Comparison({
           <Typography sx={{ fontWeight: 800, fontSize: '1.5rem' }}>
             <Highlight>{t('evaluations.outOf', { score: formatNumber(summary.average, i18n.language) })}</Highlight>
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t('evaluations.count', { count: summary.count })}
           </Typography>
           {RECOMMENDATIONS.filter((value) => summary.recommendations[value]).map((value) => (
@@ -119,7 +119,7 @@ export function Comparison({
               {sheet.ratings
                 .filter((r) => r.note)
                 .map((r) => (
-                  <Typography key={r.criterionId} variant="body2" color="text.secondary" dir="auto" sx={{ overflowWrap: 'anywhere' }}>
+                  <Typography key={r.criterionId} variant="body2" color="textSecondary" dir="auto" sx={{ overflowWrap: 'anywhere' }}>
                     <bdi>{r.label}</bdi> : {r.note}
                   </Typography>
                 ))}

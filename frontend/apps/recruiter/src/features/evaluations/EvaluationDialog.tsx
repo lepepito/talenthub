@@ -79,7 +79,7 @@ export function EvaluationDialog({ applicationId, candidateName, stage, onClose 
           <Typography variant="h2">
             <bdi>{t('evaluations.form.title', { name: candidateName })}</bdi>
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             <bdi>{stage.stageName}</bdi>
           </Typography>
         </Box>
@@ -102,7 +102,7 @@ export function EvaluationDialog({ applicationId, candidateName, stage, onClose 
                   <Typography id={labelId} variant="subtitle2" sx={{ flex: 1 }}>
                     <bdi>{criterion.label}</bdi>
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="textSecondary">
                     {t('evaluations.form.weight', { weight: criterion.weight })}
                   </Typography>
                 </Box>
@@ -177,7 +177,7 @@ export function EvaluationDialog({ applicationId, candidateName, stage, onClose 
       </DialogContent>
 
       <DialogActions sx={{ px: 3, py: 2, flexWrap: 'wrap', gap: 1 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ flex: '1 1 200px' }}>
+        <Typography variant="body2" color="textSecondary" sx={{ flex: '1 1 200px' }}>
           {t('evaluations.form.final')}
         </Typography>
         <Button color="secondary" disabled={isLoading || !dirty} onClick={keep}>

@@ -322,7 +322,7 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
           </Box>
 
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', mb: 2 }}>
-            <Typography color="text.secondary" role="status">
+            <Typography color="textSecondary" role="status">
               {cards.length === all.length
                 ? t('applications.total', { count: all.length })
                 : t('applications.shownOf', { shown: cards.length, count: all.length })}
@@ -375,7 +375,7 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
             <ListView {...viewProps} onToggleAll={toggleAll} />
           )}
           {board.anonymized > 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
               {t('applications.anonymizedNote', { count: board.anonymized })}
             </Typography>
           )}
@@ -493,7 +493,7 @@ function EmptyBoard({
 
   return (
     <Box sx={{ borderTop: 1, borderColor: 'divider', py: 6, textAlign: 'center', display: 'grid', gap: 2, justifyItems: 'center' }}>
-      <Typography color="text.secondary">
+      <Typography color="textSecondary">
         {anonymized > 0
           ? t('applications.anonymizedNote', { count: anonymized })
           : t(published ? 'applications.emptyPublished' : 'applications.emptyOther')}

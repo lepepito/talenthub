@@ -109,10 +109,10 @@ function Column({ stage, count, over, dropZone, children }: ColumnProps) {
         <Typography id={titleId} variant="h3" component="h2" dir="auto">
           {stage.name}
         </Typography>
-        <Typography color="text.secondary">{count}</Typography>
+        <Typography color="textSecondary">{count}</Typography>
       </Box>
       {children.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" sx={{ px: 0.5, py: 2, textAlign: 'center' }}>
+        <Typography variant="body2" color="textSecondary" sx={{ px: 0.5, py: 2, textAlign: 'center' }}>
           {t('applications.emptyColumn')}
         </Typography>
       ) : (
@@ -177,7 +177,7 @@ function Card({ card, selected, open, draggable, onDragStart, onToggle, onOpen }
             >
               <bdi>{open ? <Highlight>{name}</Highlight> : name}</bdi>
             </ButtonBase>
-            <Typography variant="body2" color="text.secondary" noWrap>
+            <Typography variant="body2" color="textSecondary" noWrap>
               <bdi>{card.city ?? t(`applications.sources.${card.source}`)}</bdi>
             </Typography>
           </Box>
@@ -187,7 +187,7 @@ function Card({ card, selected, open, draggable, onDragStart, onToggle, onOpen }
           {card.status !== 'ACTIVE' && <ApplicationStatusChip status={card.status} />}
           {card.knockoutStatus === 'TO_REVIEW' && <NeedsReviewChip />}
           {card.possibleDuplicate && <DuplicateChip />}
-          <Typography variant="body2" color="text.secondary" title={t('applications.sinceStage', { duration })} sx={{ marginInlineStart: 'auto' }}>
+          <Typography variant="body2" color="textSecondary" title={t('applications.sinceStage', { duration })} sx={{ marginInlineStart: 'auto' }}>
             {duration}
           </Typography>
         </Box>

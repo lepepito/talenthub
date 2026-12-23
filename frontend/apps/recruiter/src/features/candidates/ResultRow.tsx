@@ -62,7 +62,7 @@ export function ResultRow({ candidate }: { candidate: FoundCandidate }) {
           )}
         </Typography>
         {candidate.offerTitle && candidate.lastAppliedAt && (
-          <Typography variant="body2" color="text.secondary" sx={{ marginInlineStart: 'auto' }}>
+          <Typography variant="body2" color="textSecondary" sx={{ marginInlineStart: 'auto' }}>
             {t('search.appliedFor', {
               offer: candidate.offerTitle,
               date: formatDate(candidate.lastAppliedAt, i18n.language),
@@ -80,7 +80,7 @@ export function ResultRow({ candidate }: { candidate: FoundCandidate }) {
       {facts.length > 0 && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2.5, rowGap: 0.25 }}>
           {facts.map((fact) => (
-            <Typography key={fact} variant="body2" color="text.secondary">
+            <Typography key={fact} variant="body2" color="textSecondary">
               <bdi>{fact}</bdi>
             </Typography>
           ))}
@@ -100,7 +100,7 @@ export function ResultRow({ candidate }: { candidate: FoundCandidate }) {
             ),
           )}
           {skills.length > SKILLS_SHOWN && (
-            <Typography variant="body2" color="text.secondary" sx={{ alignSelf: 'center' }}>
+            <Typography variant="body2" color="textSecondary" sx={{ alignSelf: 'center' }}>
               {t('search.moreSkills', { count: skills.length - SKILLS_SHOWN })}
             </Typography>
           )}
@@ -110,7 +110,7 @@ export function ResultRow({ candidate }: { candidate: FoundCandidate }) {
         <Typography
           key={excerpt}
           variant="body2"
-          color="text.secondary"
+          color="textSecondary"
           dir="auto"
           sx={{ borderInlineStart: 2, borderColor: 'divider', paddingInlineStart: 1.5 }}
         >

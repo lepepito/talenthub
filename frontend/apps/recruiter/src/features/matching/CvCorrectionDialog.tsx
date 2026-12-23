@@ -78,7 +78,7 @@ export function CvCorrectionDialog({ application, analysis, onClose }: Props) {
         <DialogTitle id="cv-correction-title">{t('cv.form.title')}</DialogTitle>
         <DialogContent sx={{ display: 'grid', gap: 2, pt: '8px !important' }}>
           {error && <Alert severity="error">{errorMessage(error, t)}</Alert>}
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t('cv.form.hint')}
           </Typography>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 2fr' } }}>

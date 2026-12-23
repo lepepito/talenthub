@@ -29,7 +29,7 @@ export function OfferPipeline({ offerId, readOnly }: { offerId: string; readOnly
   if (!stages) return <LinearProgress aria-label={t('common.loading')} />;
   return (
     <>
-      <Typography color="text.secondary" sx={{ mb: 2 }}>
+      <Typography color="textSecondary" sx={{ mb: 2 }}>
         {t('pipeline.hint')}
       </Typography>
       <PipelineEditor

@@ -93,7 +93,7 @@ export function RejectDialog({ offerId, ids, initialReason, onClose, onDone }: P
               control={<Checkbox checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} />}
               label={t('applications.rejectDialog.sendEmail')}
             />
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {t('applications.rejectDialog.sendEmailHint')}
             </Typography>
           </Box>
