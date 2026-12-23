@@ -75,6 +75,7 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN}
       CAREERS_DOMAIN: ${CAREERS_DOMAIN}
+      CERT_ISSUER: ${CERT_ISSUER:-acme}
     ports:
       - "80:80"
       - "443:443"

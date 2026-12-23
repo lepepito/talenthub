@@ -90,6 +90,8 @@ jobs:
           sed -e 's/^APP_DOMAIN=.*/APP_DOMAIN=localhost/' -e 's/^CAREERS_DOMAIN=.*/CAREERS_DOMAIN=carrieres.localhost/' \
               -e 's/^SMTP_HOST=.*/SMTP_HOST=smtp.invalid/' -e 's/^ANTIVIRUS_MODE=.*/ANTIVIRUS_MODE=basic/' \
               -e 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=/' deploy/env/recette.env.example > essai.env
+          # Sur « localhost », le certificat vient de l'autorité locale du proxy.
+          echo 'CERT_ISSUER=internal' >> essai.env
           for secret in JWT_SECRET STORAGE_KEY LINK_KEY DB_OWNER_PASSWORD DB_APP_PASSWORD S3_SECRET_KEY; do
             sed -i "s|^$secret=.*|$secret=$(openssl rand -base64 32 | tr -d '/+=' | head -c 32)|" essai.env
           done
@@ -98,6 +100,7 @@ jobs:
           done
           serveur="docker compose --env-file essai.env -p essai -f compose.yaml -f deploy/compose.server.yaml"
           $serveur up --detach --build --wait --wait-timeout 300
+          curl -kfsS --retry 15 --retry-delay 2 --retry-all-errors -o /dev/null https://localhost/
           curl -kfsS -D entetes.txt -X POST https://localhost/api/v1/auth/register \
             -H 'Content-Type: application/json' \
             -d '{"companyName":"Essai Prod","companyType":"EMPLOYER","fullName":"Essai","email":"prod@exemple.ma","password":"essai-automatique-123"}' \

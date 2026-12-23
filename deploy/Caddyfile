@@ -1,4 +1,6 @@
-# HTTPS automatique (certificats Let's Encrypt ; autorité locale pour les domaines « localhost »).
+# HTTPS automatique : certificats Let's Encrypt, ou autorité locale avec CERT_ISSUER=internal
+# (essai sur « localhost »). Ce bloc « tls » évite aussi que ces domaines attendent l'autorisation
+# prévue ci-dessous pour les domaines propres.
 # L'API est servie directement : elle voit la vraie adresse du visiteur et que la connexion est chiffrée.
 {
 	# Domaines propres des entreprises : un certificat n'est demandé que pour un domaine déclaré
@@ -9,7 +11,10 @@
 }
 
 {$APP_DOMAIN} {
-	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	tls {
+		issuer {$CERT_ISSUER:acme}
+	}
+	header >Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	handle /api/* {
 		request_body {
 			max_size 12MB
@@ -22,15 +27,19 @@
 }
 
 {$CAREERS_DOMAIN} {
-	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	tls {
+		issuer {$CERT_ISSUER:acme}
+	}
+	header >Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	reverse_proxy careers:3001
 }
 
 # Le site carrière d'une entreprise sur son propre domaine (réglé dans « Entreprise »).
 https:// {
 	tls {
+		issuer {$CERT_ISSUER:acme}
 		on_demand
 	}
-	header Strict-Transport-Security "max-age=31536000"
+	header >Strict-Transport-Security "max-age=31536000"
 	reverse_proxy careers:3001
 }
