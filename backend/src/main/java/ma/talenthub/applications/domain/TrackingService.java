@@ -71,7 +71,7 @@ public class TrackingService {
     }
 
     public TrackingView track(TrackingLinks.Reference link) {
-        JobApplication application = require(link);
+        JobApplication application = current(require(link));
         CompanyView company = companies.get(TenantContext.require());
         OfferView offer = offers.get(application.getOfferId());
         CandidateView candidate = candidates.get(application.getCandidateId());
@@ -88,7 +88,7 @@ public class TrackingService {
     }
 
     public void withdraw(TrackingLinks.Reference link) {
-        JobApplication application = require(link);
+        JobApplication application = current(require(link));
         if (application.getStatus() != ApplicationStatus.ACTIVE) {
             throw ApiException.conflict("application.closed", "Cette candidature n'est plus en cours");
         }
@@ -97,6 +97,15 @@ public class TrackingService {
         notifier.notify(Messaging.APPLICATION_WITHDRAWN, application, candidates.get(application.getCandidateId()),
                 offers.get(application.getOfferId()), null, null);
         audit.record("application.withdrawn", "application", application.getId());
+    }
+
+    /** Après une fusion, le lien reçu par le candidat mène à la candidature gardée. */
+    private JobApplication current(JobApplication application) {
+        JobApplication result = application;
+        for (int hop = 0; hop < 5 && result.getStatus() == ApplicationStatus.MERGED && result.getMergedInto() != null; hop++) {
+            result = applications.findById(result.getMergedInto()).orElse(result);
+        }
+        return result;
     }
 
     private JobApplication require(TrackingLinks.Reference link) {
@@ -110,6 +119,8 @@ public class TrackingService {
             case REJECTED -> PublicStatus.NOT_SELECTED;
             case WITHDRAWN -> PublicStatus.WITHDRAWN;
             case HIRED -> PublicStatus.HIRED;
+            // Ne sert que si la candidature reprise a disparu : ne jamais annoncer un refus non décidé.
+            case MERGED -> PublicStatus.IN_REVIEW;
             case ACTIVE -> stages.stream()
                     .filter(s -> s.getId().equals(application.getStageId()))
                     .findFirst()

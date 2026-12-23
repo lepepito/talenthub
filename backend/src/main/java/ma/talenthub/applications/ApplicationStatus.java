@@ -4,5 +4,7 @@ public enum ApplicationStatus {
     ACTIVE,
     HIRED,
     REJECTED,
-    WITHDRAWN
+    WITHDRAWN,
+    /** Doublon réuni avec une autre candidature à la même offre : conservé pour l'historique. */
+    MERGED
 }

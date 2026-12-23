@@ -1,5 +1,12 @@
 package ma.talenthub.candidates.domain;
 
+import ma.talenthub.candidates.PossibleDuplicate;
+import ma.talenthub.candidates.DuplicateReason;
+import java.util.Set;
+import java.util.LinkedHashMap;
+import java.util.EnumSet;
+import java.util.Comparator;
+import java.time.Instant;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
@@ -32,14 +39,16 @@ public class CandidateService implements Candidates {
 
     private final CandidateRepository candidates;
     private final CandidateDocumentRepository documents;
+    private final DuplicateDismissalRepository dismissals;
     private final FileStorage storage;
     private final FileTokens tokens;
     private final Clock clock;
 
-    CandidateService(CandidateRepository candidates, CandidateDocumentRepository documents, FileStorage storage,
-            FileTokens tokens, Clock clock) {
+    CandidateService(CandidateRepository candidates, CandidateDocumentRepository documents,
+            DuplicateDismissalRepository dismissals, FileStorage storage, FileTokens tokens, Clock clock) {
         this.candidates = candidates;
         this.documents = documents;
+        this.dismissals = dismissals;
         this.storage = storage;
         this.tokens = tokens;
         this.clock = clock;
@@ -48,7 +57,7 @@ public class CandidateService implements Candidates {
     @Override
     public CandidateView register(CandidateContact contact) {
         String email = contact.email() == null || contact.email().isBlank() ? null : Emails.normalize(contact.email());
-        Candidate candidate = email == null ? null : candidates.findByEmailNormalized(email).orElse(null);
+        Candidate candidate = email == null ? null : byEmail(email).orElse(null);
         if (candidate == null) {
             candidate = candidates.saveAndFlush(new Candidate(contact, email, clock.instant()));
         } else {
@@ -74,7 +83,13 @@ public class CandidateService implements Candidates {
     @Override
     @Transactional(readOnly = true)
     public Optional<CandidateView> findByEmail(String email) {
-        return candidates.findByEmailNormalized(Emails.normalize(email)).map(Candidate::toView);
+        return byEmail(Emails.normalize(email)).map(Candidate::toView);
+    }
+
+    /** L'adresse d'un profil absorbé désigne le profil conservé. */
+    private Optional<Candidate> byEmail(String normalized) {
+        return candidates.findByEmailNormalized(normalized)
+                .map(c -> c.getMergedInto() == null ? c : require(c.getMergedInto()));
     }
 
     @Override
@@ -84,7 +99,85 @@ public class CandidateService implements Candidates {
         String phone = query.replaceAll("[^0-9]", "");
         // Un numéro tapé « 06 12… » doit retrouver « +212612… ».
         phone = phone.startsWith("0") ? phone.substring(1) : phone;
-        return candidates.matching(pattern, phone.length() >= 4 ? "%" + phone + "%" : "-");
+        return candidates.matching(pattern, phone.length() >= 4 ? "%" + phone + "%" : "-").stream()
+                .distinct()
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PossibleDuplicate> possibleDuplicates(UUID candidateId) {
+        Map<UUID, Set<DuplicateReason>> reasons = new LinkedHashMap<>();
+        for (CandidateRepository.Match match : candidates.possibleMatches(List.of(candidateId))) {
+            reasons.computeIfAbsent(match.getOther(), id -> EnumSet.noneOf(DuplicateReason.class))
+                    .add(DuplicateReason.valueOf(match.getReason()));
+        }
+        Map<UUID, CandidateView> people = byIds(reasons.keySet());
+        return reasons.entrySet().stream()
+                .map(e -> new PossibleDuplicate(people.get(e.getKey()), List.copyOf(e.getValue())))
+                .sorted(Comparator.comparing(d -> d.candidate().createdAt()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> withPossibleDuplicates(Collection<UUID> candidateIds) {
+        if (candidateIds.isEmpty()) {
+            return Set.of();
+        }
+        return candidates.possibleMatches(candidateIds).stream()
+                .map(CandidateRepository.Match::getCandidate)
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public void dismissDuplicate(UUID candidateId, UUID otherId, UUID userId) {
+        require(candidateId);
+        require(otherId);
+        DuplicateDismissal dismissal = new DuplicateDismissal(candidateId, otherId, userId);
+        if (!candidateId.equals(otherId) && !dismissals.existsByFirstCandidateIdAndSecondCandidateId(
+                dismissal.first(), dismissal.second())) {
+            dismissals.save(dismissal);
+        }
+    }
+
+    @Override
+    public void merge(UUID keptId, UUID absorbedId) {
+        Candidate kept = require(keptId);
+        Candidate absorbed = require(absorbedId);
+        if (keptId.equals(absorbedId) || kept.getMergedInto() != null || absorbed.getMergedInto() != null) {
+            throw ApiException.conflict("candidate.already_merged", "Ces profils sont déjà réunis");
+        }
+        Instant now = clock.instant();
+        // Un seul saut : les profils déjà absorbés par celui qui disparaît suivent le même chemin.
+        candidates.findByMergedInto(absorbedId).forEach(c -> c.redirectTo(keptId, now));
+        documents.findByCandidateIdOrderByCreatedAtDesc(absorbedId).forEach(d -> d.moveTo(keptId));
+        String email = absorbed.contact().email();
+        if (kept.contact().email() == null && email != null) {
+            absorbed.releaseEmail();
+            // L'adresse est unique : elle doit être libérée en base avant d'être reprise.
+            candidates.flush();
+            kept.takeEmail(email, Emails.normalize(email));
+        }
+        kept.absorb(absorbed, now);
+        absorbed.redirectTo(keptId, now);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CandidateView> mergedInto(UUID candidateId) {
+        return candidates.findByMergedInto(candidateId).stream().map(Candidate::toView).toList();
+    }
+
+    @Override
+    public void completeFromCv(UUID documentId, String phone, String city) {
+        documents.findById(documentId)
+                .flatMap(d -> candidates.findById(d.candidateId()))
+                .ifPresent(c -> c.completeContact(phone, city));
+    }
+
+    private Candidate require(UUID id) {
+        return candidates.findById(id).orElseThrow(CandidateService::candidateNotFound);
     }
 
     @Override

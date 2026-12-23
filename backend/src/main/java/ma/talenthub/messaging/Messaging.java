@@ -32,6 +32,9 @@ public interface Messaging {
 
     List<MessageView> history(UUID applicationId);
 
+    /** Fusion de profils : l'historique suit le profil conservé. */
+    void reassign(UUID fromCandidateId, UUID toCandidateId);
+
     /** Modèle fourni, ou modèle personnalisé de l'entreprise. */
     boolean templateExists(String templateKey);
 }

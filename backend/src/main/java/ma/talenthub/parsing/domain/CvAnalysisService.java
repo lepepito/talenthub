@@ -162,8 +162,9 @@ public class CvAnalysisService implements CvAnalyses {
                     extracted.method(), clock.instant());
             return;
         }
-        analysis.complete(text, extracted.method(), language(text), parser.parse(text, YearMonth.now(clock)),
-                CvParser.VERSION, clock.instant());
+        CvProfile profile = parser.parse(text, YearMonth.now(clock));
+        analysis.complete(text, extracted.method(), language(text), profile, CvParser.VERSION, clock.instant());
+        candidates.completeFromCv(documentId, profile.phone(), profile.city());
         analyses.flush();
         events.publishEvent(new CvAnalyzed(documentId, false));
     }

@@ -56,6 +56,10 @@ public class Message extends TenantOwnedEntity {
         this.error = reason.length() > 2000 ? reason.substring(0, 2000) : reason;
     }
 
+    void moveTo(UUID candidate) {
+        this.candidateId = candidate;
+    }
+
     MessageStatus status() {
         return status;
     }

@@ -47,6 +47,7 @@ public class JobApplication extends TenantOwnedEntity {
     private RejectionReason rejectionReason;
     private String rejectionComment;
     private Integer score;
+    private UUID mergedInto;
     private Integer expectedSalary;
     @Enumerated(EnumType.STRING)
     private Availability availability;
@@ -73,6 +74,17 @@ public class JobApplication extends TenantOwnedEntity {
         this.appliedAt = now;
         this.stageChangedAt = now;
         this.updatedAt = now;
+    }
+
+    /** Fusion de profils : une autre candidature à la même offre est gardée à la place. */
+    void mergeInto(UUID kept, Instant now) {
+        this.status = ApplicationStatus.MERGED;
+        this.mergedInto = kept;
+        this.updatedAt = now;
+    }
+
+    void reassignCandidate(UUID candidate) {
+        this.candidateId = candidate;
     }
 
     boolean isOpen() {
@@ -227,5 +239,9 @@ public class JobApplication extends TenantOwnedEntity {
 
     public String getRejectionComment() {
         return rejectionComment;
+    }
+
+    UUID getMergedInto() {
+        return mergedInto;
     }
 }

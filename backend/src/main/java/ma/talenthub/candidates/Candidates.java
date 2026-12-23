@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import ma.talenthub.shared.upload.Uploads;
 
@@ -25,6 +26,27 @@ public interface Candidates {
 
     /** Profils dont le nom, l'adresse ou le téléphone contiennent le texte cherché. */
     List<UUID> matching(String query);
+
+    /** Autres profils qui semblent désigner la même personne, hors paires écartées. */
+    List<PossibleDuplicate> possibleDuplicates(UUID candidateId);
+
+    /** Parmi ces profils, ceux qui ont au moins un doublon possible. */
+    Set<UUID> withPossibleDuplicates(Collection<UUID> candidateIds);
+
+    /** Le recruteur confirme qu'il s'agit de deux personnes : la paire n'est plus proposée. */
+    void dismissDuplicate(UUID candidateId, UUID otherId, UUID userId);
+
+    /**
+     * Fusion de deux profils : le premier reprend les documents et les coordonnées manquantes, le
+     * second est conservé et redirige vers lui. Les autres modules déplacent leurs données avant.
+     */
+    void merge(UUID keptId, UUID absorbedId);
+
+    /** Profils absorbés par celui-ci. */
+    List<CandidateView> mergedInto(UUID candidateId);
+
+    /** Complète les coordonnées manquantes d'après la lecture du CV. */
+    void completeFromCv(UUID documentId, String phone, String city);
 
     DocumentView addDocument(UUID candidateId, DocumentKind kind, Uploads.Upload upload);
 

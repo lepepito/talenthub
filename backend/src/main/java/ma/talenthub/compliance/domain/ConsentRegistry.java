@@ -37,4 +37,9 @@ class ConsentRegistry implements Consents {
     public List<ConsentView> of(UUID candidateId) {
         return consents.findByCandidateIdOrderByGrantedAtDesc(candidateId).stream().map(Consent::toView).toList();
     }
+
+    @Override
+    public void reassign(UUID fromCandidateId, UUID toCandidateId) {
+        consents.findByCandidateIdOrderByGrantedAtDesc(fromCandidateId).forEach(c -> c.moveTo(toCandidateId));
+    }
 }

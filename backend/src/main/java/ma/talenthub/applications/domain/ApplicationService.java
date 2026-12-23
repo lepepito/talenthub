@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +56,7 @@ public class ApplicationService implements Applications {
     public record Card(UUID id, UUID candidateId, String firstName, String lastName, String email, String city,
             UUID stageId, ApplicationStatus status, ApplicationSource source, KnockoutStatus knockoutStatus,
             RejectionReason rejectionReason, Instant appliedAt, Instant stageChangedAt, Integer score,
-            Availability availability) {
+            Availability availability, boolean possibleDuplicate) {
     }
 
     public record Board(UUID offerId, String offerTitle, OfferStatus offerStatus,
@@ -77,7 +78,7 @@ public class ApplicationService implements Applications {
             String coverLetter, List<Answer> answers, CandidateView candidate, UUID cvDocumentId,
             List<DocumentView> documents, List<EventView> events, List<MessageView> messages,
             List<ConsentView> consents, List<OtherApplication> otherApplications, Integer score,
-            Integer expectedSalary, Availability availability) {
+            Integer expectedSalary, Availability availability, List<CandidateView> mergedProfiles, UUID mergedInto) {
     }
 
     /** Résultat d'une action groupée : les candidatures déjà closes sont laissées telles quelles. */
@@ -145,7 +146,10 @@ public class ApplicationService implements Applications {
     @Override
     @Transactional(readOnly = true)
     public List<ApplicationRef> byOffer(UUID offerId) {
-        return applications.findByOfferIdOrderByAppliedAtDesc(offerId).stream().map(ApplicationService::ref).toList();
+        return applications.findByOfferIdOrderByAppliedAtDesc(offerId).stream()
+                .filter(a -> a.getStatus() != ApplicationStatus.MERGED)
+                .map(ApplicationService::ref)
+                .toList();
     }
 
     @Override
@@ -168,14 +172,19 @@ public class ApplicationService implements Applications {
     /** Toutes les candidatures d'une offre : le tableau les filtre et les trie côté navigateur. */
     public Board board(UUID offerId, CurrentUser user) {
         OfferView offer = visibleOffer(offerId, user);
-        List<JobApplication> list = applications.findByOfferIdOrderByAppliedAtDesc(offerId);
-        Map<UUID, CandidateView> people = candidates.byIds(list.stream().map(JobApplication::getCandidateId).toList());
+        // Les doublons fusionnés restent dans l'historique de la fiche, pas dans le tableau.
+        List<JobApplication> list = applications.findByOfferIdOrderByAppliedAtDesc(offerId).stream()
+                .filter(a -> a.getStatus() != ApplicationStatus.MERGED)
+                .toList();
+        List<UUID> ids = list.stream().map(JobApplication::getCandidateId).toList();
+        Map<UUID, CandidateView> people = candidates.byIds(ids);
+        Set<UUID> flagged = user.role() == Role.HIRING_MANAGER ? Set.of() : candidates.withPossibleDuplicates(ids);
         List<Card> cards = list.stream().map(a -> {
             CandidateView candidate = people.get(a.getCandidateId());
             return new Card(a.getId(), a.getCandidateId(), candidate.firstName(), candidate.lastName(),
                     candidate.email(), candidate.city(), a.getStageId(), a.getStatus(), a.getSource(),
                     a.getKnockoutStatus(), a.getRejectionReason(), a.getAppliedAt(), a.getStageChangedAt(),
-                    a.getScore(), a.getAvailability());
+                    a.getScore(), a.getAvailability(), flagged.contains(a.getCandidateId()));
         }).toList();
         return new Board(offer.id(), offer.title(), offer.status(), pipeline.pipeline(offerId), cards);
     }
@@ -211,7 +220,8 @@ public class ApplicationService implements Applications {
                 application.getRejectionComment(), application.getCoverLetter(), application.getAnswers(), candidate,
                 application.getCvDocumentId(), candidates.documents(candidate.id()), timeline,
                 messaging.history(id), consents.of(candidate.id()), other, application.getScore(),
-                application.getExpectedSalary(), application.getAvailability());
+                application.getExpectedSalary(), application.getAvailability(), candidates.mergedInto(candidate.id()),
+                application.getMergedInto());
     }
 
     public ActionResult move(List<UUID> ids, UUID stageId, CurrentUser user) {
@@ -287,7 +297,7 @@ public class ApplicationService implements Applications {
 
     /** Le recruteur garde une candidature malgré une réponse éliminatoire. */
     public void keep(UUID id, CurrentUser user) {
-        JobApplication application = require(id);
+        JobApplication application = requireCurrent(id);
         if (application.getKnockoutStatus() != KnockoutStatus.TO_REVIEW) {
             throw ApiException.conflict("application.knockout_not_pending", "Rien à valider sur cette candidature");
         }
@@ -297,7 +307,7 @@ public class ApplicationService implements Applications {
     }
 
     public void sendMessage(UUID id, String templateKey, String subject, String body, CurrentUser user) {
-        JobApplication application = require(id);
+        JobApplication application = requireCurrent(id);
         CandidateView candidate = candidates.get(application.getCandidateId());
         if (candidate.email() == null) {
             throw ApiException.conflict("candidate.no_email", "Ce candidat n'a pas d'adresse e-mail");
@@ -316,6 +326,15 @@ public class ApplicationService implements Applications {
             details.put("subject", subject.strip());
         }
         record(application, ApplicationEvent.Type.MESSAGE_SENT, user, details);
+    }
+
+    /** Une candidature fusionnée n'est plus qu'un historique : on agit sur celle qui l'a reprise. */
+    private JobApplication requireCurrent(UUID id) {
+        JobApplication application = require(id);
+        if (application.getStatus() == ApplicationStatus.MERGED) {
+            throw ApiException.conflict("application.merged", "Cette candidature a été fusionnée avec une autre");
+        }
+        return application;
     }
 
     /** Ajout par un recruteur : cooptation, candidature reçue par e-mail, profil proposé par un cabinet. */
@@ -374,7 +393,7 @@ public class ApplicationService implements Applications {
                 .stream().collect(Collectors.groupingBy(JobApplicationRepository.OfferCount::offerId));
         return visible.keySet().stream().map(offerId -> {
             List<JobApplicationRepository.OfferCount> list = rows.getOrDefault(offerId, List.of());
-            return new OfferCounts(offerId, sum(list, Set.of(ApplicationStatus.values())),
+            return new OfferCounts(offerId, sum(list, EnumSet.complementOf(EnumSet.of(ApplicationStatus.MERGED))),
                     sum(list, Set.of(ApplicationStatus.ACTIVE)), sum(list, Set.of(ApplicationStatus.HIRED)));
         }).toList();
     }

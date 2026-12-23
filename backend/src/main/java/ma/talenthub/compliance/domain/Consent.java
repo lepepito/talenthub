@@ -38,6 +38,10 @@ public class Consent extends TenantOwnedEntity {
         this.grantedAt = grantedAt;
     }
 
+    void moveTo(UUID candidate) {
+        this.candidateId = candidate;
+    }
+
     ConsentView toView() {
         return new ConsentView(getId(), purpose, applicationId, textVersion, locale, grantedAt, withdrawnAt);
     }

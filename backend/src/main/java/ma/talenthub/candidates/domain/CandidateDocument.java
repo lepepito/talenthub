@@ -37,8 +37,16 @@ public class CandidateDocument extends TenantOwnedEntity {
         this.storageKey = FileStorage.keyFor("documents", getId());
     }
 
+    void moveTo(UUID candidate) {
+        this.candidateId = candidate;
+    }
+
     String storageKey() {
         return storageKey;
+    }
+
+    UUID candidateId() {
+        return candidateId;
     }
 
     String filename() {

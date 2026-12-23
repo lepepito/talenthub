@@ -25,7 +25,11 @@ public class ApplicationEvent extends TenantOwnedEntity {
         REJECTED,
         REOPENED,
         WITHDRAWN,
-        MESSAGE_SENT
+        MESSAGE_SENT,
+        /** Sur la candidature gardée : une autre, arrivée par un autre canal, l'a rejointe. */
+        DUPLICATE_MERGED,
+        /** Sur la candidature fermée par la fusion. */
+        MERGED_INTO
     }
 
     private UUID applicationId;

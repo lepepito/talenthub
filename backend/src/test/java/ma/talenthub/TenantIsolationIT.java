@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import ma.talenthub.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -258,6 +259,12 @@ class TenantIsolationIT extends IntegrationTest {
                 {"subject":"Bonjour","body":"Bonjour"}""", 404));
         attacks.put("GET /api/v1/applications/{id}/documents/{documentId}/link",
                 new Attack(application + "/documents/" + candidature.document() + "/link", null, 404));
+        attacks.put("GET /api/v1/applications/{applicationId}/duplicates",
+                new Attack(application + "/duplicates", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/duplicates/{candidateId}/merge",
+                new Attack(application + "/duplicates/" + UUID.randomUUID() + "/merge", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/duplicates/{candidateId}/dismiss",
+                new Attack(application + "/duplicates/" + UUID.randomUUID() + "/dismiss", null, 404));
         attacks.put("GET /api/v1/applications/{applicationId}/cv-analysis",
                 new Attack(application + "/cv-analysis", null, 404));
         attacks.put("PUT /api/v1/applications/{applicationId}/cv-analysis",

@@ -3,6 +3,7 @@ package ma.talenthub.candidates.domain;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.UUID;
 import ma.talenthub.candidates.CandidateContact;
 import ma.talenthub.candidates.CandidateView;
 import ma.talenthub.shared.persistence.TenantOwnedEntity;
@@ -21,6 +22,8 @@ public class Candidate extends TenantOwnedEntity {
     private String locale;
     private Instant updatedAt;
     private Instant lastActivityAt;
+    private UUID mergedInto;
+    private Instant mergedAt;
 
     protected Candidate() {
     }
@@ -55,6 +58,52 @@ public class Candidate extends TenantOwnedEntity {
         }
         updatedAt = now;
         lastActivityAt = now;
+    }
+
+    /** Coordonnées lues dans le CV : seulement celles qui manquent. */
+    /**
+     * Reprend ce que le profil absorbé savait de plus. La fusion est un geste du recruteur : elle ne
+     * compte pas comme une activité du candidat, dont dépend la durée de conservation.
+     */
+    void absorb(Candidate absorbed, Instant now) {
+        Instant activity = lastActivityAt.isAfter(absorbed.lastActivityAt) ? lastActivityAt : absorbed.lastActivityAt;
+        complete(absorbed.contact(), now);
+        lastActivityAt = activity;
+    }
+
+    void completeContact(String cvPhone, String cvCity) {
+        if (phone == null) {
+            phone = blankToNull(cvPhone);
+            phoneNormalized = Phones.normalize(cvPhone);
+        }
+        if (city == null) {
+            city = blankToNull(cvCity);
+        }
+    }
+
+    /** Reprend l'adresse d'un profil absorbé quand celui-ci n'en avait pas. */
+    void takeEmail(String address, String normalized) {
+        email = address;
+        emailNormalized = normalized;
+    }
+
+    void releaseEmail() {
+        email = null;
+        emailNormalized = null;
+    }
+
+    void redirectTo(UUID kept, Instant now) {
+        mergedInto = kept;
+        mergedAt = mergedAt == null ? now : mergedAt;
+        updatedAt = now;
+    }
+
+    CandidateContact contact() {
+        return new CandidateContact(firstName, lastName, email, phone, city, locale);
+    }
+
+    UUID getMergedInto() {
+        return mergedInto;
     }
 
     CandidateView toView() {

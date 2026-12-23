@@ -12,4 +12,7 @@ public interface Consents {
     void grant(UUID candidateId, UUID applicationId, ConsentPurpose purpose, String locale);
 
     List<ConsentView> of(UUID candidateId);
+
+    /** Fusion de profils : les consentements suivent le profil conservé, preuves comprises. */
+    void reassign(UUID fromCandidateId, UUID toCandidateId);
 }

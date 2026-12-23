@@ -177,4 +177,10 @@ public class MessagingService implements Messaging {
                     "Variables inconnues : " + String.join(", ", unknown));
         }
     }
+
+    @Override
+    @Transactional
+    public void reassign(UUID fromCandidateId, UUID toCandidateId) {
+        messages.findByCandidateId(fromCandidateId).forEach(m -> m.moveTo(toCandidateId));
+    }
 }
