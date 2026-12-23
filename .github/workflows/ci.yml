@@ -20,6 +20,10 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+      - name: Reconnaissance optique (tests de lecture des CV)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng tesseract-ocr-ara
       - run: mvn -B verify
         working-directory: backend
 

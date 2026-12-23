@@ -8,13 +8,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import ma.talenthub.applications.ApplicationReceived;
+import ma.talenthub.applications.ApplicationRef;
 import ma.talenthub.applications.ApplicationSource;
 import ma.talenthub.applications.ApplicationStatus;
+import ma.talenthub.applications.Applications;
 import ma.talenthub.applications.KnockoutStatus;
 import ma.talenthub.applications.RejectionReason;
 import ma.talenthub.candidates.CandidateContact;
@@ -45,7 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Traitement des candidatures par les recruteurs. */
 @Service
 @Transactional
-public class ApplicationService {
+public class ApplicationService implements Applications {
 
     public record Card(UUID id, UUID candidateId, String firstName, String lastName, String email, String city,
             UUID stageId, ApplicationStatus status, ApplicationSource source, KnockoutStatus knockoutStatus,
@@ -119,6 +122,36 @@ public class ApplicationService {
         this.audit = audit;
         this.companies = companies;
         this.clock = clock;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ApplicationRef requireVisible(UUID applicationId, CurrentUser user) {
+        JobApplication application = require(applicationId);
+        visibleOffer(application.getOfferId(), user);
+        return ref(application);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<ApplicationRef> find(UUID applicationId) {
+        return applications.findById(applicationId).map(ApplicationService::ref);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ApplicationRef> byOffer(UUID offerId) {
+        return applications.findByOfferIdOrderByAppliedAtDesc(offerId).stream().map(ApplicationService::ref).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ApplicationRef> byDocument(UUID documentId) {
+        return applications.findByCvDocumentId(documentId).stream().map(ApplicationService::ref).toList();
+    }
+
+    private static ApplicationRef ref(JobApplication a) {
+        return new ApplicationRef(a.getId(), a.getOfferId(), a.getCandidateId(), a.getCvDocumentId(), a.getStatus());
     }
 
     /** Toutes les candidatures d'une offre : le tableau les filtre et les trie côté navigateur. */

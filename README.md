@@ -23,7 +23,9 @@ refuse les exécutables et le fichier de test EICAR.
 
 ## Développer
 
-Prérequis : JDK 25, Maven 3.9, Node 22, Docker.
+Prérequis : JDK 25, Maven 3.9, Node 22, Docker, et Tesseract avec le français, l'anglais et
+l'arabe (`apt-get install tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng tesseract-ocr-ara`)
+pour lire les CV scannés ou photographiés.
 
 ```bash
 docker compose up -d postgres redis storage mailpit   # base, Redis, fichiers, e-mails

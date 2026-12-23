@@ -19,6 +19,8 @@ interface JobApplicationRepository extends JpaRepository<JobApplication, UUID> {
     Optional<JobApplication> findFirstByOfferIdAndCandidateIdAndStatusIn(UUID offerId, UUID candidateId,
             Collection<ApplicationStatus> statuses);
 
+    List<JobApplication> findByCvDocumentId(UUID documentId);
+
     boolean existsByStageId(UUID stageId);
 
     boolean existsByOfferId(UUID offerId);
