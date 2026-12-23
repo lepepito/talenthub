@@ -21,6 +21,7 @@ import ma.talenthub.applications.ApplicationClosed;
 import ma.talenthub.applications.ApplicationReceived;
 import ma.talenthub.applications.ApplicationRef;
 import ma.talenthub.applications.Candidacy;
+import ma.talenthub.applications.CandidateApplication;
 import ma.talenthub.applications.ApplicationSource;
 import ma.talenthub.applications.ApplicationStatus;
 import ma.talenthub.applications.Applications;
@@ -43,6 +44,7 @@ import ma.talenthub.messaging.Messaging;
 import ma.talenthub.offers.OfferCatalog;
 import ma.talenthub.offers.OfferStatus;
 import ma.talenthub.offers.OfferView;
+import ma.talenthub.offers.Translation;
 import ma.talenthub.shared.audit.AuditTrail;
 import ma.talenthub.shared.security.CurrentUser;
 import ma.talenthub.shared.security.Role;
@@ -61,7 +63,7 @@ public class ApplicationService implements Applications {
     public record Card(UUID id, UUID candidateId, String firstName, String lastName, String email, String city,
             UUID stageId, ApplicationStatus status, ApplicationSource source, KnockoutStatus knockoutStatus,
             RejectionReason rejectionReason, Instant appliedAt, Instant stageChangedAt, Integer score,
-            Availability availability, boolean possibleDuplicate) {
+            Availability availability, boolean possibleDuplicate, boolean newMessage) {
     }
 
     /** @param anonymized candidatures dont les données ont été effacées, absentes du tableau */
@@ -214,6 +216,22 @@ public class ApplicationService implements Applications {
                 .toList();
     }
 
+    @Override
+    public List<CandidateApplication> forCandidate(UUID candidateId, String locale) {
+        List<JobApplication> mine = applications.findByCandidateIdOrderByAppliedAtDesc(candidateId).stream()
+                .filter(a -> a.getStatus() != ApplicationStatus.MERGED)
+                .toList();
+        Map<UUID, OfferView> byId = offers.byIds(mine.stream().map(JobApplication::getOfferId).toList());
+        return mine.stream().map(a -> {
+            OfferView offer = byId.get(a.getOfferId());
+            Translation translation = offer.translations().getOrDefault(locale,
+                    offer.translations().get(a.getLocale()));
+            return new CandidateApplication(a.getId(), translation == null ? offer.title() : translation.title(),
+                    TrackingService.statusOf(a, pipeline.ensure(offer.id())), a.getAppliedAt(), a.getUpdatedAt(),
+                    links.token(a.getId(), a.getTrackingVersion()));
+        }).toList();
+    }
+
     static ApplicationRef ref(JobApplication a) {
         return new ApplicationRef(a.getId(), a.getOfferId(), a.getCandidateId(), a.getCvDocumentId(), a.getStatus(),
                 a.getExpectedSalary(), a.getStageId(), a.getLocale());
@@ -247,15 +265,29 @@ public class ApplicationService implements Applications {
         List<UUID> ids = list.stream().map(JobApplication::getCandidateId).toList();
         Map<UUID, CandidateView> people = candidates.byIds(ids);
         Set<UUID> flagged = user.role() == Role.HIRING_MANAGER ? Set.of() : candidates.withPossibleDuplicates(ids);
+        Set<UUID> written = withNewMessages(list.stream().map(JobApplication::getId).toList());
         List<Card> cards = list.stream().filter(a -> !people.get(a.getCandidateId()).anonymized()).map(a -> {
             CandidateView candidate = people.get(a.getCandidateId());
             return new Card(a.getId(), a.getCandidateId(), candidate.firstName(), candidate.lastName(),
                     candidate.email(), candidate.city(), a.getStageId(), a.getStatus(), a.getSource(),
                     a.getKnockoutStatus(), a.getRejectionReason(), a.getAppliedAt(), a.getStageChangedAt(),
-                    a.getScore(), a.getAvailability(), flagged.contains(a.getCandidateId()));
+                    a.getScore(), a.getAvailability(), flagged.contains(a.getCandidateId()),
+                    written.contains(a.getId()));
         }).toList();
         return new Board(offer.id(), offer.title(), offer.status(), pipeline.pipeline(offerId), cards,
                 list.size() - cards.size());
+    }
+
+    /** Parmi ces candidatures, celles où un message du candidat attend d'être lu. */
+    private Set<UUID> withNewMessages(List<UUID> ids) {
+        Map<UUID, UUID> keptBy = applications.lineage(ids);
+        return messaging.withUnreadReplies(keptBy.keySet()).stream().map(keptBy::get).collect(Collectors.toSet());
+    }
+
+    /** L'équipe a lu les messages du candidat. */
+    public void markMessagesRead(UUID id, CurrentUser user) {
+        visibleOffer(require(id).getOfferId(), user);
+        messaging.markRepliesRead(applications.lineage(List.of(id)).keySet(), user.userId());
     }
 
     public Detail detail(UUID id, CurrentUser user) {
@@ -288,7 +320,8 @@ public class ApplicationService implements Applications {
                 application.getKnockoutStatus(), application.getKnockoutReasons(), application.getRejectionReason(),
                 application.getRejectionComment(), application.getCoverLetter(), application.getAnswers(), candidate,
                 application.getCvDocumentId(), candidates.documents(candidate.id()), timeline,
-                messaging.history(id), consents.of(candidate.id()), other, application.getScore(),
+                messaging.history(applications.lineage(List.of(id)).keySet()), consents.of(candidate.id()), other,
+                application.getScore(),
                 application.getExpectedSalary(), application.getAvailability(), candidates.mergedInto(candidate.id()),
                 application.getMergedInto());
     }

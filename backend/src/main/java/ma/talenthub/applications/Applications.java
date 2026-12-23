@@ -29,6 +29,9 @@ public interface Applications {
     /** Candidatures d'une personne, de la plus récente à la plus ancienne, doublons fusionnés exclus. */
     List<Candidacy> history(UUID candidateId);
 
+    /** Candidatures d'une personne pour son espace : titre dans sa langue, état public, lien de suivi. */
+    List<CandidateApplication> forCandidate(UUID candidateId, String locale);
+
     /** Candidatures qui ont ce CV en pièce jointe. */
     List<ApplicationRef> byDocument(UUID documentId);
 

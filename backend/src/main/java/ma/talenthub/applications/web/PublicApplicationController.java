@@ -3,8 +3,13 @@ package ma.talenthub.applications.web;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.Duration;
+import java.util.List;
+import java.util.UUID;
+import ma.talenthub.applications.CandidateSessions;
 import ma.talenthub.applications.domain.ApplicationRequest;
 import ma.talenthub.applications.domain.ApplyService;
 import ma.talenthub.applications.domain.TrackingLinks;
@@ -25,6 +30,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,10 +50,11 @@ class PublicApplicationController {
     private final TenantScope tenantScope;
     private final RateLimiter limiter;
     private final RateLimitProperties limits;
+    private final CandidateSessions sessions;
 
     PublicApplicationController(CompanyDirectory companies, ApplyService applications, TrackingService tracking,
             TrackingLinks links, Uploads uploads, TenantScope tenantScope, RateLimiter limiter,
-            RateLimitProperties limits) {
+            RateLimitProperties limits, CandidateSessions sessions) {
         this.companies = companies;
         this.applications = applications;
         this.tracking = tracking;
@@ -56,6 +63,7 @@ class PublicApplicationController {
         this.tenantScope = tenantScope;
         this.limiter = limiter;
         this.limits = limits;
+        this.sessions = sessions;
     }
 
     /** La réponse ne dit pas si la personne avait déjà postulé : le lien de suivi part par e-mail. */
@@ -64,16 +72,20 @@ class PublicApplicationController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     void apply(@PathVariable("company") String slug, @PathVariable("offer") String offerSlug,
             @Valid @RequestPart("application") ApplicationRequest request,
-            @RequestPart(name = "cv", required = false) MultipartFile cv, HttpServletRequest http) {
+            @RequestPart(name = "cv", required = false) MultipartFile cv,
+            @RequestHeader(name = "X-Candidate-Session", required = false) String session, HttpServletRequest http) {
         if (request.website() != null && !request.website().isBlank()) {
             return;
         }
         limiter.require("apply:ip:" + http.getRemoteAddr(), limits.applicationsPerIpPerHour(), Duration.ofHours(1));
         CompanyView company = companies.findBySlug(slug)
                 .orElseThrow(() -> ApiException.notFound("company.not_found", "Entreprise introuvable"));
+        // Sans fichier, un candidat connecté reprend le CV de son profil.
+        UUID signedIn = session == null || (cv != null && !cv.isEmpty()) ? null
+                : tenantScope.execute(company.id(), () -> sessions.candidateOf(session)).orElse(null);
         // Contrôle du fichier avant la transaction : l'antivirus peut prendre quelques secondes.
-        Uploads.Upload upload = uploads.check(cv, DocumentType.CV_TYPES);
-        tenantScope.run(company.id(), () -> applications.apply(company, offerSlug, request, upload));
+        Uploads.Upload upload = signedIn == null ? uploads.check(cv, DocumentType.CV_TYPES) : null;
+        tenantScope.run(company.id(), () -> applications.apply(company, offerSlug, request, upload, signedIn));
     }
 
     @GetMapping("/api/v1/public/tracking/{token}")
@@ -87,6 +99,24 @@ class PublicApplicationController {
     void withdraw(@PathVariable String token) {
         TrackingLinks.Reference reference = require(token);
         tenantScope.run(reference.tenantId(), () -> tracking.withdraw(reference));
+    }
+
+    record MessageRequest(@NotBlank @Size(max = 5000) String body) {
+    }
+
+    @GetMapping("/api/v1/public/tracking/{token}/messages")
+    List<TrackingService.ThreadItem> messages(@PathVariable String token) {
+        TrackingLinks.Reference reference = require(token);
+        return tenantScope.execute(reference.tenantId(), () -> tracking.conversation(reference));
+    }
+
+    @PostMapping("/api/v1/public/tracking/{token}/messages")
+    @ResponseStatus(HttpStatus.CREATED)
+    void reply(@PathVariable String token, @Valid @RequestBody MessageRequest body, HttpServletRequest http) {
+        TrackingLinks.Reference reference = require(token);
+        limiter.require("message:ip:" + http.getRemoteAddr(), 30, Duration.ofHours(1));
+        limiter.require("message:application:" + reference.applicationId(), 10, Duration.ofHours(1));
+        tenantScope.run(reference.tenantId(), () -> tracking.reply(reference, body.body()));
     }
 
     record DataLinkRequest(@NotNull DataRights.Request request) {

@@ -142,6 +142,14 @@ class ApplicationController {
         applications.keep(id, current);
     }
 
+    /** Les messages du candidat ont été lus : ils ne sont plus signalés. */
+    @PostMapping("/applications/{id}/messages/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize(WRITE)
+    void markMessagesRead(@PathVariable UUID id, CurrentUser current) {
+        applications.markMessagesRead(id, current);
+    }
+
     @PostMapping("/applications/{id}/messages")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @PreAuthorize(WRITE)

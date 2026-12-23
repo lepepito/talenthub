@@ -1,32 +1,33 @@
 package ma.talenthub.candidates.domain;
 
-import ma.talenthub.candidates.PossibleDuplicate;
-import ma.talenthub.candidates.DuplicateReason;
-import java.util.Set;
-import java.util.LinkedHashMap;
-import java.util.EnumSet;
-import java.util.Comparator;
-import java.time.Instant;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import ma.talenthub.candidates.CandidateContact;
 import ma.talenthub.candidates.CandidateView;
-import ma.talenthub.candidates.CandidatesMerged;
 import ma.talenthub.candidates.Candidates;
+import ma.talenthub.candidates.CandidatesMerged;
 import ma.talenthub.candidates.DocumentContent;
 import ma.talenthub.candidates.DocumentKind;
 import ma.talenthub.candidates.DocumentView;
+import ma.talenthub.candidates.DuplicateReason;
+import ma.talenthub.candidates.PossibleDuplicate;
+import ma.talenthub.candidates.ProfileUpdated;
 import ma.talenthub.shared.Emails;
 import ma.talenthub.shared.storage.FileStorage;
 import ma.talenthub.shared.upload.Uploads;
@@ -134,6 +135,17 @@ public class CandidateService implements Candidates {
         return candidates.possibleMatches(candidateIds).stream()
                 .map(CandidateRepository.Match::getCandidate)
                 .collect(Collectors.toSet());
+    }
+
+    @Override
+    public void updateOwnProfile(UUID candidateId, CandidateContact contact) {
+        Candidate candidate = require(candidateId);
+        requireIdentified(candidate);
+        if (candidate.getMergedInto() != null) {
+            throw candidateNotFound();
+        }
+        candidate.edit(contact, clock.instant());
+        events.publishEvent(new ProfileUpdated(candidateId));
     }
 
     @Override

@@ -80,7 +80,7 @@ class PrivacyIT extends IntegrationTest {
         assertThat(data.path("candidatures").path(0).path("reponses").path(0).path("reponse").asString())
                 .isEqualTo("yes");
         assertThat(data.path("consentements")).hasSize(2);
-        assertThat(data.path("messages")).isNotEmpty();
+        assertThat(data.path("messages").path("recus")).isNotEmpty();
 
         List<String> keys = tenantScope.execute(company.companyId(), () -> jdbc
                 .sql("select storage_key from candidate_document where candidate_id = :id")

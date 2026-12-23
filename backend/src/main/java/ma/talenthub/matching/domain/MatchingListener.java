@@ -1,8 +1,11 @@
 package ma.talenthub.matching.domain;
 
 import java.util.Map;
+import ma.talenthub.applications.ApplicationReceived;
 import ma.talenthub.applications.Applications;
 import ma.talenthub.offers.OfferCriteriaChanged;
+import ma.talenthub.parsing.CvAnalyses;
+import ma.talenthub.parsing.CvAnalysisView;
 import ma.talenthub.parsing.CvAnalyzed;
 import ma.talenthub.shared.jobs.JobQueue;
 import org.springframework.context.event.EventListener;
@@ -14,12 +17,25 @@ class MatchingListener {
 
     private final MatchingService matching;
     private final Applications applications;
+    private final CvAnalyses analyses;
     private final JobQueue jobs;
 
-    MatchingListener(MatchingService matching, Applications applications, JobQueue jobs) {
+    MatchingListener(MatchingService matching, Applications applications, CvAnalyses analyses, JobQueue jobs) {
         this.matching = matching;
         this.applications = applications;
+        this.analyses = analyses;
         this.jobs = jobs;
+    }
+
+    /** Un CV déjà lu, repris du profil du candidat, ne sera pas relu : la note se calcule dès maintenant. */
+    @EventListener
+    void onApplicationReceived(ApplicationReceived event) {
+        boolean read = event.documentId() != null && analyses.find(event.documentId())
+                .filter(a -> a.status() != CvAnalysisView.Status.PENDING)
+                .isPresent();
+        if (read) {
+            jobs.enqueue(ApplicationScoreJob.TYPE, Map.of("applicationId", event.applicationId().toString()));
+        }
     }
 
     /**

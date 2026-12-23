@@ -1,0 +1,5 @@
+Message de {{candidate.firstName}} {{candidate.lastName}}
+
+{{candidate.firstName}} {{candidate.lastName}} vous a écrit au sujet de sa candidature ({{offer.title}}).
+
+Lire et répondre : {{recruiterUrl}}

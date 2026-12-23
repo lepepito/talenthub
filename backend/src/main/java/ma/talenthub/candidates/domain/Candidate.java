@@ -42,6 +42,18 @@ public class Candidate extends TenantOwnedEntity {
         this.lastActivityAt = now;
     }
 
+    /** Modification par la personne elle-même ; l'adresse e-mail n'est pas concernée. */
+    void edit(CandidateContact contact, Instant now) {
+        firstName = text(contact.firstName());
+        lastName = text(contact.lastName());
+        phone = blankToNull(contact.phone());
+        phoneNormalized = Phones.normalize(contact.phone());
+        city = blankToNull(contact.city());
+        locale = contact.locale() == null ? locale : contact.locale();
+        updatedAt = now;
+        lastActivityAt = now;
+    }
+
     /** Complète les champs encore vides, sans jamais remplacer une valeur connue. */
     void complete(CandidateContact contact, Instant now) {
         if (firstName.isEmpty()) {

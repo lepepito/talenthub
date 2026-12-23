@@ -52,7 +52,8 @@ class TenantIsolationIT extends IntegrationTest {
 
     /**
      * Routes publiques du site carrière et liens signés (suivi, fichiers) : le jeton désigne les
-     * données. Un jeton forgé est refusé, voir {@code ApplicationIT}.
+     * données. Un jeton forgé est refusé, voir {@code ApplicationIT} ; une session de candidat ne vaut que
+     * dans son entreprise, voir {@code PortalIT}.
      */
     private static final Set<String> SIGNED_OR_PUBLIC = Set.of(
             "POST /api/v1/public/companies/{company}/offers/{offer}/applications",
@@ -66,7 +67,18 @@ class TenantIsolationIT extends IntegrationTest {
             "POST /api/v1/public/tracking/{token}/data-link",
             "POST /api/v1/public/tracking/{token}/talent-pool/withdraw",
             "GET /api/v1/public/data/{token}", "GET /api/v1/public/data/{token}/file",
-            "POST /api/v1/public/data/{token}/erasure");
+            "POST /api/v1/public/data/{token}/erasure",
+            "GET /api/v1/public/tracking/{token}/messages", "POST /api/v1/public/tracking/{token}/messages",
+            "POST /api/v1/public/companies/{company}/portal/links",
+            "POST /api/v1/public/companies/{company}/portal/sessions",
+            "DELETE /api/v1/public/companies/{company}/portal/sessions/current",
+            "GET /api/v1/public/companies/{company}/portal/me",
+            "PUT /api/v1/public/companies/{company}/portal/me",
+            "POST /api/v1/public/companies/{company}/portal/me/cv",
+            "GET /api/v1/public/companies/{company}/portal/me/cv",
+            "GET /api/v1/public/companies/{company}/portal/applications",
+            "POST /api/v1/public/companies/{company}/portal/data-link",
+            "POST /api/v1/public/companies/{company}/portal/talent-pool/withdraw");
 
     /** Listes communes à toutes les entreprises, sans donnée de l'une d'elles. */
     private static final Set<String> SHARED = Set.of("GET /api/v1/referential/skills");
@@ -335,6 +347,8 @@ class TenantIsolationIT extends IntegrationTest {
         attacks.put("POST /api/v1/applications/{id}/keep", new Attack(application + "/keep", null, 404));
         attacks.put("POST /api/v1/applications/{id}/messages", new Attack(application + "/messages", """
                 {"subject":"Bonjour","body":"Bonjour"}""", 404));
+        attacks.put("POST /api/v1/applications/{id}/messages/read",
+                new Attack(application + "/messages/read", null, 404));
         attacks.put("GET /api/v1/applications/{id}/documents/{documentId}/link",
                 new Attack(application + "/documents/" + candidature.document() + "/link", null, 404));
         attacks.put("GET /api/v1/applications/{applicationId}/duplicates",

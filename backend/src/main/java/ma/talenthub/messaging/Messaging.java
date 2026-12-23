@@ -1,7 +1,9 @@
 package ma.talenthub.messaging;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Envoi et historique des messages aux candidats, pour les autres modules. */
@@ -31,6 +33,11 @@ public interface Messaging {
     String STAFF_CALENDAR_CLEANUP = "staff-calendar-cleanup";
     /** Demande d'avis sur une candidature à une étape. */
     String STAFF_EVALUATION_REQUESTED = "staff-evaluation-requested";
+    /** Un candidat a répondu : le message n'est pas recopié dans l'e-mail, seulement un lien. */
+    String STAFF_CANDIDATE_MESSAGE = "staff-candidate-message";
+
+    /** Lien de connexion à l'espace candidat. Fourni par la plateforme, comme les liens de données. */
+    String PORTAL_LOGIN = "portal-login";
 
     /**
      * Destinataire et valeurs des variables d'un message.
@@ -55,7 +62,23 @@ public interface Messaging {
     /** Met en file un message rédigé par le recruteur (les variables restent disponibles). */
     UUID send(String subject, String body, Envelope envelope);
 
-    List<MessageView> history(UUID applicationId);
+    /** Tous les échanges de ces candidatures, du plus récent au plus ancien. */
+    List<MessageView> history(Collection<UUID> applicationIds);
+
+    default List<MessageView> history(UUID applicationId) {
+        return history(List.of(applicationId));
+    }
+
+    /** Ce que le candidat peut relire : les messages qui lui sont adressés et ses réponses. */
+    List<MessageView> conversation(Collection<UUID> applicationIds);
+
+    /** Réponse d'un candidat, depuis son lien de suivi ou son espace. */
+    void receive(UUID applicationId, UUID candidateId, String body);
+
+    /** Parmi ces candidatures, celles qui ont une réponse pas encore lue par l'équipe. */
+    Set<UUID> withUnreadReplies(Collection<UUID> applicationIds);
+
+    void markRepliesRead(Collection<UUID> applicationIds, UUID userId);
 
     /** Fusion de profils : l'historique suit le profil conservé. */
     void reassign(UUID fromCandidateId, UUID toCandidateId);

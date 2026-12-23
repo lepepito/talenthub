@@ -5,6 +5,7 @@ import ma.talenthub.applications.ApplicationReceived;
 import ma.talenthub.applications.Applications;
 import ma.talenthub.applications.ApplicationsMerged;
 import ma.talenthub.candidates.CandidatesMerged;
+import ma.talenthub.candidates.ProfileUpdated;
 import ma.talenthub.parsing.CvAnalyzed;
 import ma.talenthub.shared.jobs.JobQueue;
 import org.springframework.context.event.EventListener;
@@ -42,6 +43,11 @@ class SearchListener {
         indexer.candidatesOf(List.of(event.keptApplicationId(), event.mergedApplicationId())).stream()
                 .distinct()
                 .forEach(id -> IndexCandidateJob.enqueue(jobs, id));
+    }
+
+    @EventListener
+    void onProfileUpdated(ProfileUpdated event) {
+        IndexCandidateJob.enqueue(jobs, event.candidateId());
     }
 
     @EventListener

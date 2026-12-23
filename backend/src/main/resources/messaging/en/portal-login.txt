@@ -1,0 +1,9 @@
+Your sign-in link for {{company.name}}
+
+Hello {{candidate.firstName}},
+
+Here is your link to open your candidate space at {{company.name}}. It is valid for 30 minutes and works only once.
+
+{{loginUrl}}
+
+If you did not ask for it, ignore this message: without this link, nobody can access your space.

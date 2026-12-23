@@ -35,7 +35,7 @@ public class TrackingLinks {
         return base + "/suivi/" + token(application.getId(), application.getTrackingVersion());
     }
 
-    private String token(UUID applicationId, int version) {
+    String token(UUID applicationId, int version) {
         UUID tenantId = TenantContext.require();
         ByteBuffer payload = ByteBuffer.allocate(36)
                 .putLong(tenantId.getMostSignificantBits()).putLong(tenantId.getLeastSignificantBits())

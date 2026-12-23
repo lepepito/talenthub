@@ -1,7 +1,9 @@
 package ma.talenthub.messaging.domain;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import ma.talenthub.shared.jobs.JobQueue;
 import ma.talenthub.shared.privacy.DataSubject;
@@ -18,11 +20,19 @@ class MessageData implements PersonalData {
     record EMail(Instant le, String destinataire, String objet, String texte, String statut) {
     }
 
+    record Reply(Instant le, String texte) {
+    }
+
+    record Exchanges(List<EMail> recus, List<Reply> envoyes) {
+    }
+
     private final MessageRepository messages;
+    private final CandidateReplyRepository replies;
     private final JobQueue jobs;
 
-    MessageData(MessageRepository messages, JobQueue jobs) {
+    MessageData(MessageRepository messages, CandidateReplyRepository replies, JobQueue jobs) {
         this.messages = messages;
+        this.replies = replies;
         this.jobs = jobs;
     }
 
@@ -31,13 +41,20 @@ class MessageData implements PersonalData {
         return "messages";
     }
 
-    /** Les messages reçus par la personne ; les notifications internes à l'équipe n'en font pas partie. */
+    /** Les messages reçus et envoyés par la personne ; les notifications à l'équipe n'en font pas partie. */
     @Override
     public Object export(DataSubject subject) {
-        return all(subject).stream()
+        return new Exchanges(all(subject).stream()
                 .filter(m -> !m.isToStaff())
                 .map(m -> new EMail(m.getCreatedAt(), m.toEmail(), m.subject(), m.body(), m.status().name()))
-                .toList();
+                .toList(),
+                written(subject).stream().map(r -> new Reply(r.getCreatedAt(), r.body())).toList());
+    }
+
+    /** Écrire à l'entreprise est une activité du candidat : la conservation repart de là. */
+    @Override
+    public Optional<Instant> lastActivity(DataSubject subject) {
+        return written(subject).stream().map(CandidateReply::getCreatedAt).max(Comparator.naturalOrder());
     }
 
     @Override
@@ -46,7 +63,13 @@ class MessageData implements PersonalData {
         List<UUID> ids = list.stream().map(Message::getId).toList();
         // Un message encore en file n'est alors plus envoyé.
         messages.deleteAll(list);
+        replies.deleteAll(written(subject));
         jobs.forgetErrors(MessagingService.SEND_JOB, "messageId", ids);
+    }
+
+    private List<CandidateReply> written(DataSubject subject) {
+        return replies.findByCandidateIdInOrApplicationIdInOrderByCreatedAt(subject.profileIds(),
+                subject.applicationIds());
     }
 
     private List<Message> all(DataSubject subject) {

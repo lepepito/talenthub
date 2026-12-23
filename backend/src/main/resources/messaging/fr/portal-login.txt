@@ -1,0 +1,9 @@
+Votre lien de connexion à {{company.name}}
+
+Bonjour {{candidate.firstName}},
+
+Voici votre lien pour ouvrir votre espace candidat chez {{company.name}}. Il est valable 30 minutes et ne fonctionne qu'une fois.
+
+{{loginUrl}}
+
+Si vous n'avez rien demandé, ignorez ce message : sans ce lien, personne n'accède à votre espace.

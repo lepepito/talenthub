@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import ma.talenthub.candidates.CandidateView;
+import ma.talenthub.identity.UserView;
 import ma.talenthub.messaging.Messaging;
 import ma.talenthub.offers.OfferView;
 import ma.talenthub.offers.Translation;
@@ -39,6 +40,26 @@ class ApplicationNotifier {
     void write(String subject, String body, JobApplication application, CandidateView candidate, OfferView offer,
             String stageName, UUID sentBy) {
         messaging.send(subject, body, envelope(application, candidate, offer, stageName, sentBy));
+    }
+
+    /**
+     * Prévient l'équipe qu'un candidat a écrit. Le message n'est pas recopié : il se lit dans
+     * l'application, où chaque consultation est journalisée.
+     */
+    void tellTeam(UserView member, JobApplication application, CandidateView candidate, OfferView offer,
+            String recruiterUrl) {
+        String language = member.locale() != null && member.locale().startsWith("ar") ? "ar"
+                : member.locale() != null && member.locale().startsWith("en") ? "en" : "fr";
+        Translation translation = offer.translations().get(language);
+        Map<String, String> variables = new HashMap<>();
+        variables.put("candidate.firstName", candidate.firstName());
+        variables.put("candidate.lastName", candidate.lastName());
+        variables.put("offer.title", translation == null ? offer.title() : translation.title());
+        variables.put("recruiterUrl",
+                recruiterUrl + "/offres/" + offer.id() + "?candidature=" + application.getId());
+        // Lié au candidat pour disparaître avec ses données, mais pas à l'historique de la candidature.
+        messaging.sendTemplate(Messaging.STAFF_CANDIDATE_MESSAGE, new Messaging.Envelope(member.email(),
+                member.fullName(), language, null, candidate.id(), variables, null));
     }
 
     private Messaging.Envelope envelope(JobApplication application, CandidateView candidate, OfferView offer,

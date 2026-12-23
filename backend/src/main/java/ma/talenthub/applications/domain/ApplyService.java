@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import ma.talenthub.applications.ApplicationReceived;
 import ma.talenthub.applications.ApplicationSource;
@@ -14,6 +15,7 @@ import ma.talenthub.candidates.CandidateContact;
 import ma.talenthub.candidates.CandidateView;
 import ma.talenthub.candidates.Candidates;
 import ma.talenthub.candidates.DocumentKind;
+import ma.talenthub.candidates.DocumentView;
 import ma.talenthub.compliance.ConsentPurpose;
 import ma.talenthub.compliance.Consents;
 import ma.talenthub.identity.CompanyView;
@@ -63,8 +65,12 @@ public class ApplyService {
     /**
      * Enregistre la candidature. Si la personne a déjà une candidature en cours sur cette offre,
      * rien n'est créé : elle reçoit son lien de suivi par e-mail, et la réponse reste la même.
+     *
+     * @param cv       CV joint, ou {@code null} pour reprendre celui du profil
+     * @param signedIn candidat connecté à son espace, ou {@code null}
      */
-    public void apply(CompanyView company, String offerSlug, ApplicationRequest request, Uploads.Upload cv) {
+    public void apply(CompanyView company, String offerSlug, ApplicationRequest request, Uploads.Upload cv,
+            UUID signedIn) {
         OfferView offer = offers.findOpen(offerSlug)
                 .orElseThrow(() -> ApiException.notFound("offer.not_found", "Offre introuvable ou clôturée"));
         if (!request.consent()) {
@@ -84,7 +90,9 @@ public class ApplyService {
         }
 
         List<Stage> stages = pipeline.ensure(offer.id());
-        UUID document = candidates.addDocument(candidate.id(), DocumentKind.CV, cv).id();
+        UUID document = cv != null
+                ? candidates.addDocument(candidate.id(), DocumentKind.CV, cv).id()
+                : savedCv(candidate.id(), signedIn);
         JobApplication application = new JobApplication(offer.id(), candidate.id(), stages.getFirst().getId(),
                 sourceOf(request.source()), blankToNull(request.source()), document,
                 blankToNull(request.coverLetter()), answers, Screening.failures(offer.questions(), answers), locale,
@@ -101,6 +109,15 @@ public class ApplyService {
         advanceAutomatically(application, candidate, offer, stages);
         audit.record("application.received", "application", application.getId());
         publisher.publishEvent(new ApplicationReceived(application.getId(), candidate.id(), offer.id(), document));
+    }
+
+    /** Le dernier CV du profil : réservé à la personne connectée qui postule avec sa propre adresse. */
+    private UUID savedCv(UUID candidateId, UUID signedIn) {
+        Optional<DocumentView> saved = candidateId.equals(signedIn)
+                ? candidates.documents(candidateId).stream().filter(d -> d.kind() == DocumentKind.CV).findFirst()
+                : Optional.empty();
+        return saved.map(DocumentView::id)
+                .orElseThrow(() -> ApiException.badRequest("upload.missing", "Joignez votre CV"));
     }
 
     /** Règles du pipeline appliquées à la réception (B2). */

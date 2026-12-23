@@ -26,6 +26,8 @@ public class ApplicationEvent extends TenantOwnedEntity {
         REOPENED,
         WITHDRAWN,
         MESSAGE_SENT,
+        /** Le candidat a écrit, depuis son lien de suivi ou son espace. */
+        CANDIDATE_MESSAGE,
         /** Sur la candidature gardée : une autre, arrivée par un autre canal, l'a rejointe. */
         DUPLICATE_MERGED,
         /** Sur la candidature fermée par la fusion. */

@@ -1,9 +1,13 @@
 package ma.talenthub.messaging.domain;
 
+import java.time.Clock;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import ma.talenthub.identity.CompanyDirectory;
@@ -33,20 +37,25 @@ public class MessagingService implements Messaging {
     }
 
     private final MessageRepository messages;
+    private final CandidateReplyRepository replies;
     private final MessageTemplateRepository templates;
     private final CompanyDirectory companies;
     private final UserDirectory users;
     private final JobQueue jobs;
     private final AuditTrail audit;
+    private final Clock clock;
 
-    MessagingService(MessageRepository messages, MessageTemplateRepository templates, CompanyDirectory companies,
-            UserDirectory users, JobQueue jobs, AuditTrail audit) {
+    MessagingService(MessageRepository messages, CandidateReplyRepository replies,
+            MessageTemplateRepository templates, CompanyDirectory companies, UserDirectory users, JobQueue jobs,
+            AuditTrail audit, Clock clock) {
         this.messages = messages;
+        this.replies = replies;
         this.templates = templates;
         this.companies = companies;
         this.users = users;
         this.jobs = jobs;
         this.audit = audit;
+        this.clock = clock;
     }
 
     @Override
@@ -68,8 +77,41 @@ public class MessagingService implements Messaging {
 
     @Override
     @Transactional(readOnly = true)
-    public List<MessageView> history(UUID applicationId) {
-        return messages.findByApplicationIdOrderByCreatedAtDesc(applicationId).stream().map(Message::toView).toList();
+    public List<MessageView> history(Collection<UUID> applicationIds) {
+        return thread(applicationIds, true);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MessageView> conversation(Collection<UUID> applicationIds) {
+        return thread(applicationIds, false);
+    }
+
+    private List<MessageView> thread(Collection<UUID> applicationIds, boolean withStaff) {
+        Stream<MessageView> sent = messages.findByApplicationIdIn(applicationIds).stream()
+                .filter(m -> withStaff || !m.isToStaff())
+                .map(Message::toView);
+        Stream<MessageView> received = replies.findByApplicationIdIn(applicationIds).stream()
+                .map(CandidateReply::toView);
+        return Stream.concat(sent, received)
+                .sorted(Comparator.comparing(MessageView::queuedAt).reversed())
+                .toList();
+    }
+
+    @Override
+    public void receive(UUID applicationId, UUID candidateId, String body) {
+        replies.save(new CandidateReply(applicationId, candidateId, body));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> withUnreadReplies(Collection<UUID> applicationIds) {
+        return applicationIds.isEmpty() ? Set.of() : Set.copyOf(replies.unread(applicationIds));
+    }
+
+    @Override
+    public void markRepliesRead(Collection<UUID> applicationIds, UUID userId) {
+        replies.findByApplicationIdIn(applicationIds).forEach(r -> r.markRead(userId, clock.instant()));
     }
 
     @Override
@@ -198,5 +240,6 @@ public class MessagingService implements Messaging {
     @Transactional
     public void reassign(UUID fromCandidateId, UUID toCandidateId) {
         messages.findByCandidateId(fromCandidateId).forEach(m -> m.moveTo(toCandidateId));
+        replies.findByCandidateId(fromCandidateId).forEach(r -> r.moveTo(toCandidateId));
     }
 }

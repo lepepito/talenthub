@@ -21,6 +21,12 @@ public interface Candidates {
 
     CandidateView get(UUID id);
 
+    /**
+     * La personne, connectée à son espace, met à jour son profil : contrairement à {@link #register},
+     * les valeurs connues sont remplacées. L'adresse e-mail, qui sert à se connecter, ne change pas.
+     */
+    void updateOwnProfile(UUID candidateId, CandidateContact contact);
+
     Map<UUID, CandidateView> byIds(Collection<UUID> ids);
 
     Optional<CandidateView> findByEmail(String email);

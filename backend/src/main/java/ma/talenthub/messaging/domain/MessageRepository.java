@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 interface MessageRepository extends JpaRepository<Message, UUID> {
 
-    List<Message> findByApplicationIdOrderByCreatedAtDesc(UUID applicationId);
+    List<Message> findByApplicationIdIn(Collection<UUID> applicationIds);
 
     List<Message> findByCandidateId(UUID candidateId);
 

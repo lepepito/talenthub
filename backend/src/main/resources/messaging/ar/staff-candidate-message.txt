@@ -1,0 +1,5 @@
+رسالة من {{candidate.firstName}} {{candidate.lastName}}
+
+راسلكم {{candidate.firstName}} {{candidate.lastName}} بخصوص طلب التوظيف ({{offer.title}}).
+
+للاطلاع والرد: {{recruiterUrl}}

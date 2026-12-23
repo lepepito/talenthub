@@ -8,10 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import ma.talenthub.applications.ApplicationClosed;
 import ma.talenthub.applications.ApplicationRef;
 import ma.talenthub.applications.ApplicationStatus;
 import ma.talenthub.applications.CandidateLinks;
+import ma.talenthub.applications.PublicStatus;
 import ma.talenthub.applications.StageKind;
 import ma.talenthub.candidates.CandidateView;
 import ma.talenthub.candidates.Candidates;
@@ -20,12 +22,17 @@ import ma.talenthub.compliance.Consents;
 import ma.talenthub.compliance.DataRights;
 import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.identity.CompanyView;
+import ma.talenthub.identity.UserDirectory;
+import ma.talenthub.identity.UserView;
+import ma.talenthub.messaging.MessageView;
 import ma.talenthub.messaging.Messaging;
 import ma.talenthub.offers.OfferCatalog;
 import ma.talenthub.offers.OfferStatus;
 import ma.talenthub.offers.OfferView;
 import ma.talenthub.offers.Translation;
+import ma.talenthub.shared.UrlProperties;
 import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.security.Role;
 import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.web.ApiException;
 import org.springframework.context.ApplicationEventPublisher;
@@ -37,16 +44,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class TrackingService implements CandidateLinks {
 
-    /** État présenté au candidat : sans les noms d'étapes internes à l'entreprise. */
-    public enum PublicStatus {
-        RECEIVED,
-        IN_REVIEW,
-        ASSESSMENT,
-        INTERVIEW,
-        OFFER,
-        HIRED,
-        NOT_SELECTED,
-        WITHDRAWN
+    /** Un échange, tel que le candidat le relit : sans expéditeur ni état d'envoi. */
+    public record ThreadItem(boolean fromCandidate, String subject, String body, Instant at) {
     }
 
     /**
@@ -72,11 +71,14 @@ public class TrackingService implements CandidateLinks {
     private final ApplicationEventPublisher publisher;
     private final Consents consents;
     private final DataRights dataRights;
+    private final Messaging messaging;
+    private final UserDirectory users;
+    private final UrlProperties urls;
 
     TrackingService(JobApplicationRepository applications, ApplicationEventRepository events, PipelineService pipeline,
             OfferCatalog offers, Candidates candidates, CompanyDirectory companies, ApplicationNotifier notifier,
             AuditTrail audit, Clock clock, TrackingLinks links, ApplicationEventPublisher publisher,
-            Consents consents, DataRights dataRights) {
+            Consents consents, DataRights dataRights, Messaging messaging, UserDirectory users, UrlProperties urls) {
         this.applications = applications;
         this.events = events;
         this.pipeline = pipeline;
@@ -90,6 +92,9 @@ public class TrackingService implements CandidateLinks {
         this.publisher = publisher;
         this.consents = consents;
         this.dataRights = dataRights;
+        this.messaging = messaging;
+        this.users = users;
+        this.urls = urls;
     }
 
     @Override
@@ -145,6 +150,48 @@ public class TrackingService implements CandidateLinks {
         consents.withdraw(current(require(link)).getCandidateId(), ConsentPurpose.TALENT_POOL);
     }
 
+    /** Les messages échangés, y compris sur une candidature fusionnée dans celle-ci. */
+    public List<ThreadItem> conversation(TrackingLinks.Reference link) {
+        JobApplication application = current(require(link));
+        return messaging.conversation(applications.lineage(List.of(application.getId())).keySet()).stream()
+                .map(m -> new ThreadItem(m.direction() == MessageView.Direction.INBOUND, m.subject(), m.body(),
+                        m.queuedAt()))
+                .toList();
+    }
+
+    /**
+     * Un message du candidat. L'équipe n'est prévenue par e-mail que s'il n'y en a pas déjà un en
+     * attente de lecture : dix messages à la suite ne font pas dix e-mails.
+     */
+    public void reply(TrackingLinks.Reference link, String text) {
+        JobApplication application = current(require(link));
+        CandidateView candidate = candidates.get(application.getCandidateId());
+        if (candidate.anonymized()) {
+            throw ApiException.notFound("link.expired", "Ce lien n'est plus valable");
+        }
+        if (text == null || text.isBlank()) {
+            throw ApiException.badRequest("message.empty", "Écrivez votre message");
+        }
+        boolean alreadyWaiting = !messaging
+                .withUnreadReplies(applications.lineage(List.of(application.getId())).keySet()).isEmpty();
+        messaging.receive(application.getId(), candidate.id(), text.strip());
+        events.save(new ApplicationEvent(application.getId(), ApplicationEvent.Type.CANDIDATE_MESSAGE, null, Map.of()));
+        audit.record("application.message_received", "application", application.getId());
+        if (!alreadyWaiting) {
+            OfferView offer = offers.get(application.getOfferId());
+            for (UserView member : team(offer)) {
+                notifier.tellTeam(member, application, candidate, offer, urls.recruiter());
+            }
+        }
+    }
+
+    /** La personne chargée de l'offre ; à défaut, les administrateurs de l'entreprise. */
+    private List<UserView> team(OfferView offer) {
+        List<UserView> active = users.activeUsers();
+        List<UserView> recruiter = active.stream().filter(u -> u.id().equals(offer.recruiterId())).toList();
+        return recruiter.isEmpty() ? active.stream().filter(u -> u.role() == Role.COMPANY_ADMIN).toList() : recruiter;
+    }
+
     private boolean inTalentPool(CandidateView candidate) {
         return consents.of(candidate.id()).stream()
                 .anyMatch(c -> c.purpose() == ConsentPurpose.TALENT_POOL && c.withdrawnAt() == null);
@@ -165,7 +212,7 @@ public class TrackingService implements CandidateLinks {
                 .orElseThrow(() -> ApiException.notFound("link.expired", "Ce lien n'est plus valable"));
     }
 
-    private static PublicStatus statusOf(JobApplication application, List<Stage> stages) {
+    static PublicStatus statusOf(JobApplication application, List<Stage> stages) {
         return switch (application.getStatus()) {
             case REJECTED -> PublicStatus.NOT_SELECTED;
             case WITHDRAWN -> PublicStatus.WITHDRAWN;

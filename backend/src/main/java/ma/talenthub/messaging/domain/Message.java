@@ -111,6 +111,7 @@ public class Message extends TenantOwnedEntity {
     }
 
     MessageView toView() {
-        return new MessageView(getId(), templateKey, toEmail, subject, body, status, getCreatedAt(), sentAt, sentBy);
+        return new MessageView(getId(), MessageView.Direction.OUTBOUND, templateKey, toEmail, subject, body, status,
+                getCreatedAt(), sentAt, sentBy, null);
     }
 }

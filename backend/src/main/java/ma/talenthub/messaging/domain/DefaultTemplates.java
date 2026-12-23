@@ -27,7 +27,7 @@ final class DefaultTemplates {
             Messaging.STAFF_INTERVIEW_CONFIRMED,
             Messaging.STAFF_INTERVIEW_CANCELLED, Messaging.STAFF_INTERVIEW_ATTENTION,
             Messaging.STAFF_INTERVIEW_ERASED, Messaging.STAFF_CALENDAR_CLEANUP,
-            Messaging.STAFF_EVALUATION_REQUESTED);
+            Messaging.STAFF_EVALUATION_REQUESTED, Messaging.STAFF_CANDIDATE_MESSAGE, Messaging.PORTAL_LOGIN);
 
     static final List<String> LOCALES = List.of("fr", "ar", "en");
 
