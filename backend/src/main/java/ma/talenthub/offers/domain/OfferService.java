@@ -20,6 +20,7 @@ import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.identity.UserDirectory;
 import ma.talenthub.offers.OfferCatalog;
 import ma.talenthub.offers.OfferCreated;
+import ma.talenthub.offers.OfferDeleting;
 import ma.talenthub.offers.OfferStatus;
 import ma.talenthub.offers.OfferView;
 import ma.talenthub.offers.QuestionType;
@@ -125,7 +126,7 @@ public class OfferService implements OfferCatalog {
         if (offer.getStatus() == OfferStatus.ARCHIVED) {
             throw ApiException.conflict("offer.archived", "Une offre archivée n'est plus modifiable");
         }
-        if (input.version() != null && input.version() != offer.getVersion()) {
+        if (input.version() != null && input.version() != offer.revision()) {
             throw ApiException.conflict("data.stale", "L'offre a été modifiée entre-temps, rechargez la page");
         }
         OfferData data = normalize(input, input.recruiterId() == null ? offer.toView().recruiterId() : input.recruiterId());
@@ -199,6 +200,7 @@ public class OfferService implements OfferCatalog {
         if (offer.getStatus() != OfferStatus.DRAFT || offer.getPublishedAt() != null) {
             throw ApiException.conflict("offer.not_draft", "Seul un brouillon peut être supprimé");
         }
+        events.publishEvent(new OfferDeleting(id));
         offers.delete(offer);
         audit.record("offer.deleted", "offer", id);
     }

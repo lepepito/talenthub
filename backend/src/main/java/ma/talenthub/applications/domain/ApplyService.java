@@ -1,0 +1,143 @@
+package ma.talenthub.applications.domain;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import ma.talenthub.applications.ApplicationReceived;
+import ma.talenthub.applications.ApplicationSource;
+import ma.talenthub.applications.ApplicationStatus;
+import ma.talenthub.applications.AutoAdvance;
+import ma.talenthub.applications.KnockoutStatus;
+import ma.talenthub.candidates.CandidateContact;
+import ma.talenthub.candidates.CandidateView;
+import ma.talenthub.candidates.Candidates;
+import ma.talenthub.candidates.DocumentKind;
+import ma.talenthub.compliance.ConsentPurpose;
+import ma.talenthub.compliance.Consents;
+import ma.talenthub.identity.CompanyView;
+import ma.talenthub.messaging.Messaging;
+import ma.talenthub.offers.OfferCatalog;
+import ma.talenthub.offers.OfferView;
+import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.upload.Uploads;
+import ma.talenthub.shared.web.ApiException;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Dépôt d'une candidature depuis le site carrière, sans compte. */
+@Service
+@Transactional
+public class ApplyService {
+
+    static final List<ApplicationStatus> OPEN = List.of(ApplicationStatus.ACTIVE, ApplicationStatus.HIRED);
+
+    private final OfferCatalog offers;
+    private final Candidates candidates;
+    private final Consents consents;
+    private final PipelineService pipeline;
+    private final JobApplicationRepository applications;
+    private final ApplicationEventRepository events;
+    private final ApplicationNotifier notifier;
+    private final ApplicationEventPublisher publisher;
+    private final AuditTrail audit;
+    private final Clock clock;
+
+    ApplyService(OfferCatalog offers, Candidates candidates, Consents consents, PipelineService pipeline,
+            JobApplicationRepository applications, ApplicationEventRepository events, ApplicationNotifier notifier,
+            ApplicationEventPublisher publisher, AuditTrail audit, Clock clock) {
+        this.offers = offers;
+        this.candidates = candidates;
+        this.consents = consents;
+        this.pipeline = pipeline;
+        this.applications = applications;
+        this.events = events;
+        this.notifier = notifier;
+        this.publisher = publisher;
+        this.audit = audit;
+        this.clock = clock;
+    }
+
+    /**
+     * Enregistre la candidature. Si la personne a déjà une candidature en cours sur cette offre,
+     * rien n'est créé : elle reçoit son lien de suivi par e-mail, et la réponse reste la même.
+     */
+    public void apply(CompanyView company, String offerSlug, ApplicationRequest request, Uploads.Upload cv) {
+        OfferView offer = offers.findOpen(offerSlug)
+                .orElseThrow(() -> ApiException.notFound("offer.not_found", "Offre introuvable ou clôturée"));
+        if (!request.consent()) {
+            throw ApiException.badRequest("application.consent_required",
+                    "Votre accord est nécessaire pour traiter la candidature");
+        }
+        List<Answer> answers = Screening.answers(offer.questions(), request.answers());
+        String locale = request.locale() == null ? company.defaultLocale() : request.locale();
+        CandidateView candidate = candidates.register(new CandidateContact(request.firstName(), request.lastName(),
+                request.email(), request.phone(), request.city(), locale));
+
+        var existing = applications.findFirstByOfferIdAndCandidateIdAndStatusIn(offer.id(), candidate.id(), OPEN);
+        if (existing.isPresent()) {
+            record(existing.get(), ApplicationEvent.Type.DUPLICATE_ATTEMPT, Map.of());
+            notifier.notify(Messaging.APPLICATION_DUPLICATE, existing.get(), candidate, offer, null, null);
+            return;
+        }
+
+        List<Stage> stages = pipeline.ensure(offer.id());
+        UUID document = candidates.addDocument(candidate.id(), DocumentKind.CV, cv).id();
+        JobApplication application = new JobApplication(offer.id(), candidate.id(), stages.getFirst().getId(),
+                sourceOf(request.source()), blankToNull(request.source()), document,
+                blankToNull(request.coverLetter()), answers, Screening.failures(offer.questions(), answers), locale,
+                clock.instant());
+        applications.saveAndFlush(application);
+        record(application, ApplicationEvent.Type.RECEIVED, Map.of());
+
+        consents.grant(candidate.id(), application.getId(), ConsentPurpose.APPLICATION, locale);
+        if (request.talentPool()) {
+            consents.grant(candidate.id(), application.getId(), ConsentPurpose.TALENT_POOL, locale);
+        }
+        notifier.notify(Messaging.APPLICATION_RECEIVED, application, candidate, offer, null, null);
+        advanceAutomatically(application, candidate, offer, stages);
+        audit.record("application.received", "application", application.getId());
+        publisher.publishEvent(new ApplicationReceived(application.getId(), candidate.id(), offer.id(), document));
+    }
+
+    /** Règles du pipeline appliquées à la réception (B2). */
+    private void advanceAutomatically(JobApplication application, CandidateView candidate, OfferView offer,
+            List<Stage> stages) {
+        int index = 0;
+        while (index + 1 < stages.size() && stages.get(index).getAutoAdvance() == AutoAdvance.KNOCKOUT_PASSED
+                && application.getKnockoutStatus() == KnockoutStatus.PASSED) {
+            Stage next = stages.get(++index);
+            application.moveTo(next, clock.instant());
+            record(application, ApplicationEvent.Type.STAGE_CHANGED,
+                    Map.of("from", stages.get(index - 1).getName(), "to", next.getName(), "rule", "knockout"));
+            if (next.getEmailTemplate() != null) {
+                notifier.notify(next.getEmailTemplate(), application, candidate, offer, next.getName(), null);
+            }
+        }
+    }
+
+    private void record(JobApplication application, ApplicationEvent.Type type, Map<String, String> details) {
+        events.save(new ApplicationEvent(application.getId(), type, null, details));
+    }
+
+    /** Origine déduite du paramètre « source » du lien suivi par le candidat (A4). */
+    static ApplicationSource sourceOf(String source) {
+        String value = source == null ? "" : source.toLowerCase(Locale.ROOT);
+        if (value.matches(".*(linkedin|facebook|instagram|twitter|x\\.com|tiktok).*")) {
+            return ApplicationSource.SOCIAL_NETWORK;
+        }
+        if (value.matches(".*(rekrute|indeed|emploi|anapec|jobboard|stagiaires|optioncarriere).*")) {
+            return ApplicationSource.JOB_BOARD;
+        }
+        if (value.matches(".*(referral|cooptation|recommandation).*")) {
+            return ApplicationSource.REFERRAL;
+        }
+        return ApplicationSource.CAREER_SITE;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+}

@@ -11,5 +11,7 @@ interface MessageTemplateRepository extends JpaRepository<MessageTemplate, UUID>
 
     Optional<MessageTemplate> findByTemplateKeyAndLocale(String templateKey, String locale);
 
+    boolean existsByTemplateKey(String templateKey);
+
     List<MessageTemplate> findAllByOrderByNameAscLocaleAsc();
 }

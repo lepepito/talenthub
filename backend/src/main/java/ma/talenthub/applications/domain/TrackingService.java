@@ -1,0 +1,142 @@
+package ma.talenthub.applications.domain;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import ma.talenthub.applications.ApplicationStatus;
+import ma.talenthub.applications.StageKind;
+import ma.talenthub.candidates.CandidateView;
+import ma.talenthub.candidates.Candidates;
+import ma.talenthub.identity.CompanyDirectory;
+import ma.talenthub.identity.CompanyView;
+import ma.talenthub.messaging.Messaging;
+import ma.talenthub.offers.OfferCatalog;
+import ma.talenthub.offers.OfferStatus;
+import ma.talenthub.offers.OfferView;
+import ma.talenthub.offers.Translation;
+import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.tenant.TenantContext;
+import ma.talenthub.shared.web.ApiException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Suivi d'une candidature par le candidat, avec son lien personnel. */
+@Service
+@Transactional
+public class TrackingService {
+
+    /** État présenté au candidat : sans les noms d'étapes internes à l'entreprise. */
+    public enum PublicStatus {
+        RECEIVED,
+        IN_REVIEW,
+        ASSESSMENT,
+        INTERVIEW,
+        OFFER,
+        HIRED,
+        NOT_SELECTED,
+        WITHDRAWN
+    }
+
+    public record TrackingView(String companyName, String companySlug, String brandColor, String offerTitle,
+            String offerSlug, boolean offerOpen, String firstName, PublicStatus status, List<PublicStatus> steps,
+            Instant appliedAt, Instant updatedAt, boolean canWithdraw, String locale) {
+    }
+
+    private final JobApplicationRepository applications;
+    private final ApplicationEventRepository events;
+    private final PipelineService pipeline;
+    private final OfferCatalog offers;
+    private final Candidates candidates;
+    private final CompanyDirectory companies;
+    private final ApplicationNotifier notifier;
+    private final AuditTrail audit;
+    private final Clock clock;
+
+    TrackingService(JobApplicationRepository applications, ApplicationEventRepository events, PipelineService pipeline,
+            OfferCatalog offers, Candidates candidates, CompanyDirectory companies, ApplicationNotifier notifier,
+            AuditTrail audit, Clock clock) {
+        this.applications = applications;
+        this.events = events;
+        this.pipeline = pipeline;
+        this.offers = offers;
+        this.candidates = candidates;
+        this.companies = companies;
+        this.notifier = notifier;
+        this.audit = audit;
+        this.clock = clock;
+    }
+
+    public TrackingView track(TrackingLinks.Reference link) {
+        JobApplication application = require(link);
+        CompanyView company = companies.get(TenantContext.require());
+        OfferView offer = offers.get(application.getOfferId());
+        CandidateView candidate = candidates.get(application.getCandidateId());
+        Translation translation = offer.translations().get(application.getLocale());
+
+        List<Stage> stages = pipeline.ensure(offer.id());
+        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneId.of(company.timezone()));
+        boolean open = offer.status() == OfferStatus.PUBLISHED
+                && (offer.closesOn() == null || !offer.closesOn().isBefore(today));
+        return new TrackingView(company.name(), company.slug(), company.brandColor(),
+                translation == null ? offer.title() : translation.title(), offer.slug(), open, candidate.firstName(),
+                statusOf(application, stages), steps(stages), application.getAppliedAt(), application.getUpdatedAt(),
+                application.getStatus() == ApplicationStatus.ACTIVE, application.getLocale());
+    }
+
+    public void withdraw(TrackingLinks.Reference link) {
+        JobApplication application = require(link);
+        if (application.getStatus() != ApplicationStatus.ACTIVE) {
+            throw ApiException.conflict("application.closed", "Cette candidature n'est plus en cours");
+        }
+        application.withdraw(clock.instant());
+        events.save(new ApplicationEvent(application.getId(), ApplicationEvent.Type.WITHDRAWN, null, Map.of()));
+        notifier.notify(Messaging.APPLICATION_WITHDRAWN, application, candidates.get(application.getCandidateId()),
+                offers.get(application.getOfferId()), null, null);
+        audit.record("application.withdrawn", "application", application.getId());
+    }
+
+    private JobApplication require(TrackingLinks.Reference link) {
+        return applications.findById(link.applicationId())
+                .filter(a -> a.getTrackingVersion() == link.version())
+                .orElseThrow(() -> ApiException.notFound("link.expired", "Ce lien n'est plus valable"));
+    }
+
+    private static PublicStatus statusOf(JobApplication application, List<Stage> stages) {
+        return switch (application.getStatus()) {
+            case REJECTED -> PublicStatus.NOT_SELECTED;
+            case WITHDRAWN -> PublicStatus.WITHDRAWN;
+            case HIRED -> PublicStatus.HIRED;
+            case ACTIVE -> stages.stream()
+                    .filter(s -> s.getId().equals(application.getStageId()))
+                    .findFirst()
+                    .map(s -> s.getPosition() == 0 ? PublicStatus.RECEIVED : statusOf(s.getKind()))
+                    .orElse(PublicStatus.IN_REVIEW);
+        };
+    }
+
+    private static PublicStatus statusOf(StageKind kind) {
+        return switch (kind) {
+            case SCREENING, PHONE, OTHER -> PublicStatus.IN_REVIEW;
+            case TEST -> PublicStatus.ASSESSMENT;
+            case INTERVIEW -> PublicStatus.INTERVIEW;
+            case OFFER -> PublicStatus.OFFER;
+            case HIRED -> PublicStatus.HIRED;
+        };
+    }
+
+    /** Parcours affiché au candidat, selon les étapes présentes dans ce pipeline. */
+    private static List<PublicStatus> steps(List<Stage> stages) {
+        List<PublicStatus> steps = new ArrayList<>(List.of(PublicStatus.RECEIVED, PublicStatus.IN_REVIEW));
+        for (PublicStatus status : List.of(PublicStatus.ASSESSMENT, PublicStatus.INTERVIEW, PublicStatus.OFFER,
+                PublicStatus.HIRED)) {
+            if (stages.stream().anyMatch(s -> statusOf(s.getKind()) == status)) {
+                steps.add(status);
+            }
+        }
+        return steps;
+    }
+}

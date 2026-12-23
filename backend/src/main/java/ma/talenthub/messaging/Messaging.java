@@ -31,4 +31,7 @@ public interface Messaging {
     UUID send(String subject, String body, Envelope envelope);
 
     List<MessageView> history(UUID applicationId);
+
+    /** Modèle fourni, ou modèle personnalisé de l'entreprise. */
+    boolean templateExists(String templateKey);
 }

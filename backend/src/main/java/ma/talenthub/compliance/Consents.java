@@ -1,0 +1,15 @@
+package ma.talenthub.compliance;
+
+import java.util.List;
+import java.util.UUID;
+
+/** Registre des consentements des candidats (E2). */
+public interface Consents {
+
+    /** Version du texte présenté au candidat ; à changer quand le texte change. */
+    String TEXT_VERSION = "2026-12";
+
+    void grant(UUID candidateId, UUID applicationId, ConsentPurpose purpose, String locale);
+
+    List<ConsentView> of(UUID candidateId);
+}

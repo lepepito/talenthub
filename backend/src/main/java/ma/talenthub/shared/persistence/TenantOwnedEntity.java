@@ -42,8 +42,12 @@ public abstract class TenantOwnedEntity {
         return createdAt;
     }
 
-    /** Version pour le verrouillage optimiste : change à chaque modification enregistrée. */
-    public long getVersion() {
+    /**
+     * Version pour le verrouillage optimiste : change à chaque modification enregistrée.
+     * Pas de préfixe « get » : Spring Data lirait l'accesseur à la place du champ et ne
+     * reconnaîtrait plus une entité neuve (elle serait fusionnée au lieu d'être persistée).
+     */
+    public long revision() {
         return version == null ? 0 : version;
     }
 

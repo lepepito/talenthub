@@ -66,6 +66,12 @@ public class MessagingService implements Messaging {
         return messages.findByApplicationIdOrderByCreatedAtDesc(applicationId).stream().map(Message::toView).toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean templateExists(String templateKey) {
+        return DefaultTemplates.KEYS.contains(templateKey) || templates.existsByTemplateKey(templateKey);
+    }
+
     /** Modèles fournis (avec leurs réécritures) puis modèles personnalisés. */
     @Transactional(readOnly = true)
     public List<TemplateDefinition> templates() {

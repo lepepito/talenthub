@@ -1,9 +1,11 @@
 package ma.talenthub;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
@@ -38,11 +42,28 @@ class TenantIsolationIT extends IntegrationTest {
             "GET /api/v1/public/companies/{company}/offers",
             "GET /api/v1/public/companies/{company}/offers/{offer}");
 
+    /**
+     * Routes publiques du site carrière et liens signés (suivi, fichiers) : le jeton désigne les
+     * données. Un jeton forgé est refusé, voir {@code ApplicationIT}.
+     */
+    private static final Set<String> SIGNED_OR_PUBLIC = Set.of(
+            "POST /api/v1/public/companies/{company}/offers/{offer}/applications",
+            "GET /api/v1/public/tracking/{token}", "POST /api/v1/public/tracking/{token}/withdraw",
+            "GET /api/v1/public/files/{token}");
+
     /** Réservées à l'éditeur du service : un client doit recevoir 403. */
     private static final Set<String> PLATFORM_ONLY = Set.of("GET /api/v1/platform/companies");
 
     /** Appel d'une route avec le jeton de A : chemin visant B, corps éventuel, statut attendu. */
-    private record Attack(String path, String body, int expectedStatus) {
+    private record Attack(String path, String body, int expectedStatus, boolean multipart) {
+
+        private Attack(String path, String body, int expectedStatus) {
+            this(path, body, expectedStatus, false);
+        }
+    }
+
+    /** La candidature de B que A va viser. */
+    private record Victim(String application, String stage, String document, String email) {
     }
 
     @Autowired
@@ -55,13 +76,15 @@ class TenantIsolationIT extends IntegrationTest {
         Tenant b = registerCompany("Entreprise B Secrete");
         String victimTemplate = createCustomTemplate(b, "Modèle Secrete");
         String victimOffer = createOffer(b, "Offre Secrete");
+        Victim victim = applicationOf(b);
         List<String> secrets = List.of(b.companyId().toString(), b.adminId().toString(), b.email(), victimOffer,
-                "Secrete");
+                victim.application(), victim.email(), "Secrete");
 
-        Map<String, Attack> attacks = attacksAgainst(b, victimTemplate, victimOffer);
+        Map<String, Attack> attacks = attacksAgainst(b, victimTemplate, victimOffer, victim);
         Set<String> declared = new TreeSet<>(attacks.keySet());
         declared.addAll(ANONYMOUS);
         declared.addAll(CAREER_SITE);
+        declared.addAll(SIGNED_OR_PUBLIC);
         declared.addAll(PLATFORM_ONLY);
         assertThat(apiRoutes()).as("toute route de l'API doit avoir un scénario d'isolation")
                 .isSubsetOf(declared);
@@ -69,9 +92,17 @@ class TenantIsolationIT extends IntegrationTest {
         for (var entry : attacks.entrySet()) {
             String route = entry.getKey();
             Attack attack = entry.getValue();
-            var builder = as(a, request(HttpMethod.valueOf(route.substring(0, route.indexOf(' '))), attack.path()));
-            if (attack.body() != null) {
-                builder.contentType(MediaType.APPLICATION_JSON).content(attack.body());
+            HttpMethod method = HttpMethod.valueOf(route.substring(0, route.indexOf(' ')));
+            RequestBuilder builder;
+            if (attack.multipart()) {
+                builder = as(a, multipart(method, attack.path()).file(new MockMultipartFile("application", "",
+                        MediaType.APPLICATION_JSON_VALUE, attack.body().getBytes(StandardCharsets.UTF_8))));
+            } else {
+                var plain = as(a, request(method, attack.path()));
+                if (attack.body() != null) {
+                    plain.contentType(MediaType.APPLICATION_JSON).content(attack.body());
+                }
+                builder = plain;
             }
             var response = mvc.perform(builder).andReturn().getResponse();
             // Le message d'erreur reprend le chemin demandé (champ « instance ») : l'attaquant le connaît déjà.
@@ -92,6 +123,23 @@ class TenantIsolationIT extends IntegrationTest {
         assertThat(read(after.getContentAsString()).path("user").path("active").asBoolean()).isTrue();
         assertThat(read(after.getContentAsString()).path("company").path("name").asString())
                 .isEqualTo("Entreprise B Secrete");
+        var application = send(b, request(HttpMethod.GET, "/api/v1/applications/" + victim.application()), null, 200);
+        assertThat(application.path("status").asString()).isEqualTo("ACTIVE");
+        assertThat(application.path("stageId").asString()).isEqualTo(victim.stage());
+    }
+
+    private Victim applicationOf(Tenant tenant) throws Exception {
+        var offer = publishedOffer(tenant, "Poste Secrete");
+        String email = "secrete-" + tenant.companyId().toString().substring(24) + "@exemple.ma";
+        assertThat(apply(tenant.slug(), offer.path("slug").asString(), form(offer, "Secrete", email, "no"), PDF)
+                .getStatus()).isEqualTo(202);
+        var card = send(tenant, request(HttpMethod.GET,
+                "/api/v1/offers/" + offer.path("id").asString() + "/applications"), null, 200)
+                .path("applications").path(0);
+        var detail = send(tenant, request(HttpMethod.GET, "/api/v1/applications/" + card.path("id").asString()),
+                null, 200);
+        return new Victim(card.path("id").asString(), card.path("stageId").asString(),
+                detail.path("cvDocumentId").asString(), email);
     }
 
     @Test
@@ -137,7 +185,8 @@ class TenantIsolationIT extends IntegrationTest {
                 managerId == null ? "" : ",\"managerId\":\"" + managerId + "\"");
     }
 
-    private Map<String, Attack> attacksAgainst(Tenant victim, String victimTemplate, String victimOffer) {
+    private Map<String, Attack> attacksAgainst(Tenant victim, String victimTemplate, String victimOffer,
+            Victim candidature) {
         Map<String, Attack> attacks = new LinkedHashMap<>();
         attacks.put("GET /api/v1/me", new Attack("/api/v1/me", null, 200));
         attacks.put("GET /api/v1/company", new Attack("/api/v1/company", null, 200));
@@ -174,6 +223,35 @@ class TenantIsolationIT extends IntegrationTest {
                     new Attack("/api/v1/offers/" + victimOffer + "/" + action, null, 404));
         }
         attacks.put("DELETE /api/v1/offers/{id}", new Attack("/api/v1/offers/" + victimOffer, null, 404));
+
+        String offerApplications = "/api/v1/offers/" + victimOffer + "/applications";
+        attacks.put("GET /api/v1/offers/{offerId}/applications", new Attack(offerApplications, null, 404));
+        attacks.put("POST /api/v1/offers/{offerId}/applications", new Attack(offerApplications, """
+                {"firstName":"Intrus","lastName":"Test","source":"MANUAL","sendEmail":false}""", 404, true));
+        attacks.put("GET /api/v1/applications/counts",
+                new Attack("/api/v1/applications/counts?offerIds=" + victimOffer, null, 200));
+        String application = "/api/v1/applications/" + candidature.application();
+        attacks.put("GET /api/v1/applications/{id}", new Attack(application, null, 404));
+        attacks.put("POST /api/v1/applications/move", new Attack("/api/v1/applications/move",
+                "{\"ids\":[\"%s\"],\"stageId\":\"%s\"}".formatted(candidature.application(), candidature.stage()),
+                404));
+        attacks.put("POST /api/v1/applications/reject", new Attack("/api/v1/applications/reject",
+                "{\"ids\":[\"%s\"],\"reason\":\"OTHER\",\"sendEmail\":true}".formatted(candidature.application()),
+                404));
+        attacks.put("POST /api/v1/applications/{id}/reopen", new Attack(application + "/reopen", null, 404));
+        attacks.put("POST /api/v1/applications/{id}/keep", new Attack(application + "/keep", null, 404));
+        attacks.put("POST /api/v1/applications/{id}/messages", new Attack(application + "/messages", """
+                {"subject":"Bonjour","body":"Bonjour"}""", 404));
+        attacks.put("GET /api/v1/applications/{id}/documents/{documentId}/link",
+                new Attack(application + "/documents/" + candidature.document() + "/link", null, 404));
+        String pipeline = """
+                {"stages":[{"name":"Tri","kind":"SCREENING"}]}""";
+        attacks.put("GET /api/v1/offers/{offerId}/pipeline",
+                new Attack("/api/v1/offers/" + victimOffer + "/pipeline", null, 404));
+        attacks.put("PUT /api/v1/offers/{offerId}/pipeline",
+                new Attack("/api/v1/offers/" + victimOffer + "/pipeline", pipeline, 404));
+        attacks.put("GET /api/v1/pipeline-template", new Attack("/api/v1/pipeline-template", null, 200));
+        attacks.put("PUT /api/v1/pipeline-template", new Attack("/api/v1/pipeline-template", pipeline, 200));
         return attacks;
     }
 

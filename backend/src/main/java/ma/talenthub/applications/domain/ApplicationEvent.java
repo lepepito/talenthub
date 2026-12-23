@@ -1,0 +1,59 @@
+package ma.talenthub.applications.domain;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+import ma.talenthub.shared.persistence.TenantOwnedEntity;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+/** Une ligne du fil d'activité d'une candidature (B7). */
+@Entity
+@Table(name = "application_event")
+public class ApplicationEvent extends TenantOwnedEntity {
+
+    public enum Type {
+        RECEIVED,
+        ADDED_MANUALLY,
+        DUPLICATE_ATTEMPT,
+        STAGE_CHANGED,
+        KNOCKOUT_OVERRIDDEN,
+        REJECTED,
+        REOPENED,
+        WITHDRAWN,
+        MESSAGE_SENT
+    }
+
+    private UUID applicationId;
+    @Enumerated(EnumType.STRING)
+    private Type type;
+    private UUID actorId;
+    @JdbcTypeCode(SqlTypes.JSON)
+    private Map<String, String> details = new LinkedHashMap<>();
+
+    protected ApplicationEvent() {
+    }
+
+    ApplicationEvent(UUID applicationId, Type type, UUID actorId, Map<String, String> details) {
+        this.applicationId = applicationId;
+        this.type = type;
+        this.actorId = actorId;
+        this.details = new LinkedHashMap<>(details);
+    }
+
+    public Type getType() {
+        return type;
+    }
+
+    public UUID getActorId() {
+        return actorId;
+    }
+
+    public Map<String, String> getDetails() {
+        return details;
+    }
+}

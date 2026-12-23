@@ -2,6 +2,7 @@ package ma.talenthub;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,16 +42,15 @@ class MessagingIT extends IntegrationTest {
                                 "Candidature à {{offer.title}} chez {{company.name}} : {{trackingUrl}}"))))
                 .andExpect(status().isOk());
 
-        UUID applicationId = UUID.randomUUID();
+        var offer = publishedOffer(company, "Développeur <Java>");
         String to = "salma-" + UUID.randomUUID().toString().substring(0, 8) + "@exemple.ma";
-        tenantScope.run(company.companyId(), () -> messaging.sendTemplate(Messaging.APPLICATION_RECEIVED,
-                new Messaging.Envelope(to, "Salma Bennani", "fr", applicationId, UUID.randomUUID(),
-                        Map.of("candidate.firstName", "Salma", "offer.title", "Développeur <Java>",
-                                "trackingUrl", "http://localhost:3001/suivi/abc"),
-                        null)));
+        assertThat(apply(company.slug(), offer.path("slug").asString(), form(offer, "Salma", to, "yes"), PDF)
+                .getStatus()).isEqualTo(202);
+        String applicationId = send(company, get("/api/v1/offers/" + offer.path("id").asString() + "/applications"),
+                null, 200).path("applications").path(0).path("id").asString();
 
         await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> assertThat(tenantScope
-                .execute(company.companyId(), () -> messaging.history(applicationId)))
+                .execute(company.companyId(), () -> messaging.history(UUID.fromString(applicationId))))
                 .singleElement()
                 .satisfies(m -> assertThat(m.status()).isEqualTo(MessageStatus.SENT)));
 
@@ -59,10 +59,10 @@ class MessagingIT extends IntegrationTest {
         assertThat(message.path("Subject").asString()).isEqualTo("Merci Salma");
         String full = mailpit("/api/v1/message/" + message.path("ID").asString());
         assertThat(read(full).path("Text").asString())
-                .contains("Candidature à Développeur <Java> chez Atlas Tech : http://localhost:3001/suivi/abc");
+                .contains("Candidature à Développeur <Java> chez Atlas Tech : http://localhost:3001/suivi/");
         // La version HTML échappe les valeurs : pas d'injection de balises depuis un intitulé d'offre.
         assertThat(read(full).path("HTML").asString()).contains("Développeur &lt;Java&gt;")
-                .contains("<a href=\"http://localhost:3001/suivi/abc\"");
+                .contains("<a href=\"http://localhost:3001/suivi/");
     }
 
     @Test

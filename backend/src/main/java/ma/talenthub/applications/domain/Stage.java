@@ -1,0 +1,69 @@
+package ma.talenthub.applications.domain;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import java.util.UUID;
+import ma.talenthub.applications.AutoAdvance;
+import ma.talenthub.applications.StageKind;
+import ma.talenthub.shared.persistence.TenantOwnedEntity;
+
+/** Étape d'un pipeline. Sans offre, elle fait partie du modèle de l'entreprise. */
+@Entity
+@Table(name = "pipeline_stage")
+public class Stage extends TenantOwnedEntity {
+
+    private UUID offerId;
+    private int position;
+    private String name;
+    @Enumerated(EnumType.STRING)
+    private StageKind kind;
+    private String emailTemplate;
+    @Enumerated(EnumType.STRING)
+    private AutoAdvance autoAdvance;
+
+    protected Stage() {
+    }
+
+    Stage(UUID offerId, int position, String name, StageKind kind, String emailTemplate, AutoAdvance autoAdvance) {
+        this.offerId = offerId;
+        write(position, name, kind, emailTemplate, autoAdvance);
+    }
+
+    void write(int position, String name, StageKind kind, String emailTemplate, AutoAdvance autoAdvance) {
+        this.position = position;
+        this.name = name;
+        this.kind = kind;
+        this.emailTemplate = emailTemplate;
+        this.autoAdvance = autoAdvance;
+    }
+
+    Stage copyFor(UUID offer) {
+        return new Stage(offer, position, name, kind, emailTemplate, autoAdvance);
+    }
+
+    public UUID getOfferId() {
+        return offerId;
+    }
+
+    public int getPosition() {
+        return position;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public StageKind getKind() {
+        return kind;
+    }
+
+    public String getEmailTemplate() {
+        return emailTemplate;
+    }
+
+    public AutoAdvance getAutoAdvance() {
+        return autoAdvance;
+    }
+}

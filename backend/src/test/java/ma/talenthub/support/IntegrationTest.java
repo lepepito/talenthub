@@ -1,15 +1,23 @@
 package ma.talenthub.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.testcontainers.containers.GenericContainer;
@@ -99,11 +107,65 @@ public abstract class IntegrationTest {
                 body.path("accessToken").asString(), result.getCookie("th_refresh").getValue());
     }
 
-    protected static MockHttpServletRequestBuilder as(Tenant tenant, MockHttpServletRequestBuilder request) {
+    protected static <B extends AbstractMockHttpServletRequestBuilder<B>> B as(Tenant tenant, B request) {
         return request.header("Authorization", "Bearer " + tenant.token());
     }
 
     protected JsonNode read(String content) {
         return json.readTree(content);
+    }
+
+    /** Un fichier reconnu comme PDF par son contenu. */
+    protected static final byte[] PDF =
+            "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<<>>\n%%EOF".getBytes(StandardCharsets.US_ASCII);
+
+    /** Offre publiée, avec une question éliminatoire « Permis de travail ? » (réponse attendue : oui). */
+    protected JsonNode publishedOffer(Tenant tenant, String title) throws Exception {
+        String body = """
+                {"title":%s,"description":"Description","language":"fr","city":"Safi","workMode":"ONSITE",
+                 "contractType":"CDI","skills":[{"name":"Java","weight":5,"required":true}],
+                 "questions":[{"label":"Permis de travail ?","type":"YES_NO","required":true,
+                               "eliminatory":true,"acceptedAnswers":["yes"]}]}""".formatted(json.writeValueAsString(title));
+        JsonNode offer = send(tenant, MockMvcRequestBuilders.post("/api/v1/offers"), body, 201);
+        return send(tenant, MockMvcRequestBuilders.post("/api/v1/offers/" + offer.path("id").asString() + "/publish"),
+                null, 200);
+    }
+
+    /** Requête authentifiée, avec le statut attendu ; rend le corps JSON (ou null s'il est vide). */
+    protected JsonNode send(Tenant tenant, MockHttpServletRequestBuilder request, String body, int status)
+            throws Exception {
+        MockHttpServletRequestBuilder builder = tenant == null ? request : as(tenant, request);
+        if (body != null) {
+            builder.contentType(MediaType.APPLICATION_JSON).content(body);
+        }
+        var response = mvc.perform(builder).andReturn().getResponse();
+        String content = response.getContentAsString(StandardCharsets.UTF_8);
+        assertThat(response.getStatus()).as("%s", content).isEqualTo(status);
+        return content.isBlank() ? null : json.readTree(content);
+    }
+
+    /** Candidature envoyée depuis le site carrière ; rend la réponse brute. */
+    protected MockHttpServletResponse apply(String companySlug, String offerSlug, Map<String, ?> application,
+            byte[] cv) throws Exception {
+        var request = MockMvcRequestBuilders
+                .multipart("/api/v1/public/companies/" + companySlug + "/offers/" + offerSlug + "/applications")
+                .file(new MockMultipartFile("application", "", MediaType.APPLICATION_JSON_VALUE,
+                        json.writeValueAsBytes(application)));
+        if (cv != null) {
+            request.file(new MockMultipartFile("cv", "cv.pdf", "application/pdf", cv));
+        }
+        return mvc.perform(request).andReturn().getResponse();
+    }
+
+    /** Formulaire rempli et accepté, avec la bonne réponse à la question éliminatoire. */
+    protected Map<String, Object> form(JsonNode offer, String firstName, String email, String answer) {
+        Map<String, Object> form = new LinkedHashMap<>();
+        form.put("firstName", firstName);
+        form.put("lastName", "Bennani");
+        form.put("email", email);
+        form.put("phone", "06 12 34 56 78");
+        form.put("consent", true);
+        form.put("answers", Map.of(offer.path("questions").path(0).path("id").asString(), answer));
+        return form;
     }
 }

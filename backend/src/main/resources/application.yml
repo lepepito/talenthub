@@ -94,6 +94,7 @@ talenthub:
     login-per-ip-per-minute: 20
     login-per-email-per-minute: 5
     registrations-per-ip-per-hour: 5
+    applications-per-ip-per-hour: 30
   secrets:
     # 32 octets en base64 (openssl rand -base64 32). Obligatoires avec le profil « prod ».
     storage-key: ${STORAGE_KEY:}

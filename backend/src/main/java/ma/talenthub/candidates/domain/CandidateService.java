@@ -1,0 +1,140 @@
+package ma.talenthub.candidates.domain;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.Collection;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import ma.talenthub.candidates.CandidateContact;
+import ma.talenthub.candidates.CandidateView;
+import ma.talenthub.candidates.Candidates;
+import ma.talenthub.candidates.DocumentContent;
+import ma.talenthub.candidates.DocumentKind;
+import ma.talenthub.candidates.DocumentView;
+import ma.talenthub.shared.Emails;
+import ma.talenthub.shared.storage.FileStorage;
+import ma.talenthub.shared.upload.Uploads;
+import ma.talenthub.shared.web.ApiException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class CandidateService implements Candidates {
+
+    private final CandidateRepository candidates;
+    private final CandidateDocumentRepository documents;
+    private final FileStorage storage;
+    private final FileTokens tokens;
+    private final Clock clock;
+
+    CandidateService(CandidateRepository candidates, CandidateDocumentRepository documents, FileStorage storage,
+            FileTokens tokens, Clock clock) {
+        this.candidates = candidates;
+        this.documents = documents;
+        this.storage = storage;
+        this.tokens = tokens;
+        this.clock = clock;
+    }
+
+    @Override
+    public CandidateView register(CandidateContact contact) {
+        String email = contact.email() == null || contact.email().isBlank() ? null : Emails.normalize(contact.email());
+        Candidate candidate = email == null ? null : candidates.findByEmailNormalized(email).orElse(null);
+        if (candidate == null) {
+            candidate = candidates.saveAndFlush(new Candidate(contact, email, clock.instant()));
+        } else {
+            candidate.complete(contact, clock.instant());
+        }
+        return candidate.toView();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CandidateView get(UUID id) {
+        return candidates.findById(id).map(Candidate::toView).orElseThrow(CandidateService::candidateNotFound);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, CandidateView> byIds(Collection<UUID> ids) {
+        return candidates.findAllById(ids).stream()
+                .map(Candidate::toView)
+                .collect(Collectors.toMap(CandidateView::id, Function.identity()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CandidateView> findByEmail(String email) {
+        return candidates.findByEmailNormalized(Emails.normalize(email)).map(Candidate::toView);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UUID> matching(String query) {
+        String pattern = "%" + query.strip().toLowerCase(Locale.ROOT) + "%";
+        String phone = query.replaceAll("[^0-9]", "");
+        // Un numéro tapé « 06 12… » doit retrouver « +212612… ».
+        phone = phone.startsWith("0") ? phone.substring(1) : phone;
+        return candidates.matching(pattern, phone.length() >= 4 ? "%" + phone + "%" : "-");
+    }
+
+    @Override
+    public DocumentView addDocument(UUID candidateId, DocumentKind kind, Uploads.Upload upload) {
+        if (!candidates.existsById(candidateId)) {
+            throw candidateNotFound();
+        }
+        CandidateDocument document = new CandidateDocument(candidateId, kind, upload.filename(),
+                upload.type().mimeType(), upload.content().length, sha256(upload.content()));
+        storage.put(document.storageKey(), upload.content());
+        return documents.save(document).toView();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DocumentView> documents(UUID candidateId) {
+        return documents.findByCandidateIdOrderByCreatedAtDesc(candidateId).stream()
+                .map(CandidateDocument::toView)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DocumentContent document(UUID documentId) {
+        CandidateDocument document = documents.findById(documentId).orElseThrow(CandidateService::documentNotFound);
+        return new DocumentContent(document.filename(), document.contentType(), storage.get(document.storageKey()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String downloadToken(UUID documentId, Duration validity) {
+        if (!documents.existsById(documentId)) {
+            throw documentNotFound();
+        }
+        return tokens.create(documentId, clock.instant().plus(validity));
+    }
+
+    private static String sha256(byte[] content) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static ApiException candidateNotFound() {
+        return ApiException.notFound("candidate.not_found", "Candidat introuvable");
+    }
+
+    private static ApiException documentNotFound() {
+        return ApiException.notFound("document.not_found", "Document introuvable");
+    }
+}

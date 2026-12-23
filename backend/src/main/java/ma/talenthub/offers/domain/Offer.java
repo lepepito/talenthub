@@ -147,6 +147,6 @@ public class Offer extends TenantOwnedEntity {
         return new OfferView(getId(), slug, title, summary, description, language, translations, department, city,
                 country, workMode, contractType, durationMonths, salaryMin, salaryMax, salaryCurrency, salaryPeriod,
                 salaryPublic, minExperienceYears, educationLevel, skills, languages, questions, status, publishedAt,
-                closesOn, closedAt, recruiterId, managerId, getCreatedAt(), updatedAt, getVersion());
+                closesOn, closedAt, recruiterId, managerId, getCreatedAt(), updatedAt, revision());
     }
 }

@@ -1,0 +1,33 @@
+package ma.talenthub.applications.domain;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Formulaire de candidature du site carrière.
+ *
+ * @param website champ invisible : rempli seulement par les robots
+ */
+public record ApplicationRequest(
+        @NotBlank @Size(max = 80) String firstName,
+        @NotBlank @Size(max = 80) String lastName,
+        @NotBlank @Email @Size(max = 254) String email,
+        @Size(max = 40) @Pattern(regexp = "[0-9+ ().-]*") String phone,
+        @Size(max = 80) String city,
+        @Size(max = 5000) String coverLetter,
+        @Size(max = 10) Map<UUID, @Size(max = 2000) String> answers,
+        boolean consent,
+        boolean talentPool,
+        @Size(max = 60) String source,
+        @Pattern(regexp = "fr|ar|en") String locale,
+        @Size(max = 200) String website) {
+
+    public ApplicationRequest {
+        // Une adresse collée avec une espace reste valable.
+        email = email == null ? null : email.strip();
+    }
+}
