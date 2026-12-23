@@ -1,7 +1,16 @@
 # TalentHub
 
-Plateforme de recrutement multi-entreprises (SaaS) : Java 25 et Spring Boot 4.1 côté serveur,
-React 18 et TypeScript côté interface, PostgreSQL 15 et Redis.
+Plateforme de recrutement multi-entreprises (SaaS) : offres et site carrière, classement expliqué des
+CV, entretiens, évaluations et conformité. Java 25 et Spring Boot 4.1 côté serveur, React 18 et
+TypeScript côté interface, PostgreSQL 15 et Redis.
+
+![Le pipeline d'une offre : les candidatures par étape, triées par adéquation au poste](docs/captures/pipeline.png)
+
+| Le score, expliqué critère par critère | La recherche dans le texte des CV |
+|:---|:---|
+| ![Détail du score d'une candidate](docs/captures/score.png) | ![Recherche « spring boot » avec filtres](docs/captures/recherche.png) |
+| **Le site carrière aux couleurs de l'entreprise** | **Le candidat choisit son créneau d'entretien** |
+| ![Site carrière d'Atlas Numérique](docs/captures/site-carriere.png) | ![Choix d'un créneau côté candidat](docs/captures/entretien.png) |
 
 ## Démarrer
 
