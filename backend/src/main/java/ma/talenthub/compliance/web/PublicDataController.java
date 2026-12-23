@@ -14,6 +14,7 @@ import ma.talenthub.identity.CompanyView;
 import ma.talenthub.shared.audit.AuditTrail;
 import ma.talenthub.shared.privacy.Erasure;
 import ma.talenthub.shared.ratelimit.RateLimiter;
+import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.tenant.TenantScope;
 import ma.talenthub.shared.web.ApiException;
 import org.springframework.context.annotation.Profile;
@@ -83,7 +84,7 @@ class PublicDataController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void erase(@PathVariable String token) {
         DataLinks.Reference link = require(token, DataRights.Request.ERASURE);
-        tenantScope.run(link.tenantId(), () -> privacy.erase(link.candidateId(), Erasure.REQUEST));
+        TenantContext.run(link.tenantId(), () -> privacy.erase(link.candidateId(), Erasure.REQUEST));
     }
 
     private void requireNotErased(DataLinks.Reference link) {

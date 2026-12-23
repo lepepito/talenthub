@@ -59,10 +59,11 @@ class MessageData implements PersonalData {
 
     @Override
     public void erase(DataSubject subject, Erasure reason) {
-        List<Message> list = all(subject);
-        List<UUID> ids = list.stream().map(Message::getId).toList();
+        List<UUID> ids = all(subject).stream().map(Message::getId).toList();
         // Un message encore en file n'est alors plus envoyé.
-        messages.deleteAll(list);
+        if (!ids.isEmpty()) {
+            messages.eraseByIds(ids);
+        }
         replies.deleteAll(written(subject));
         jobs.forgetErrors(MessagingService.SEND_JOB, "messageId", ids);
     }

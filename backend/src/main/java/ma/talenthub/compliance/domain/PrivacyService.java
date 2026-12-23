@@ -35,6 +35,7 @@ import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.tenant.TenantScope;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -47,6 +48,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class PrivacyService implements DataRights {
 
     private static final Logger log = LoggerFactory.getLogger(PrivacyService.class);
+    private static final int ERASE_ATTEMPTS = 3;
 
     public record Export(String fileName, byte[] content) {
     }
@@ -109,9 +111,26 @@ public class PrivacyService implements DataRights {
         return new Export("donnees-" + company.slug() + "-" + today + ".zip", bytes.toByteArray());
     }
 
-    /** Efface la personne partout. Sans effet si c'est déjà fait. */
-    @Transactional
+    /**
+     * Efface la personne partout, dans sa propre transaction. Sans effet si c'est déjà fait. Une tâche de
+     * fond peut écrire sur une des lignes au même moment : l'effacement recommence alors à jour.
+     */
     public void erase(UUID candidateId, Erasure reason) {
+        UUID tenant = TenantContext.require();
+        for (int attempt = 1;; attempt++) {
+            try {
+                tenantScope.run(tenant, () -> eraseNow(candidateId, reason));
+                return;
+            } catch (ConcurrencyFailureException e) {
+                if (attempt == ERASE_ATTEMPTS) {
+                    throw e;
+                }
+                log.info("Effacement du candidat {} repris après une écriture concurrente", candidateId);
+            }
+        }
+    }
+
+    private void eraseNow(UUID candidateId, Erasure reason) {
         if (candidates.get(candidateId).anonymized()) {
             return;
         }
@@ -183,7 +202,7 @@ public class PrivacyService implements DataRights {
         int erased = 0;
         for (UUID id : due) {
             try {
-                tenantScope.run(tenant, () -> erase(id, Erasure.RETENTION));
+                erase(id, Erasure.RETENTION);
                 erased++;
             } catch (RuntimeException e) {
                 log.error("Effacement à échéance impossible pour le candidat {}", id, e);

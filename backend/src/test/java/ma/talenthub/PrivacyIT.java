@@ -10,6 +10,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -17,6 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipInputStream;
 import ma.talenthub.compliance.domain.PrivacyService;
 import ma.talenthub.shared.storage.FileStorage;
@@ -197,6 +204,59 @@ class PrivacyIT extends IntegrationTest {
         assertThat(events.path("items")).extracting(e -> e.path("action").asString())
                 .containsOnlyOnce("candidate.anonymized")
                 .contains("candidate.exported");
+    }
+
+    @Test
+    void anErasureSucceedsWhileABackgroundTaskIsWritingTheSameRows() throws Exception {
+        Tenant company = registerCompany("Atlas Concurrence");
+        JsonNode offer = publishedOffer(company, "Analyste");
+        String email = email("nora");
+        assertThat(apply(company.slug(), offer.path("slug").asString(), form(offer, "Nora", email, "yes"), PDF)
+                .getStatus()).isEqualTo(202);
+        JsonNode card = board(company, offer).path("applications").path(0);
+        UUID application = UUID.fromString(card.path("id").asString());
+        String candidate = card.path("candidateId").asString();
+
+        try (Connection task = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
+                POSTGRES.getPassword())) {
+            // Les traitements de la candidature terminés, plus rien d'autre n'écrit dans ces lignes.
+            await().atMost(Duration.ofSeconds(30)).until(() -> count(task, "select count(*) from background_job "
+                    + "where tenant_id = '" + company.companyId() + "' and (status = 'RUNNING' "
+                    + "or status = 'PENDING' and run_after <= now())") == 0);
+            task.setAutoCommit(false);
+            // Comme une tâche de fond : la candidature et son e-mail modifiés, pas encore validés.
+            try (Statement statement = task.createStatement()) {
+                statement.executeUpdate("update message set version = version + 1 where application_id = '"
+                        + application + "'");
+                statement.executeUpdate("update job_application set version = version + 1 where id = '"
+                        + application + "'");
+            }
+            CompletableFuture<Void> erasure = CompletableFuture.runAsync(() -> erase(company, candidate));
+            // L'effacement bute sur ces lignes ; la tâche valide alors la première.
+            await().atMost(Duration.ofSeconds(30)).until(() -> count(task, "select count(*) from pg_locks l "
+                    + "where not l.granted and pg_backend_pid() = any(pg_blocking_pids(l.pid))") > 0);
+            task.commit();
+            erasure.get(30, TimeUnit.SECONDS);
+        }
+
+        JsonNode detail = send(company, get("/api/v1/applications/" + application), null, 200);
+        assertThat(detail.path("candidate").path("anonymized").asBoolean()).isTrue();
+        assertThat(detail.path("messages")).isEmpty();
+    }
+
+    private void erase(Tenant company, String candidate) {
+        try {
+            send(company, delete("/api/v1/candidates/" + candidate + "/personal-data"), null, 204);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static long count(Connection connection, String sql) throws SQLException {
+        try (Statement statement = connection.createStatement(); ResultSet rows = statement.executeQuery(sql)) {
+            rows.next();
+            return rows.getLong(1);
+        }
     }
 
     private JsonNode board(Tenant company, JsonNode offer) throws Exception {
