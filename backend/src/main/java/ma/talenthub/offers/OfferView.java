@@ -12,5 +12,6 @@ public record OfferView(UUID id, String slug, String title, String summary, Stri
         String salaryCurrency, SalaryPeriod salaryPeriod, boolean salaryPublic, int minExperienceYears,
         EducationLevel educationLevel, List<Skill> skills, List<LanguageRequirement> languages,
         List<ScreeningQuestion> questions, OfferStatus status, Instant publishedAt, LocalDate closesOn,
-        Instant closedAt, UUID recruiterId, UUID managerId, Instant createdAt, Instant updatedAt, long version) {
+        Instant closedAt, UUID recruiterId, UUID managerId, UUID clientId, Instant createdAt, Instant updatedAt,
+        long version) {
 }

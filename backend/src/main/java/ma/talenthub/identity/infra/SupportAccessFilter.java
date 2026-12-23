@@ -27,7 +27,8 @@ class SupportAccessFilter extends OncePerRequestFilter {
     private static final List<Pattern> FILES = List.of(
             Pattern.compile("/api/v1/applications/[^/]+/documents/.*"),
             Pattern.compile("/api/v1/notes/attachments/.*"),
-            Pattern.compile("/api/v1/candidates/[^/]+/export"));
+            Pattern.compile("/api/v1/candidates/[^/]+/export"),
+            Pattern.compile("/api/v1/sharing/received/[^/]+/cv"));
 
     private final AuditTrail audit;
     private final ProblemWriter problems;

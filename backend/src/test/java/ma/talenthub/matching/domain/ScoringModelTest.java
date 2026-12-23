@@ -179,7 +179,7 @@ class ScoringModelTest {
             List<LanguageRequirement> languages, String city) {
         return new OfferView(UUID.randomUUID(), "dev", "Développeur back-end", null, null, "fr", Map.of(), null, city,
                 "MA", WorkMode.ONSITE, null, null, null, null, "MAD", null, false, years, education, skills,
-                languages, List.of(), null, null, null, null, null, null, null, null, 0);
+                languages, List.of(), null, null, null, null, null, null, null, null, null, 0);
     }
 
     private static Builder profile() {

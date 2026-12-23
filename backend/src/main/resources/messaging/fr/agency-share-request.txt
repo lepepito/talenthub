@@ -1,0 +1,11 @@
+{{company.name}} souhaite transmettre votre profil à {{client.name}}
+
+Bonjour {{candidate.firstName}},
+
+Nous pensons que votre profil pourrait intéresser {{client.name}}, pour qui nous recrutons. Rien ne lui sera envoyé sans votre accord.
+
+Voyez ce qui serait transmis, puis acceptez ou refusez : {{shareUrl}}
+
+Le même lien vous permet de reprendre votre accord plus tard.
+
+{{sender.name}}

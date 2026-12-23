@@ -18,6 +18,8 @@ export default [
   route('signature/:token/lettre.pdf', 'routes/signature-file.ts'),
   route('test/:token', 'routes/test.tsx'),
   route('test/:token/reponses', 'routes/test-answers.ts'),
+  route('partage/:token', 'routes/share.tsx'),
+  route('partage/:token/cv', 'routes/share-cv.ts'),
   route('mes-donnees/:token', 'routes/my-data.tsx'),
   route('mes-donnees/:token/donnees.zip', 'routes/my-data-file.ts'),
   route('logo/:company', 'routes/logo.ts'),

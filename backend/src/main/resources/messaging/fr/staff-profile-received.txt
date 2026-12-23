@@ -1,0 +1,5 @@
+Nouveau profil transmis par {{agency.name}}
+
+{{agency.name}} vous a transmis le profil d'une personne qui a donné son accord.
+
+Le consulter : {{recruiterUrl}}

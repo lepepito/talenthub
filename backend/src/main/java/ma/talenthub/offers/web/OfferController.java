@@ -39,9 +39,10 @@ class OfferController {
 
     @GetMapping
     PageResponse<OfferView> list(@RequestParam(required = false) OfferStatus status,
-            @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String q, @RequestParam(required = false) UUID client,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size, CurrentUser current) {
-        return offers.page(status, q, page, size, current);
+        return offers.page(status, q, client, page, size, current);
     }
 
     @GetMapping("/{id}")

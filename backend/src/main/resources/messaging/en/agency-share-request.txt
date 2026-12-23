@@ -1,0 +1,11 @@
+{{company.name}} would like to send your profile to {{client.name}}
+
+Hello {{candidate.firstName}},
+
+We think {{client.name}}, a company we recruit for, could be interested in your profile. Nothing will be sent to them without your consent.
+
+See what would be shared, then accept or decline: {{shareUrl}}
+
+The same link lets you withdraw your consent later.
+
+{{sender.name}}

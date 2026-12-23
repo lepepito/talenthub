@@ -5,11 +5,13 @@ import CreditCardOutlined from '@mui/icons-material/CreditCardOutlined';
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
 import EventOutlined from '@mui/icons-material/EventOutlined';
 import GroupOutlined from '@mui/icons-material/GroupOutlined';
+import HandshakeOutlined from '@mui/icons-material/HandshakeOutlined';
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import InsightsOutlined from '@mui/icons-material/InsightsOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
+import MoveToInboxOutlined from '@mui/icons-material/MoveToInboxOutlined';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import PersonSearchOutlined from '@mui/icons-material/PersonSearchOutlined';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
@@ -31,6 +33,7 @@ import {
   useCopiesToGradeQuery,
   usePendingVotesQuery,
   usePendingEvaluationsQuery,
+  useSharingSummaryQuery,
 } from '../../api/api';
 import { useAppSelector } from '../../app/store';
 import { Highlight } from '../../ui/Highlight';
@@ -125,6 +128,13 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const { data: votes = [] } = usePendingVotesQuery(undefined, { pollingInterval: 60_000, skip: platform || support });
   const { data: copies = [] } = useCopiesToGradeQuery(undefined, { pollingInterval: 60_000, skip: platform || support });
   const dueReminders = useDueReminders().length;
+  const agency = company?.type === 'AGENCY';
+  const writer = user?.role === 'COMPANY_ADMIN' || user?.role === 'RECRUITER';
+  // Un cabinet tient un carnet de clients ; une entreprise reliée à un cabinet voit les profils proposés.
+  const { data: sharing } = useSharingSummaryQuery(undefined, {
+    pollingInterval: 60_000,
+    skip: platform || !writer || !company || agency,
+  });
 
   const platformLinks = [
     { to: '/plateforme/entreprises', label: t('nav.companies'), icon: BusinessOutlined, visible: true },
@@ -136,6 +146,8 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
     { to: '/pilotage', label: t('nav.dashboard'), icon: InsightsOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
     { to: '/candidats', label: t('nav.candidates'), icon: PersonSearchOutlined, visible: user?.role !== 'HIRING_MANAGER' },
+    { to: '/clients', label: t('nav.clients'), icon: HandshakeOutlined, visible: agency && user?.role !== 'HIRING_MANAGER' },
+    { to: '/profils-recus', label: t('nav.received'), icon: MoveToInboxOutlined, visible: Boolean(sharing?.receives), count: (sharing?.invitations ?? 0) + (sharing?.newProfiles ?? 0) },
     { to: '/viviers', label: t('nav.pools'), icon: BookmarksOutlined, visible: user?.role !== 'HIRING_MANAGER', count: dueReminders },
     { to: '/entretiens', label: t('nav.interviews'), icon: EventOutlined, visible: true },
     { to: '/avis', label: t('nav.evaluations'), icon: RateReviewOutlined, visible: !support, count: pending?.length },

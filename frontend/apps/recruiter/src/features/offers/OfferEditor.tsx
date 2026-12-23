@@ -10,8 +10,9 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useUsersQuery } from '../../api/api';
+import { useClientsQuery, useUsersQuery } from '../../api/api';
 import { errorMessage, fieldErrors } from '../../api/errors';
+import { useAppSelector } from '../../app/store';
 import type { ContractType, EducationLevel, Locale, OfferData, SalaryPeriod, WorkMode } from '../../api/types';
 import { LANGUAGES } from '../../i18n';
 import { Section } from '../../ui/Section';
@@ -43,6 +44,8 @@ export function OfferEditor({ initial, version, readOnly, saving, error, actions
   const [dirty, setDirty] = useState(false);
   const [textLocale, setTextLocale] = useState<Locale>(initial.language);
   const { data: users = [] } = useUsersQuery();
+  const agency = useAppSelector((s) => s.auth.company?.type === 'AGENCY');
+  const { data: clients = [] } = useClientsQuery(undefined, { skip: !agency });
   const errors = fieldErrors(error, t);
   const members = users.filter((u) => u.active);
   // Tant que l'équipe n'est pas chargée, la liste reste vide sans perdre la valeur choisie.
@@ -145,6 +148,23 @@ export function OfferEditor({ initial, version, readOnly, saving, error, actions
 
         <Section title={t('offers.sections.job')}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { sm: '1fr 1fr' } }}>
+            {agency && (
+              <TextField
+                select
+                label={t('offers.fields.client')}
+                {...field('clientId')}
+                value={clients.some((c) => c.id === form.clientId) ? form.clientId : ''}
+                slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+                sx={{ gridColumn: { sm: '1 / -1' } }}
+              >
+                <MenuItem value="">{t('offers.fields.noClient')}</MenuItem>
+                {clients.map((client) => (
+                  <MenuItem key={client.id} value={client.id}>
+                    <bdi>{client.name}</bdi>
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
             <TextField label={t('offers.fields.department')} {...field('department')} />
             <TextField select label={t('offers.fields.workMode')} {...field('workMode')}>
               {WORK_MODES.map((mode) => (

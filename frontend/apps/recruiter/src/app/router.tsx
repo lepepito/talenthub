@@ -44,6 +44,11 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('../features/talent/PoolsPage')).RemindersPage }),
       },
       { path: '/viviers/:id', lazy: async () => ({ Component: (await import('../features/talent/PoolPage')).PoolPage }) },
+      { path: '/clients', lazy: async () => ({ Component: (await import('../features/sharing/ClientsPage')).ClientsPage }) },
+      {
+        path: '/profils-recus',
+        lazy: async () => ({ Component: (await import('../features/sharing/ReceivedPage')).ReceivedPage }),
+      },
       {
         path: '/entretiens',
         lazy: async () => ({ Component: (await import('../features/interviews/InterviewsPage')).InterviewsPage }),

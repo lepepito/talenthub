@@ -16,6 +16,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import ma.talenthub.identity.AgencyClientDeleting;
+import ma.talenthub.identity.AgencyClients;
 import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.identity.UserDirectory;
 import ma.talenthub.offers.OfferCatalog;
@@ -42,6 +44,7 @@ import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.web.ApiException;
 import ma.talenthub.shared.web.PageResponse;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,10 +60,12 @@ public class OfferService implements OfferCatalog {
     private final ApplicationEventPublisher events;
     private final Quotas quotas;
     private final ApprovalService approvals;
+    private final AgencyClients agencyClients;
     private final Clock clock;
 
     OfferService(OfferRepository offers, CompanyDirectory companies, UserDirectory users, AuditTrail audit,
-            ApplicationEventPublisher events, Quotas quotas, ApprovalService approvals, Clock clock) {
+            ApplicationEventPublisher events, Quotas quotas, ApprovalService approvals, AgencyClients agencyClients,
+            Clock clock) {
         this.offers = offers;
         this.companies = companies;
         this.users = users;
@@ -68,14 +73,16 @@ public class OfferService implements OfferCatalog {
         this.events = events;
         this.quotas = quotas;
         this.approvals = approvals;
+        this.agencyClients = agencyClients;
         this.clock = clock;
     }
 
     /** Un responsable de recrutement ne voit que les offres qui lui sont confiées. */
     @Transactional(readOnly = true)
-    public PageResponse<OfferView> page(OfferStatus status, String query, int page, int size, CurrentUser user) {
+    public PageResponse<OfferView> page(OfferStatus status, String query, UUID clientId, int page, int size,
+            CurrentUser user) {
         String pattern = query == null || query.isBlank() ? "" : "%" + query.strip().toLowerCase(Locale.ROOT) + "%";
-        return PageResponse.of(offers.search(status, managerFilter(user), pattern,
+        return PageResponse.of(offers.search(status, managerFilter(user), clientId, pattern,
                 PageResponse.request(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))), Offer::toView);
     }
 
@@ -230,7 +237,7 @@ public class OfferService implements OfferCatalog {
                 source.contractType(), source.durationMonths(), source.salaryMin(), source.salaryMax(),
                 source.salaryCurrency(), source.salaryPeriod(), source.salaryPublic(), source.minExperienceYears(),
                 source.educationLevel(), source.skills(), source.languages(), source.questions(), null,
-                user.userId(), source.managerId(), null);
+                user.userId(), source.managerId(), source.clientId(), null);
         Offer copy = new Offer(uniqueSlug(title));
         copy.write(data, clock.instant());
         offers.saveAndFlush(copy);
@@ -248,6 +255,19 @@ public class OfferService implements OfferCatalog {
         events.publishEvent(new OfferDeleting(id));
         offers.delete(offer);
         audit.record("offer.deleted", "offer", id);
+    }
+
+    @EventListener
+    void on(AgencyClientDeleting event) {
+        if (offers.existsByClientId(event.clientId())) {
+            throw ApiException.conflict("client.in_use", "Des offres sont rattachées à ce client");
+        }
+    }
+
+    private void requireClient(UUID clientId) {
+        if (clientId != null && !agencyClients.names(List.of(clientId)).containsKey(clientId)) {
+            throw ApiException.badRequest("offer.unknown_client", "Ce client n'est pas dans votre carnet");
+        }
     }
 
     /** Clôture des offres dont la date est dépassée (worker, A5). */
@@ -277,6 +297,7 @@ public class OfferService implements OfferCatalog {
         }
         requireActiveMember(recruiterId);
         requireActiveMember(data.managerId());
+        requireClient(data.clientId());
 
         Map<String, Translation> translations = new LinkedHashMap<>();
         if (data.translations() != null) {
@@ -306,7 +327,7 @@ public class OfferService implements OfferCatalog {
                 data.minExperienceYears(), Objects.requireNonNullElse(data.educationLevel(), EducationLevel.NONE),
                 skills, List.copyOf(Objects.requireNonNullElse(data.languages(), List.of())),
                 normalizeQuestions(Objects.requireNonNullElse(data.questions(), List.of())), data.closesOn(),
-                recruiterId, data.managerId(), data.version());
+                recruiterId, data.managerId(), data.clientId(), data.version());
     }
 
     private static List<ScreeningQuestion> normalizeQuestions(List<ScreeningQuestion> questions) {

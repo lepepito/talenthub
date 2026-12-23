@@ -1,0 +1,5 @@
+Réponse de {{candidate.firstName}} {{candidate.lastName}} pour {{client.name}}
+
+{{candidate.firstName}} {{candidate.lastName}} {{share.answer}} la transmission de son profil à {{client.name}}.
+
+Vos clients : {{recruiterUrl}}

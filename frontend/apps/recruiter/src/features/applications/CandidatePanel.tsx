@@ -54,6 +54,7 @@ import { ScoreMark } from '../matching/ScoreMark';
 import { ScorePanel } from '../matching/ScorePanel';
 import { languageName } from '../offers/labels';
 import { CandidateData } from '../privacy/CandidateData';
+import { ShareSection } from '../sharing/ShareSection';
 import { TalentSection } from '../talent/TalentSection';
 import { ApplicationStatusChip, DuplicateChip, NewMessageChip } from './badges';
 import { Conversation, unread } from './Conversation';
@@ -133,6 +134,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
   const open = status === 'ACTIVE' || status === 'HIRED';
   const newMessage = !erased && application.messages.some(unread);
   const support = useAppSelector((s) => Boolean(s.auth.support));
+  const agency = useAppSelector((s) => s.auth.company?.type === 'AGENCY');
   const { data: mentions = [] } = useMentionsQuery(undefined, { skip: support });
   const newMention = mentions.some((m) => m.applicationId === application.id && m.unread);
   // Comparer des profils montre des candidatures d'autres offres : réservé à qui peut écrire.
@@ -383,6 +385,12 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                     <ApplicationStatusChip status={other.status} />
                   </Box>
                 ))}
+              </Part>
+            )}
+
+            {agency && canWrite && status !== 'MERGED' && (
+              <Part title={t('share.section')}>
+                <ShareSection key={application.id} application={application} />
               </Part>
             )}
 

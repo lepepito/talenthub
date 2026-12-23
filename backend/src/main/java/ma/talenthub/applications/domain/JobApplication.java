@@ -190,6 +190,10 @@ public class JobApplication extends TenantOwnedEntity {
         this.updatedAt = now;
     }
 
+    void detachCv() {
+        this.cvDocumentId = null;
+    }
+
     void withdraw(Instant now) {
         this.status = ApplicationStatus.WITHDRAWN;
         this.updatedAt = now;

@@ -224,3 +224,24 @@ export interface CandidateTest {
   submittedAt: string | null;
   url: string | null;
 }
+
+/** Demande d'un cabinet : ce qui serait transmis à son client. */
+export interface ShareOffer {
+  agencyName: string;
+  agencyColor: string;
+  agencySlug: string;
+  agencyDomain: string | null;
+  clientName: string;
+  clientRetentionMonths: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  city: string | null;
+  cvFilename: string | null;
+  presentation: string | null;
+  status: 'REQUESTED' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'WITHDRAWN';
+  unavailable: boolean;
+  expiresAt: string;
+  locale: Locale;
+}

@@ -136,11 +136,20 @@ public abstract class IntegrationTest {
     }
 
     protected Tenant registerCompany(String name) throws Exception {
+        return register(name, "EMPLOYER");
+    }
+
+    /** Un cabinet de recrutement. */
+    protected Tenant registerAgency(String name) throws Exception {
+        return register(name, "AGENCY");
+    }
+
+    private Tenant register(String name, String type) throws Exception {
         int n = SEQUENCE.incrementAndGet();
         String email = "admin" + n + "-" + UUID.randomUUID().toString().substring(0, 8) + "@exemple.ma";
         var result = mvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json.writeValueAsString(java.util.Map.of("companyName", name, "companyType", "EMPLOYER",
+                        .content(json.writeValueAsString(java.util.Map.of("companyName", name, "companyType", type,
                                 "fullName", "Admin " + name, "email", email, "password", "motdepasse-123"))))
                 .andReturn().getResponse();
         if (result.getStatus() != 201) {

@@ -1,0 +1,5 @@
+رد {{candidate.firstName}} {{candidate.lastName}} بخصوص {{client.name}}
+
+{{candidate.firstName}} {{candidate.lastName}} {{share.answer}} إرسال ملفه إلى {{client.name}}.
+
+زبناؤكم: {{recruiterUrl}}

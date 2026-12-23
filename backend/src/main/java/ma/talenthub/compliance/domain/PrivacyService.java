@@ -115,6 +115,7 @@ public class PrivacyService implements DataRights {
      * Efface la personne partout, dans sa propre transaction. Sans effet si c'est déjà fait. Une tâche de
      * fond peut écrire sur une des lignes au même moment : l'effacement recommence alors à jour.
      */
+    @Override
     public void erase(UUID candidateId, Erasure reason) {
         UUID tenant = TenantContext.require();
         for (int attempt = 1;; attempt++) {

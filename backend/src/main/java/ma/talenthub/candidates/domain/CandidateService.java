@@ -29,7 +29,9 @@ import ma.talenthub.candidates.DuplicateReason;
 import ma.talenthub.candidates.PossibleDuplicate;
 import ma.talenthub.candidates.ProfileUpdated;
 import ma.talenthub.shared.Emails;
+import ma.talenthub.shared.jobs.JobQueue;
 import ma.talenthub.shared.storage.FileStorage;
+import ma.talenthub.shared.storage.StorageDeletionJob;
 import ma.talenthub.shared.upload.Uploads;
 import ma.talenthub.shared.web.ApiException;
 import org.springframework.context.ApplicationEventPublisher;
@@ -48,10 +50,11 @@ public class CandidateService implements Candidates {
     private final FileTokens tokens;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final JobQueue jobs;
 
     CandidateService(CandidateRepository candidates, CandidateDocumentRepository documents,
             DuplicateDismissalRepository dismissals, FileStorage storage, FileTokens tokens, Clock clock,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, JobQueue jobs) {
         this.candidates = candidates;
         this.documents = documents;
         this.dismissals = dismissals;
@@ -59,6 +62,7 @@ public class CandidateService implements Candidates {
         this.tokens = tokens;
         this.clock = clock;
         this.events = events;
+        this.jobs = jobs;
     }
 
     @Override
@@ -241,6 +245,15 @@ public class CandidateService implements Candidates {
                 upload.type().mimeType(), upload.content().length, sha256(upload.content()));
         storage.put(document.storageKey(), upload.content());
         return documents.save(document).toView();
+    }
+
+    @Override
+    public void removeDocument(UUID documentId) {
+        documents.findById(documentId).ifPresent(document -> {
+            documents.delete(document);
+            documents.flush();
+            jobs.enqueue(StorageDeletionJob.TYPE, Map.of("keys", List.of(document.storageKey())));
+        });
     }
 
     @Override

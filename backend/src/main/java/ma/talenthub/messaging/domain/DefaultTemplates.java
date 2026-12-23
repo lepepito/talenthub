@@ -33,7 +33,8 @@ final class DefaultTemplates {
             Messaging.STAFF_APPROVAL_REQUESTED, Messaging.STAFF_APPROVAL_GRANTED, Messaging.STAFF_APPROVAL_REFUSED,
             Messaging.TALENT_POOL_REQUEST, Messaging.STAFF_DECISION_REQUESTED, Messaging.OFFER_LETTER_CODE,
             Messaging.OFFER_LETTER_SIGNED, Messaging.STAFF_LETTER_SIGNED, Messaging.STAFF_LETTER_DECLINED,
-            Messaging.STAFF_ASSESSMENT_SUBMITTED);
+            Messaging.STAFF_ASSESSMENT_SUBMITTED, Messaging.AGENCY_SHARE_REQUEST, Messaging.STAFF_SHARE_ANSWERED,
+            Messaging.STAFF_PARTNERSHIP_INVITED, Messaging.STAFF_PROFILE_RECEIVED);
 
     static final List<String> LOCALES = List.of("fr", "ar", "en");
 

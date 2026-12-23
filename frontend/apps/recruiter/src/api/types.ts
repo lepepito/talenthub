@@ -258,6 +258,8 @@ export interface Offer {
   closedAt: string | null;
   recruiterId: string | null;
   managerId: string | null;
+  /** Cabinet : le client pour qui l’offre recrute. */
+  clientId: string | null;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -1416,4 +1418,64 @@ export interface ProfileMerge {
   mergedAt: string;
   mergedBy: string | null;
   blocker: 'LATER_MERGE' | 'ERASED' | null;
+}
+
+/** Une entreprise du carnet d'un cabinet. */
+export interface AgencyClient {
+  id: string;
+  name: string;
+}
+
+export type PartnershipStatus = 'INVITED' | 'ACTIVE' | 'DECLINED' | 'ENDED';
+
+/** Lien entre un cabinet et un client, vu de l'un ou de l'autre. */
+export interface Partnership {
+  id: string;
+  side: 'AGENCY' | 'CLIENT';
+  contactId: string | null;
+  partnerId: string;
+  partnerName: string;
+  partnerSlug: string;
+  status: PartnershipStatus;
+  updatedAt: string;
+}
+
+export interface SharingSummary {
+  invitations: number;
+  newProfiles: number;
+  receives: boolean;
+}
+
+export type ShareStatus = 'REQUESTED' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'WITHDRAWN';
+
+/** Demande d'accord pour transmettre une personne à un client. */
+export interface ProfileShare {
+  id: string;
+  clientId: string;
+  clientName: string;
+  status: ShareStatus;
+  unavailable: boolean;
+  requestedAt: string;
+  expiresAt: string;
+  answeredAt: string | null;
+  withdrawnAt: string | null;
+  delivered: boolean;
+  presentation: string | null;
+}
+
+/** Une personne proposée par un cabinet ; ses coordonnées s'effacent une fois ajoutée ou retirée. */
+export interface ReceivedProfile {
+  id: string;
+  agencyName: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  phone: string | null;
+  city: string | null;
+  presentation: string | null;
+  cvFilename: string | null;
+  status: 'NEW' | 'ADDED' | 'WITHDRAWN';
+  receivedAt: string;
+  applicationId: string | null;
+  offerId: string | null;
 }

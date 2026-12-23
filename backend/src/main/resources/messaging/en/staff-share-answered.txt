@@ -1,0 +1,5 @@
+{{candidate.firstName}} {{candidate.lastName}} answered about {{client.name}}
+
+{{candidate.firstName}} {{candidate.lastName}} {{share.answer}} sharing their profile with {{client.name}}.
+
+Your clients: {{recruiterUrl}}

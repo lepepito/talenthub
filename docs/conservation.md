@@ -27,6 +27,7 @@ venir dans « Entreprise » et peut la lancer à la main.
 | Réponses aux tests, commentaires de correction | Les tests passés : dates, état, note chiffrée |
 | Réponses au questionnaire d'équité | |
 | Journal des fusions de doublons (anciennes valeurs) | La date de la fusion |
+| Mot du cabinet et CV choisi pour un client, profils reçus d'un cabinet | La demande de partage : client ou cabinet, dates, réponse |
 
 Les statistiques ne changent pas : un test rejoue la purge à une date simulée et compare les
 compteurs avant et après (`PrivacyIT`).

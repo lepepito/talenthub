@@ -45,6 +45,11 @@ class ConsentRegistry implements Consents {
     }
 
     @Override
+    public void relay(UUID candidateId, UUID applicationId, ConsentPurpose purpose, String locale) {
+        consents.save(new Consent(candidateId, applicationId, purpose, TEXT_VERSION, locale, null, clock.instant()));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<ConsentView> of(UUID candidateId) {
         return consents.findByCandidateIdOrderByGrantedAtDesc(candidateId).stream().map(Consent::toView).toList();

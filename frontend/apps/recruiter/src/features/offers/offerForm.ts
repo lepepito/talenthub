@@ -47,6 +47,7 @@ export interface OfferForm {
   closesOn: string;
   recruiterId: string;
   managerId: string;
+  clientId: string;
 }
 
 let counter = 0;
@@ -77,6 +78,7 @@ export function emptyForm(language: Locale, recruiterId: string): OfferForm {
     closesOn: '',
     recruiterId,
     managerId: '',
+    clientId: '',
   };
 }
 
@@ -119,6 +121,7 @@ export function toForm(offer: Offer): OfferForm {
     })),
     closesOn: offer.closesOn ?? '',
     managerId: offer.managerId ?? '',
+    clientId: offer.clientId ?? '',
   };
 }
 
@@ -175,6 +178,7 @@ export function toData(form: OfferForm, version?: number): OfferData {
     closesOn: form.closesOn || null,
     recruiterId: form.recruiterId || null,
     managerId: form.managerId || null,
+    clientId: form.clientId || null,
     ...(version !== undefined && { version }),
   };
 }

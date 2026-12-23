@@ -1,0 +1,5 @@
+{{agency.name}} souhaite vous proposer des candidats
+
+Le cabinet {{agency.name}} vous invite à recevoir des profils de candidats qui ont donné leur accord.
+
+Acceptez ou refusez : {{recruiterUrl}}

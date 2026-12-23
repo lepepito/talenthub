@@ -90,7 +90,10 @@ class TenantIsolationIT extends IntegrationTest {
             "POST /api/v1/public/signatures/{token}/decline",
             "GET /api/v1/public/tests/{token}", "POST /api/v1/public/tests/{token}/start",
             "PUT /api/v1/public/tests/{token}/answers", "POST /api/v1/public/tests/{token}/submit",
-            "GET /api/v1/public/tracking/{token}/assessments");
+            "GET /api/v1/public/tracking/{token}/assessments",
+            "GET /api/v1/public/shares/{token}", "GET /api/v1/public/shares/{token}/cv",
+            "POST /api/v1/public/shares/{token}/accept", "POST /api/v1/public/shares/{token}/decline",
+            "POST /api/v1/public/shares/{token}/withdraw");
 
     /** Listes communes à toutes les entreprises, sans donnée de l'une d'elles. */
     private static final Set<String> SHARED = Set.of("GET /api/v1/referential/skills");
@@ -156,7 +159,10 @@ class TenantIsolationIT extends IntegrationTest {
         List<String> secrets = List.of(b.companyId().toString(), b.adminId().toString(), b.email(), victimOffer,
                 victim.application(), victim.email(), victim.interview(), "Secrete");
 
+        Shared shared = sharedWith(b);
+
         Map<String, Attack> attacks = attacksAgainst(b, victimTemplate, victimOffer, victim, invoice);
+        attacks.putAll(sharingAttacks(victim, victimOffer, shared));
         Set<String> declared = new TreeSet<>(attacks.keySet());
         declared.addAll(ANONYMOUS);
         declared.addAll(CAREER_SITE);
@@ -248,6 +254,74 @@ class TenantIsolationIT extends IntegrationTest {
         var tests = send(b, request(HttpMethod.GET, "/api/v1/applications/" + victim.application() + "/assessments"),
                 null, 200);
         assertThat(tests.path(0).path("status").asString()).isEqualTo("SENT");
+        assertThat(send(b, request(HttpMethod.GET, "/api/v1/sharing/partnerships"), null, 200).path(0).path("status")
+                .asString()).isEqualTo("ACTIVE");
+        assertThat(send(b, request(HttpMethod.GET, "/api/v1/sharing/received"), null, 200).path(0).path("status")
+                .asString()).isEqualTo("NEW");
+    }
+
+    /** Un cabinet relié à B, qui lui a transmis une personne avec son accord. */
+    private record Shared(String contact, String partnership, String share, String received) {
+    }
+
+    private Shared sharedWith(Tenant client) throws Exception {
+        Tenant agency = registerAgency("Cabinet Secrete");
+        String contact = send(agency, request(HttpMethod.POST, "/api/v1/clients"), "{\"name\":\"Carnet Secrete\"}", 201)
+                .path("id").asString();
+        String partnership = send(agency, request(HttpMethod.POST, "/api/v1/clients/" + contact + "/invitation"),
+                "{\"address\":\"%s\"}".formatted(client.slug()), 201).path("id").asString();
+        send(client, request(HttpMethod.POST, "/api/v1/sharing/partnerships/" + partnership + "/accept"), null, 200);
+        var offer = publishedOffer(agency, "Mission Secrete");
+        String email = "partage-" + client.companyId().toString().substring(24) + "@exemple.ma";
+        assertThat(apply(agency.slug(), offer.path("slug").asString(), form(offer, "Secrete", email, "yes"), PDF)
+                .getStatus()).isEqualTo(202);
+        var card = send(agency, request(HttpMethod.GET,
+                "/api/v1/offers/" + offer.path("id").asString() + "/applications"), null, 200)
+                .path("applications").path(0);
+        String share = send(agency, request(HttpMethod.POST,
+                "/api/v1/applications/" + card.path("id").asString() + "/shares"),
+                "{\"partnershipId\":\"%s\",\"presentation\":\"Avis Secrete\"}".formatted(partnership), 201)
+                .path("id").asString();
+        String token = linkToken(email, "Cabinet Secrete souhaite", "/partage/");
+        send(null, request(HttpMethod.POST, "/api/v1/public/shares/" + token + "/accept"), null, 204);
+        String[] received = new String[1];
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
+            received[0] = send(client, request(HttpMethod.GET, "/api/v1/sharing/received"), null, 200)
+                    .path(0).path("id").asString();
+            assertThat(received[0]).isNotBlank();
+        });
+        return new Shared(contact, partnership, share, received[0]);
+    }
+
+    /** A n'est pas un cabinet, et n'a aucun lien avec B ni avec le cabinet de B. */
+    private Map<String, Attack> sharingAttacks(Victim candidature, String victimOffer, Shared shared) {
+        Map<String, Attack> attacks = new LinkedHashMap<>();
+        String contact = "/api/v1/clients/" + shared.contact();
+        attacks.put("GET /api/v1/clients", new Attack("/api/v1/clients", null, 403));
+        attacks.put("POST /api/v1/clients", new Attack("/api/v1/clients", "{\"name\":\"Intrus\"}", 403));
+        attacks.put("PUT /api/v1/clients/{id}", new Attack(contact, "{\"name\":\"Intrus\"}", 403));
+        attacks.put("DELETE /api/v1/clients/{id}", new Attack(contact, null, 403));
+        attacks.put("POST /api/v1/clients/{clientId}/invitation",
+                new Attack(contact + "/invitation", "{\"address\":\"intrus\"}", 403));
+        attacks.put("GET /api/v1/sharing/summary", new Attack("/api/v1/sharing/summary", null, 200));
+        attacks.put("GET /api/v1/sharing/partnerships", new Attack("/api/v1/sharing/partnerships", null, 200));
+        for (String action : List.of("accept", "decline", "end")) {
+            attacks.put("POST /api/v1/sharing/partnerships/{id}/" + action,
+                    new Attack("/api/v1/sharing/partnerships/" + shared.partnership() + "/" + action, null, 404));
+        }
+        String shares = "/api/v1/applications/" + candidature.application() + "/shares";
+        attacks.put("GET /api/v1/applications/{applicationId}/shares", new Attack(shares, null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/shares",
+                new Attack(shares, "{\"partnershipId\":\"%s\"}".formatted(shared.partnership()), 404));
+        attacks.put("POST /api/v1/sharing/shares/{id}/cancel",
+                new Attack("/api/v1/sharing/shares/" + shared.share() + "/cancel", null, 404));
+        String received = "/api/v1/sharing/received/" + shared.received();
+        attacks.put("GET /api/v1/sharing/received", new Attack("/api/v1/sharing/received", null, 200));
+        attacks.put("GET /api/v1/sharing/received/{id}/cv", new Attack(received + "/cv", null, 404));
+        attacks.put("POST /api/v1/sharing/received/{id}/add",
+                new Attack(received + "/add", "{\"offerId\":\"%s\"}".formatted(victimOffer), 404));
+        attacks.put("POST /api/v1/sharing/received/{id}/dismiss", new Attack(received + "/dismiss", null, 404));
+        return attacks;
     }
 
     private void awaitIndexed(Tenant tenant, String email) {

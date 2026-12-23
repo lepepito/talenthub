@@ -24,10 +24,13 @@ interface OfferRepository extends JpaRepository<Offer, UUID> {
             select o from Offer o
             where (:status is null or o.status = :status)
               and (:managerId is null or o.managerId = :managerId)
+              and (:clientId is null or o.clientId = :clientId)
               and (:pattern = '' or lower(o.title) like :pattern or lower(coalesce(o.city, '')) like :pattern
                    or lower(coalesce(o.department, '')) like :pattern)
             """)
-    Page<Offer> search(OfferStatus status, UUID managerId, String pattern, Pageable pageable);
+    Page<Offer> search(OfferStatus status, UUID managerId, UUID clientId, String pattern, Pageable pageable);
+
+    boolean existsByClientId(UUID clientId);
 
     List<Offer> findByStatusOrderByPublishedAtDesc(OfferStatus status);
 

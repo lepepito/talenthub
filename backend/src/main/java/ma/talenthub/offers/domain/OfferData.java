@@ -46,5 +46,6 @@ public record OfferData(
         LocalDate closesOn,
         UUID recruiterId,
         UUID managerId,
+        UUID clientId,
         Long version) {
 }

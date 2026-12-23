@@ -13,6 +13,9 @@ public interface Consents {
 
     void grant(UUID candidateId, UUID applicationId, ConsentPurpose purpose, String locale);
 
+    /** Accord recueilli par une autre entreprise qui transmet le profil : sans adresse réseau. */
+    void relay(UUID candidateId, UUID applicationId, ConsentPurpose purpose, String locale);
+
     List<ConsentView> of(UUID candidateId);
 
     /** Parmi ces candidats, ceux dont l'accord pour cette finalité est en cours. */

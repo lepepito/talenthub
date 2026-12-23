@@ -71,6 +71,9 @@ public interface Candidates {
 
     List<DocumentView> documents(UUID candidateId);
 
+    /** Supprime un document et son fichier (accord de transmission retiré). */
+    void removeDocument(UUID documentId);
+
     DocumentContent document(UUID documentId);
 
     /** Jeton signé, valable peu de temps, pour télécharger un document sans compte. */

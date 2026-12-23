@@ -5,6 +5,7 @@ import type {
   ActionResult,
   AddToPoolResult,
   Agenda,
+  AgencyClient,
   ApiKey,
   ApplicationDetail,
   ApplicationEvaluations,
@@ -35,6 +36,8 @@ import type {
   DecisionOutcome,
   DuplicateProfile,
   ProfileMerge,
+  ProfileShare,
+  ReceivedProfile,
   Expense,
   ExpenseInput,
   Interview,
@@ -60,6 +63,7 @@ import type {
   OfferStatus,
   Page,
   PartnerChannel,
+  Partnership,
   PendingApproval,
   PendingEvaluation,
   PendingVote,
@@ -76,6 +80,7 @@ import type {
   ScorecardCriterionInput,
   SearchResult,
   Session,
+  SharingSummary,
   SheetInput,
   SkillOption,
   Stage,
@@ -131,7 +136,7 @@ const MERGE_TAGS = [
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'ApiKeys', 'ApprovalRules', 'Approvals', 'Decision', 'Votes', 'Letters', 'LetterTemplates', 'Assessments', 'Sessions', 'Copy', 'ToGrade'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'ApiKeys', 'ApprovalRules', 'Approvals', 'Decision', 'Votes', 'Letters', 'LetterTemplates', 'Assessments', 'Sessions', 'Copy', 'ToGrade', 'Clients', 'Partnerships', 'Shares', 'Received', 'SharingSummary'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -210,7 +215,7 @@ export const api = createApi({
       query: (id) => ({ url: `/expenses/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Dashboard', 'Expenses', 'Audit'],
     }),
-    offers: build.query<Page<Offer>, { page: number; size: number; status?: OfferStatus; q?: string }>({
+    offers: build.query<Page<Offer>, { page: number; size: number; status?: OfferStatus; q?: string; client?: string }>({
       query: (params) => ({ url: '/offers', params }),
       providesTags: [{ type: 'Offers', id: 'LIST' }],
     }),
@@ -431,6 +436,74 @@ export const api = createApi({
       query: (id) => ({ url: `/api-keys/${id}`, method: 'DELETE' }),
       invalidatesTags: ['ApiKeys', 'Audit'],
     }),
+    clients: build.query<AgencyClient[], void>({
+      query: () => '/clients',
+      providesTags: ['Clients'],
+    }),
+    createClient: build.mutation<AgencyClient, string>({
+      query: (name) => ({ url: '/clients', method: 'POST', body: { name } }),
+      invalidatesTags: ['Clients', 'Audit'],
+    }),
+    renameClient: build.mutation<AgencyClient, AgencyClient>({
+      query: ({ id, name }) => ({ url: `/clients/${id}`, method: 'PUT', body: { name } }),
+      invalidatesTags: ['Clients', 'Audit'],
+    }),
+    deleteClient: build.mutation<void, string>({
+      query: (id) => ({ url: `/clients/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Clients', 'Audit'],
+    }),
+    partnerships: build.query<Partnership[], void>({
+      query: () => '/sharing/partnerships',
+      providesTags: ['Partnerships'],
+    }),
+    invitePartner: build.mutation<Partnership, { clientId: string; address: string }>({
+      query: ({ clientId, address }) => ({ url: `/clients/${clientId}/invitation`, method: 'POST', body: { address } }),
+      invalidatesTags: ['Partnerships', 'Audit'],
+    }),
+    answerPartnership: build.mutation<Partnership, { id: string; action: 'accept' | 'decline' | 'end' }>({
+      query: ({ id, action }) => ({ url: `/sharing/partnerships/${id}/${action}`, method: 'POST' }),
+      invalidatesTags: ['Partnerships', 'SharingSummary', 'Shares', 'Audit'],
+    }),
+    sharingSummary: build.query<SharingSummary, void>({
+      query: () => '/sharing/summary',
+      providesTags: ['SharingSummary'],
+    }),
+    shares: build.query<ProfileShare[], string>({
+      query: (applicationId) => `/applications/${applicationId}/shares`,
+      providesTags: ['Shares'],
+    }),
+    requestShare: build.mutation<
+      ProfileShare,
+      { applicationId: string; partnershipId: string; documentId: string | null; presentation: string }
+    >({
+      query: ({ applicationId, ...body }) => ({ url: `/applications/${applicationId}/shares`, method: 'POST', body }),
+      invalidatesTags: ['Shares', 'Audit'],
+    }),
+    cancelShare: build.mutation<void, string>({
+      query: (id) => ({ url: `/sharing/shares/${id}/cancel`, method: 'POST' }),
+      invalidatesTags: ['Shares', 'Application', 'Audit'],
+    }),
+    receivedProfiles: build.query<ReceivedProfile[], void>({
+      query: () => '/sharing/received',
+      providesTags: ['Received'],
+    }),
+    receivedCv: build.mutation<{ url: string }, string>({
+      query: (id) => ({
+        url: `/sharing/received/${id}/cv`,
+        responseHandler: async (response) =>
+          response.ok ? { url: URL.createObjectURL(await response.blob()) } : response.json(),
+      }),
+      invalidatesTags: ['Audit'],
+    }),
+    addReceived: build.mutation<{ applicationId: string }, { id: string; offerId: string }>({
+      query: ({ id, offerId }) => ({ url: `/sharing/received/${id}/add`, method: 'POST', body: { offerId } }),
+      invalidatesTags: ['Received', 'SharingSummary', 'Board', 'Counts', 'Search', 'Audit'],
+    }),
+    dismissReceived: build.mutation<void, string>({
+      query: (id) => ({ url: `/sharing/received/${id}/dismiss`, method: 'POST' }),
+      invalidatesTags: ['Received', 'SharingSummary', 'Audit'],
+    }),
+
     companySite: build.query<{ url: string }, void>({
       query: () => '/company/site',
       providesTags: ['Company'],
@@ -1124,4 +1197,19 @@ export const {
   useAssessmentCopyQuery,
   useGradeAssessmentMutation,
   useCopiesToGradeQuery,
+  useClientsQuery,
+  useCreateClientMutation,
+  useRenameClientMutation,
+  useDeleteClientMutation,
+  usePartnershipsQuery,
+  useInvitePartnerMutation,
+  useAnswerPartnershipMutation,
+  useSharingSummaryQuery,
+  useSharesQuery,
+  useRequestShareMutation,
+  useCancelShareMutation,
+  useReceivedProfilesQuery,
+  useReceivedCvMutation,
+  useAddReceivedMutation,
+  useDismissReceivedMutation,
 } = api;

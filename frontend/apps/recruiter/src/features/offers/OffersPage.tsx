@@ -6,6 +6,7 @@ import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
 import LinearProgress from '@mui/material/LinearProgress';
 import MuiLink from '@mui/material/Link';
+import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
 import Tab from '@mui/material/Tab';
 import Table from '@mui/material/Table';
@@ -21,7 +22,7 @@ import Typography from '@mui/material/Typography';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { useApplicationCountsQuery, useOffersQuery } from '../../api/api';
+import { useApplicationCountsQuery, useClientsQuery, useOffersQuery } from '../../api/api';
 import { errorMessage } from '../../api/errors';
 import type { OfferStatus } from '../../api/types';
 import { useAppSelector } from '../../app/store';
@@ -41,11 +42,17 @@ export function OffersPage() {
   const [search, setSearch] = useState(params.get('q') ?? '');
   const q = useDeferredValue(search.trim());
   const [page, setPage] = useState(0);
+  // Un cabinet filtre ses offres par client.
+  const agency = useAppSelector((s) => s.auth.company?.type === 'AGENCY');
+  const { data: clients = [] } = useClientsQuery(undefined, { skip: !agency });
+  const client = agency ? (params.get('client') ?? '') : '';
+  const clientName = (id: string | null) => clients.find((c) => c.id === id)?.name;
   const { data, isFetching, error } = useOffersQuery({
     page,
     size: SIZE,
     ...(status !== 'ALL' && { status }),
     ...(q && { q }),
+    ...(client && { client }),
   });
 
   const { data: counts = [] } = useApplicationCountsQuery(data?.items.map((offer) => offer.id) ?? [], {
@@ -87,6 +94,23 @@ export function OffersPage() {
             <Tab key={tab} value={tab} label={t(tab === 'ALL' ? 'offers.all' : `offers.tabs.${tab}`)} />
           ))}
         </Tabs>
+        {agency && clients.length > 0 && (
+          <TextField
+            select
+            label={t('offers.clientFilter')}
+            value={clients.some((c) => c.id === client) ? client : ''}
+            onChange={(e) => update('client', e.target.value)}
+            slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+            sx={{ width: { xs: '100%', sm: 220 } }}
+          >
+            <MenuItem value="">{t('offers.allClients')}</MenuItem>
+            {clients.map((c) => (
+              <MenuItem key={c.id} value={c.id}>
+                <bdi>{c.name}</bdi>
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
         <TextField
           value={search}
           onChange={(e) => {
@@ -127,11 +151,11 @@ export function OffersPage() {
                   <MuiLink component={Link} to={`/offres/${offer.id}`} underline="hover" sx={{ fontWeight: 650 }}>
                     <bdi>{offer.title}</bdi>
                   </MuiLink>
-                  {offer.department && (
-                    <Typography variant="body2" color="textSecondary">
-                      {offer.department}
+                  {[clientName(offer.clientId), offer.department].filter(Boolean).map((line) => (
+                    <Typography key={line} variant="body2" color="textSecondary">
+                      <bdi>{line}</bdi>
                     </Typography>
-                  )}
+                  ))}
                 </TableCell>
                 <TableCell>
                   {offer.city ?? t(`offers.workMode.${offer.workMode}`)}
@@ -166,9 +190,9 @@ export function OffersPage() {
               <TableRow>
                 <TableCell colSpan={6} sx={{ py: 6, textAlign: 'center' }}>
                   <Typography color="textSecondary">
-                    {t(q || status !== 'ALL' ? 'offers.emptyFiltered' : 'offers.empty')}
+                    {t(q || status !== 'ALL' || client ? 'offers.emptyFiltered' : 'offers.empty')}
                   </Typography>
-                  {canWrite && !q && status === 'ALL' && (
+                  {canWrite && !q && !client && status === 'ALL' && (
                     <Button component={Link} to="/offres/nouvelle" variant="contained" sx={{ mt: 2 }}>
                       {t('offers.new')}
                     </Button>

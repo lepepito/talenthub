@@ -16,7 +16,7 @@ final class TemplateRenderer {
             "company.name", "stage.name", "trackingUrl", "sender.name", "interview.date", "interview.duration",
             "interview.mode", "interview.place", "interview.slots", "interview.note", "interview.reason",
             "recruiterUrl", "dataUrl", "loginUrl", "signatureUrl", "signature.code", "letter.respondBy", "testUrl",
-            "test.title", "test.duration", "test.expires");
+            "test.title", "test.duration", "test.expires", "shareUrl", "client.name", "agency.name", "share.answer");
 
     private TemplateRenderer() {
     }

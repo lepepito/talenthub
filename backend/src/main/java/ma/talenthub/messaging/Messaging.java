@@ -73,6 +73,11 @@ public interface Messaging {
 
     /** Demander à un candidat s'il accepte que son profil soit gardé. */
     String TALENT_POOL_REQUEST = "talent-pool-request";
+    /** Demande au candidat : accepte-t-il que son profil soit transmis à un client du cabinet ? */
+    String AGENCY_SHARE_REQUEST = "agency-share-request";
+    String STAFF_SHARE_ANSWERED = "staff-share-answered";
+    String STAFF_PARTNERSHIP_INVITED = "staff-partnership-invited";
+    String STAFF_PROFILE_RECEIVED = "staff-profile-received";
 
     /**
      * Destinataire et valeurs des variables d'un message.

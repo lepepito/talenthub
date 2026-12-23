@@ -49,6 +49,12 @@ une à cinq étapes. Voir [docs/validation-offres.md](docs/validation-offres.md)
 Les profils d'une même personne sont signalés, fusionnés à la demande du recruteur, et la fusion
 s'annule sans perdre ce qui a été fait depuis : [docs/doublons.md](docs/doublons.md).
 
+## Cabinets de recrutement
+
+Un cabinet rattache ses offres à ses clients et peut leur proposer une personne, seulement avec son
+accord : elle voit ce qui serait transmis, et peut reprendre son accord, ce qui efface la copie chez le
+client. Voir [docs/partage.md](docs/partage.md).
+
 ## Diffusion des offres
 
 Les offres ouvertes sont publiées en flux XML et JSON pour les sites d'emploi, chaque canal est reconnu
@@ -151,7 +157,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
-| `docs/` | Abonnements, conservation, diffusion, doublons, embauche, équité, évaluations, recherche, tableaux de bord, pertinence |
+| `docs/` | Abonnements, conservation, diffusion, doublons, embauche, équité, évaluations, partage avec les clients, recherche, tableaux de bord, pertinence |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises

@@ -316,3 +316,11 @@ input[type='file'] { font: inherit; font-weight: 400; max-width: 100%; }
 .question textarea.code { font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; font-size: 0.9rem; font-weight: 400; line-height: 1.5; tab-size: 4; }
 .test__confirm { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .test__confirm p { flex-basis: 100%; margin: 0; }
+/* Partage avec un client : ce qui serait transmis, puis la réponse. */
+.share-facts { display: grid; gap: 0.35rem; margin: 0 0 1rem; }
+.share-facts div { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+.share-facts dt { flex: 0 0 8rem; color: var(--muted); }
+.share-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.sheet blockquote { margin: 0 0 1rem; padding-inline-start: 0.9rem; border-inline-start: 3px solid var(--rule); white-space: pre-wrap; }
+.share-answer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.share-answer p { flex-basis: 100%; margin: 0; }

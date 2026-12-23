@@ -1,0 +1,5 @@
+New profile from {{agency.name}}
+
+{{agency.name}} sent you the profile of a person who gave their consent.
+
+See it: {{recruiterUrl}}

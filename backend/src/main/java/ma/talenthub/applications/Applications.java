@@ -5,7 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import ma.talenthub.candidates.CandidateContact;
 import ma.talenthub.shared.security.CurrentUser;
+import ma.talenthub.shared.upload.Uploads;
 
 /** Candidatures de l'entreprise courante, pour les modules qui les complètent. */
 public interface Applications {
@@ -55,4 +57,17 @@ public interface Applications {
 
     /** Ajoute une ligne au fil d'activité de la candidature ; {@code actorId} nul : le candidat ou le système. */
     void recordActivity(UUID applicationId, Activity activity, UUID actorId, Map<String, String> details);
+
+    /**
+     * Ajoute à une offre une personne transmise par un cabinet, avec son CV, sans lui écrire.
+     *
+     * @return la candidature créée
+     */
+    UUID addReferred(UUID offerId, CandidateContact contact, String agencyName, Uploads.Upload cv, CurrentUser user);
+
+    /**
+     * La personne a retiré l'accord donné à un cabinet : la candidature qui en venait se ferme et le CV
+     * transmis est supprimé. Sans effet sur une embauche.
+     */
+    void retractReferred(UUID applicationId);
 }

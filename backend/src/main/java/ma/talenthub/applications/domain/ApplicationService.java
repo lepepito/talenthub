@@ -540,6 +540,32 @@ public class ApplicationService implements Applications {
         return application.getId();
     }
 
+    @Override
+    public UUID addReferred(UUID offerId, CandidateContact contact, String agencyName, Uploads.Upload cv,
+            CurrentUser user) {
+        return addManually(offerId,
+                new ManualApplication(contact, ApplicationSource.AGENCY, agencyName, false, null, null), cv, user);
+    }
+
+    @Override
+    public void retractReferred(UUID applicationId) {
+        JobApplication application = applications.findById(applicationId).orElse(null);
+        if (application == null || application.getStatus() == ApplicationStatus.HIRED) {
+            return;
+        }
+        if (application.isOpen()) {
+            application.withdraw(clock.instant());
+            events.save(new ApplicationEvent(applicationId, ApplicationEvent.Type.WITHDRAWN, null, Map.of()));
+            publisher.publishEvent(new ApplicationClosed(applicationId, ApplicationStatus.WITHDRAWN));
+        }
+        UUID document = application.getCvDocumentId();
+        if (document != null && applications.findByCvDocumentId(document).size() == 1) {
+            application.detachCv();
+            applications.flush();
+            candidates.removeDocument(document);
+        }
+    }
+
     /** Lien de téléchargement de courte durée ; chaque consultation est journalisée (E3). */
     public String documentToken(UUID applicationId, UUID documentId, CurrentUser user) {
         JobApplication application = require(applicationId);

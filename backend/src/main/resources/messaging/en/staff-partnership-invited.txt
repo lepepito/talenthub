@@ -1,0 +1,5 @@
+{{agency.name}} would like to send you candidates
+
+The recruitment agency {{agency.name}} invites you to receive profiles of candidates who gave their consent.
+
+Accept or decline: {{recruiterUrl}}

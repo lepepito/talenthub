@@ -66,6 +66,8 @@ public class Offer extends TenantOwnedEntity {
     private Instant closedAt;
     private UUID recruiterId;
     private UUID managerId;
+    /** Pour un cabinet, le client pour qui il recrute. */
+    private UUID clientId;
     private Instant updatedAt;
 
     protected Offer() {
@@ -102,6 +104,7 @@ public class Offer extends TenantOwnedEntity {
         this.closesOn = data.closesOn();
         this.recruiterId = data.recruiterId();
         this.managerId = data.managerId();
+        this.clientId = data.clientId();
         this.updatedAt = at;
     }
 
@@ -147,6 +150,6 @@ public class Offer extends TenantOwnedEntity {
         return new OfferView(getId(), slug, title, summary, description, language, translations, department, city,
                 country, workMode, contractType, durationMonths, salaryMin, salaryMax, salaryCurrency, salaryPeriod,
                 salaryPublic, minExperienceYears, educationLevel, skills, languages, questions, status, publishedAt,
-                closesOn, closedAt, recruiterId, managerId, getCreatedAt(), updatedAt, revision());
+                closesOn, closedAt, recruiterId, managerId, clientId, getCreatedAt(), updatedAt, revision());
     }
 }
