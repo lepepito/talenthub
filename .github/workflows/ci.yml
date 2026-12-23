@@ -79,6 +79,8 @@ jobs:
           npm run typecheck
           npx playwright install --with-deps chromium
           npm test
+      - name: Chargement du jeu de démonstration
+        run: node data/demo/charger.mjs
       - name: Rapport Playwright
         if: failure()
         uses: actions/upload-artifact@v7
