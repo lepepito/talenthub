@@ -102,6 +102,8 @@ services:
       discovery.type: single-node
       xpack.security.enabled: "false"
       action.auto_create_index: "false"
+      # Un index par entreprise : la limite d'origine (1 000) ne suffirait pas à 2 000 entreprises.
+      cluster.max_shards_per_node: "3000"
       # Évite qu'un disque presque plein sur une machine de développement ne bloque les index.
       cluster.routing.allocation.disk.threshold_enabled: "false"
       # Mémoire du moteur : 512 Mo suffisent en développement ; prévoir plusieurs Go à grande échelle.

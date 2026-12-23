@@ -2,6 +2,7 @@ package ma.talenthub.search.domain;
 
 import java.util.Map;
 import java.util.UUID;
+import ma.talenthub.candidates.Candidates;
 import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.shared.jobs.JobQueue;
 import ma.talenthub.shared.tenant.TenantContext;
@@ -26,12 +27,15 @@ class SearchBackfill {
     private final CandidateIndex index;
     private final JobQueue jobs;
     private final TenantScope tenantScope;
+    private final Candidates candidates;
 
-    SearchBackfill(CompanyDirectory companies, CandidateIndex index, JobQueue jobs, TenantScope tenantScope) {
+    SearchBackfill(CompanyDirectory companies, CandidateIndex index, JobQueue jobs, TenantScope tenantScope,
+            Candidates candidates) {
         this.companies = companies;
         this.index = index;
         this.jobs = jobs;
         this.tenantScope = tenantScope;
+        this.candidates = candidates;
     }
 
     @Scheduled(initialDelayString = "PT15S", fixedDelayString = "PT5M")
@@ -39,6 +43,11 @@ class SearchBackfill {
         for (UUID company : companies.allCompanyIds()) {
             try {
                 TenantContext.run(company, () -> {
+                    // Pas d'index vide pour une entreprise sans candidats : le moteur en limite le nombre.
+                    if (!index.exists()
+                            && tenantScope.execute(company, () -> candidates.searchableAfter(null, 1)).isEmpty()) {
+                        return;
+                    }
                     if (!index.filled()) {
                         tenantScope.run(company, () -> jobs.enqueue(ReindexJob.TYPE, Map.of()));
                         index.markFilled();

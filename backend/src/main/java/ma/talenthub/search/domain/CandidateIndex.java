@@ -43,6 +43,16 @@ class CandidateIndex {
         return "talenthub-candidats-" + SCHEMA + "-" + TenantContext.require();
     }
 
+    /** Sans le créer. */
+    boolean exists() {
+        String name = name();
+        try {
+            return known.contains(name) || client.indices().exists(e -> e.index(name)).value();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     /** Crée l'index s'il n'existe pas. */
     String ensure() {
         String name = name();
