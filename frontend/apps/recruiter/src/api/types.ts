@@ -87,3 +87,80 @@ export type UpdateCompanyRequest = Pick<
   Company,
   'name' | 'defaultLocale' | 'timezone' | 'brandColor' | 'careerDomain' | 'careerIntro' | 'retentionMonths'
 >;
+
+export type OfferStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED' | 'ARCHIVED';
+export type WorkMode = 'ONSITE' | 'HYBRID' | 'REMOTE';
+export type ContractType = 'CDI' | 'CDD' | 'INTERNSHIP' | 'APPRENTICESHIP' | 'ANAPEC' | 'FREELANCE';
+export type SalaryPeriod = 'MONTH' | 'YEAR';
+export type EducationLevel = 'NONE' | 'BAC' | 'BAC2' | 'BAC3' | 'BAC5' | 'DOCTORATE';
+export type QuestionType = 'YES_NO' | 'CHOICE' | 'NUMBER' | 'TEXT';
+export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'NATIVE';
+
+export interface Skill {
+  name: string;
+  weight: number;
+  required: boolean;
+}
+
+export interface LanguageRequirement {
+  code: string;
+  level: LanguageLevel;
+  required: boolean;
+}
+
+export interface ScreeningQuestion {
+  id: string | null;
+  label: string;
+  type: QuestionType;
+  options: string[];
+  required: boolean;
+  eliminatory: boolean;
+  acceptedAnswers: string[];
+  minimum: number | null;
+}
+
+export interface Translation {
+  title: string;
+  summary: string | null;
+  description: string;
+}
+
+export interface Offer {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  description: string;
+  language: Locale;
+  translations: Partial<Record<Locale, Translation>>;
+  department: string | null;
+  city: string | null;
+  country: string;
+  workMode: WorkMode;
+  contractType: ContractType;
+  durationMonths: number | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  salaryCurrency: string;
+  salaryPeriod: SalaryPeriod;
+  salaryPublic: boolean;
+  minExperienceYears: number;
+  educationLevel: EducationLevel;
+  skills: Skill[];
+  languages: LanguageRequirement[];
+  questions: ScreeningQuestion[];
+  status: OfferStatus;
+  publishedAt: string | null;
+  closesOn: string | null;
+  closedAt: string | null;
+  recruiterId: string | null;
+  managerId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  version: number;
+}
+
+export type OfferData = Omit<
+  Offer,
+  'id' | 'slug' | 'status' | 'publishedAt' | 'closedAt' | 'createdAt' | 'updatedAt' | 'version'
+> & { version?: number };

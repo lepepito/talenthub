@@ -23,7 +23,7 @@ export function AddMemberDialog({ onClose }: { onClose: () => void }) {
   const locale = useAppSelector((s) => s.auth.company?.defaultLocale ?? 'fr') as Locale;
   const [createUser, { isLoading, error }] = useCreateUserMutation();
   const [form, setForm] = useState({ fullName: '', email: '', role: 'RECRUITER' as Role, password: '' });
-  const errors = fieldErrors(error);
+  const errors = fieldErrors(error, t);
 
   const set = (name: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [name]: e.target.value }));

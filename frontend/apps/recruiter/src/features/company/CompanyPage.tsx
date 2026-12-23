@@ -6,7 +6,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCompanyQuery, useUpdateCompanyMutation } from '../../api/api';
 import { errorMessage, fieldErrors } from '../../api/errors';
@@ -14,6 +14,7 @@ import type { Company, Locale } from '../../api/types';
 import { useAppSelector } from '../../app/store';
 import { LANGUAGES } from '../../i18n';
 import { PageHeader } from '../../ui/PageHeader';
+import { Section } from '../../ui/Section';
 import { useToast } from '../../ui/Toast';
 
 export function CompanyPage() {
@@ -30,21 +31,12 @@ export function CompanyPage() {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Box component="section" sx={{ borderTop: 1, borderColor: 'divider', py: 3, display: 'grid', gap: 2 }}>
-      <Typography variant="h2">{title}</Typography>
-      {children}
-    </Box>
-  );
-}
-
 function CompanyForm({ company }: { company: Company }) {
   const { t } = useTranslation();
   const toast = useToast();
   const isAdmin = useAppSelector((s) => s.auth.user?.role === 'COMPANY_ADMIN');
   const [updateCompany, { isLoading, error }] = useUpdateCompanyMutation();
-  const errors = fieldErrors(error);
+  const errors = fieldErrors(error, t);
   const [form, setForm] = useState({
     name: company.name,
     defaultLocale: company.defaultLocale,

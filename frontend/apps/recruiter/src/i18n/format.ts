@@ -10,3 +10,12 @@ export function formatDateTime(value: string, language: string, timeZone?: strin
     timeZone,
   }).format(new Date(value));
 }
+
+/** Date seule ; « 2026-12-23 » est lu comme une date, sans décalage de fuseau. */
+export function formatDate(value: string, language: string): string {
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  return new Intl.DateTimeFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', {
+    dateStyle: 'medium',
+    timeZone: dateOnly ? 'UTC' : undefined,
+  }).format(new Date(value));
+}

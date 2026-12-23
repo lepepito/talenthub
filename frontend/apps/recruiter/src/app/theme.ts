@@ -64,6 +64,8 @@ export function buildTheme(direction: 'ltr' | 'rtl') {
         },
       },
       MuiButton: { defaultProps: { disableElevation: true } },
+      // Les champs sont des feuilles blanches posées sur le papier.
+      MuiOutlinedInput: { styleOverrides: { root: { backgroundColor: colors.sheet } } },
       MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { backgroundImage: 'none' } } },
       MuiTextField: { defaultProps: { size: 'small', fullWidth: true } },
       MuiSelect: { defaultProps: { size: 'small' } },

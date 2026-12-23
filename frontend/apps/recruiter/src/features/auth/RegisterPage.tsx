@@ -25,7 +25,7 @@ export function RegisterPage() {
     email: '',
     password: '',
   });
-  const errors = fieldErrors(error);
+  const errors = fieldErrors(error, t);
 
   useEffect(() => {
     document.title = `${t('auth.register.title')} · TalentHub`;

@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useUsersQuery } from '../../api/api';
+import { useOffersQuery, useUsersQuery } from '../../api/api';
 import { useAppSelector } from '../../app/store';
 import { PageHeader } from '../../ui/PageHeader';
 
@@ -15,17 +15,20 @@ export function HomePage() {
   const company = useAppSelector((s) => s.auth.company);
   const { data: users = [] } = useUsersQuery();
   const isAdmin = user?.role === 'COMPANY_ADMIN';
+  const canWrite = user?.role !== 'HIRING_MANAGER';
+  const { data: published } = useOffersQuery({ page: 0, size: 1, status: 'PUBLISHED' });
   const firstName = user?.fullName.split(' ')[0] ?? '';
 
   const steps = [
-    { key: 'team' as const, to: '/equipe', done: users.length > 1 },
-    { key: 'company' as const, to: '/entreprise', done: Boolean(company?.careerIntro) },
-  ];
+    { key: 'team' as const, to: '/equipe', done: users.length > 1, visible: isAdmin },
+    { key: 'company' as const, to: '/entreprise', done: Boolean(company?.careerIntro), visible: isAdmin },
+    { key: 'offer' as const, to: '/offres/nouvelle', done: (published?.totalElements ?? 0) > 0, visible: canWrite },
+  ].filter((step) => step.visible);
 
   return (
     <>
       <PageHeader title={t('home.greeting', { name: firstName })} description={isAdmin ? t('home.intro') : undefined} />
-      {isAdmin && (
+      {steps.length > 0 && (
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, maxWidth: 760, borderTop: 1, borderColor: 'divider' }}>
           {steps.map((step) => (
             <Box

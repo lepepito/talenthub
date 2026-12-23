@@ -4,6 +4,7 @@ import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import MenuRounded from '@mui/icons-material/MenuRounded';
+import WorkOutlineRounded from '@mui/icons-material/WorkOutlineRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
@@ -84,6 +85,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 
   const links = [
     { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true },
+    { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
     { to: '/equipe', label: t('nav.team'), icon: GroupOutlined, visible: true },
     { to: '/entreprise', label: t('nav.company'), icon: CorporateFareOutlined, visible: true },
     { to: '/journal', label: t('nav.audit'), icon: HistoryOutlined, visible: user?.role === 'COMPANY_ADMIN' },

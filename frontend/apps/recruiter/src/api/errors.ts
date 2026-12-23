@@ -25,7 +25,12 @@ export function errorMessage(error: unknown, t: TFunction): string {
   return t('errors.generic');
 }
 
-/** Messages par champ de formulaire, quand le serveur refuse des valeurs. */
-export function fieldErrors(error: unknown): Record<string, string> {
-  return Object.fromEntries((asProblem(error)?.errors ?? []).map((e) => [e.field, e.message]));
+/**
+ * Messages par champ de formulaire, quand le serveur refuse des valeurs : traduits d'après la règle
+ * enfreinte, pour suivre la langue de l'interface.
+ */
+export function fieldErrors(error: unknown, t: TFunction): Record<string, string> {
+  return Object.fromEntries(
+    (asProblem(error)?.errors ?? []).map((e) => [e.field, t(`fieldErrors.${e.code}`, { defaultValue: e.message })]),
+  );
 }
