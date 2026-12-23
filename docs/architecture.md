@@ -102,7 +102,7 @@ minute au plus, vidée dès qu'une offre change). S'il est indisponible, la list
 
 | Choix | Raison |
 |---|---|
-| Monolithe modulaire plutôt que microservices | équipe d'une personne ; les frontières restent vérifiées |
+| Monolithe modulaire plutôt que microservices | équipe de trois personnes ; les frontières restent vérifiées |
 | Sécurité par ligne plutôt qu'un schéma par entreprise | une seule migration, isolation garantie par la base |
 | Elasticsearch plutôt que la recherche PostgreSQL | français, anglais et arabe, facettes, surlignage, volume |
 | Score par règles plutôt qu'apprentissage | explicable au candidat et au recruteur, pas de biais appris |
