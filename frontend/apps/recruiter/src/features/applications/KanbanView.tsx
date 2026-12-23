@@ -7,6 +7,7 @@ import { useId, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ApplicationCard, Stage } from '../../api/types';
 import { Highlight } from '../../ui/Highlight';
+import { ScoreMark } from '../matching/ScoreMark';
 import { ApplicationStatusChip, NeedsReviewChip } from './badges';
 import { daysSince, isMovable } from './filter';
 
@@ -167,16 +168,21 @@ function Card({ card, selected, open, draggable, onDragStart, onToggle, onOpen }
         sx={{ p: 0.5 }}
       />
       <Box sx={{ pt: 0.25, display: 'grid', gap: 0.25 }}>
-        <ButtonBase
-          data-open
-          onClick={() => onOpen(card.id)}
-          sx={{ justifyContent: 'flex-start', textAlign: 'start', font: 'inherit', fontWeight: 650 }}
-        >
-          <bdi>{open ? <Highlight>{name}</Highlight> : name}</bdi>
-        </ButtonBase>
-        <Typography variant="body2" color="text.secondary" noWrap>
-          <bdi>{card.city ?? t(`applications.sources.${card.source}`)}</bdi>
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+          <Box sx={{ flex: 1, minWidth: 0, display: 'grid', gap: 0.25 }}>
+            <ButtonBase
+              data-open
+              onClick={() => onOpen(card.id)}
+              sx={{ justifyContent: 'flex-start', textAlign: 'start', font: 'inherit', fontWeight: 650 }}
+            >
+              <bdi>{open ? <Highlight>{name}</Highlight> : name}</bdi>
+            </ButtonBase>
+            <Typography variant="body2" color="text.secondary" noWrap>
+              <bdi>{card.city ?? t(`applications.sources.${card.source}`)}</bdi>
+            </Typography>
+          </Box>
+          {card.score !== null && <ScoreMark score={card.score} />}
+        </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
           {card.status !== 'ACTIVE' && <ApplicationStatusChip status={card.status} />}
           {card.knockoutStatus === 'TO_REVIEW' && <NeedsReviewChip />}

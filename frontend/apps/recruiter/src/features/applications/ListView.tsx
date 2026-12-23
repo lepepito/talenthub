@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../i18n/format';
 import { Highlight } from '../../ui/Highlight';
+import { ScoreMark } from '../matching/ScoreMark';
 import { ApplicationStatusChip, NeedsReviewChip } from './badges';
 import { daysSince } from './filter';
 import type { ViewProps } from './KanbanView';
@@ -38,7 +39,7 @@ export function ListView({ stages, cards, selected, openId, onToggle, onToggleAl
                 slotProps={{ input: { 'aria-label': t('applications.selectAll') } }}
               />
             </TableCell>
-            {(['candidate', 'stage', 'status', 'source', 'city', 'applied', 'since'] as const).map((column) => (
+            {(['candidate', 'score', 'stage', 'status', 'source', 'city', 'applied', 'since'] as const).map((column) => (
               <TableCell key={column}>{t(`applications.columns.${column}`)}</TableCell>
             ))}
           </TableRow>
@@ -71,6 +72,7 @@ export function ListView({ stages, cards, selected, openId, onToggle, onToggleAl
                     </Typography>
                   )}
                 </TableCell>
+                <TableCell>{card.score !== null && <ScoreMark score={card.score} />}</TableCell>
                 <TableCell>
                   <bdi>{stageName(card.stageId)}</bdi>
                 </TableCell>

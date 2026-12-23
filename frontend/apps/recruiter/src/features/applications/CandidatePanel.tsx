@@ -4,20 +4,24 @@ import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
 import IconButton from '@mui/material/IconButton';
 import LinearProgress from '@mui/material/LinearProgress';
 import MuiLink from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import type { TFunction } from 'i18next';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
   useApplicationQuery,
   useDocumentLinkMutation,
   useMessageTemplatesQuery,
+  useOfferQuery,
   useReviewApplicationMutation,
 } from '../../api/api';
 import { errorMessage } from '../../api/errors';
@@ -25,6 +29,11 @@ import type { ApplicationDetail, ApplicationEvent, KnockoutReason, MessageTempla
 import { useAppSelector } from '../../app/store';
 import { formatDateTime } from '../../i18n/format';
 import { useToast } from '../../ui/Toast';
+import { CvPanel } from '../matching/CvPanel';
+import { formatPay, levelName } from '../matching/format';
+import { ScoreMark } from '../matching/ScoreMark';
+import { ScorePanel } from '../matching/ScorePanel';
+import { languageName } from '../offers/labels';
 import { ApplicationStatusChip } from './badges';
 
 export interface PanelActions {
@@ -38,11 +47,13 @@ export interface PanelActions {
 export function CandidatePanel({ applicationId, ...actions }: PanelActions & { applicationId: string }) {
   const { t } = useTranslation();
   const { currentData: application, error } = useApplicationQuery(applicationId);
+  // L'onglet reste le même d'un candidat à l'autre : on les compare avec j et k.
+  const [tab, setTab] = useState<PanelTab>('file');
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
       {application ? (
-        <Profile application={application} {...actions} />
+        <Profile application={application} tab={tab} onTab={setTab} {...actions} />
       ) : (
         <Box sx={{ p: 3 }}>
           <CloseButton onClose={actions.onClose} />
@@ -57,6 +68,11 @@ export function CandidatePanel({ applicationId, ...actions }: PanelActions & { a
   );
 }
 
+type PanelTab = 'file' | 'match' | 'followUp';
+const TABS: PanelTab[] = ['file', 'match', 'followUp'];
+
+type ProfileProps = PanelActions & { application: ApplicationDetail; tab: PanelTab; onTab: (tab: PanelTab) => void };
+
 function CloseButton({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   return (
@@ -66,8 +82,9 @@ function CloseButton({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Profile({ application, canWrite, onClose, onMove, onReject, onMessage }: PanelActions & { application: ApplicationDetail }) {
+function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, tab, onTab }: ProfileProps) {
   const { t, i18n } = useTranslation();
+  const { data: offer } = useOfferQuery(application.offerId);
   const toast = useToast();
   const timeZone = useAppSelector((s) => s.auth.company?.timezone);
   const { data: templates = [] } = useMessageTemplatesQuery();
@@ -83,18 +100,27 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage }
 
   return (
     <>
-      <Box component="header" sx={{ px: 3, pt: 2.5, pb: 2, borderBottom: 1, borderColor: 'divider' }}>
+      <Box component="header" sx={{ px: 3, pt: 2.5, pb: 2 }}>
         <CloseButton onClose={onClose} />
-        <Typography id="candidate-name" variant="h2">
-          <bdi>
-            {candidate.firstName} {candidate.lastName}
-          </bdi>
-        </Typography>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 0.75, color: 'text.secondary' }}>
-          <ApplicationStatusChip status={status} />
-          <Typography variant="body2">
-            <bdi>{application.offerTitle}</bdi>
-          </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography id="candidate-name" variant="h2">
+              <bdi>
+                {candidate.firstName} {candidate.lastName}
+              </bdi>
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 0.75, color: 'text.secondary' }}>
+              <ApplicationStatusChip status={status} />
+              <Typography variant="body2">
+                <bdi>{application.offerTitle}</bdi>
+              </Typography>
+            </Box>
+          </Box>
+          {application.score !== null && (
+            <ButtonBase onClick={() => onTab('match')} sx={{ borderRadius: 1, p: 0.25 }}>
+              <ScoreMark score={application.score} large />
+            </ButtonBase>
+          )}
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2, alignItems: 'center' }}>
           {canWrite && open && (
@@ -130,14 +156,25 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage }
         </Box>
       </Box>
 
-      <Box sx={{ px: 3, pb: 4 }}>
+      <Tabs
+        value={tab}
+        onChange={(_, value: PanelTab) => onTab(value)}
+        aria-label={t('applications.panel.tabs.label')}
+        sx={{ px: 1.5, borderBottom: 1, borderColor: 'divider' }}
+      >
+        {TABS.map((value) => (
+          <Tab key={value} value={value} id={`panel-tab-${value}`} aria-controls="panel-content" label={t(`applications.panel.tabs.${value}`)} />
+        ))}
+      </Tabs>
+
+      <Box sx={{ px: 3, pb: 4 }} role="tabpanel" id="panel-content" aria-labelledby={`panel-tab-${tab}`}>
         {application.knockoutStatus === 'TO_REVIEW' && status === 'ACTIVE' && (
           <Alert severity="warning" sx={{ mt: 2 }}>
             <Typography variant="subtitle2">{t('applications.panel.knockoutTitle')}</Typography>
             {application.knockoutReasons.map((reason) => (
-              <Box key={reason.questionId} sx={{ mt: 0.5 }}>
+              <Box key={`${reason.kind}-${reason.questionId ?? reason.label}`} sx={{ mt: 0.5 }}>
                 <Typography variant="body2">
-                  <bdi>{reason.label}</bdi>
+                  <bdi>{reason.kind === 'LANGUAGE' ? languageName(reason.label, i18n.language) : reason.label}</bdi>
                 </Typography>
                 <Typography variant="body2">{knockoutText(reason, t)}</Typography>
               </Box>
@@ -168,104 +205,121 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage }
           </Alert>
         )}
 
-        <Box sx={{ mt: 2 }}>
-          <Facts
-            facts={[
-            [t('applications.panel.email'), candidate.email && <MuiLink href={`mailto:${candidate.email}`}><bdi>{candidate.email}</bdi></MuiLink>],
-            [t('applications.panel.phone'), candidate.phone && <MuiLink href={`tel:${candidate.phone}`}><bdi dir="ltr">{candidate.phone}</bdi></MuiLink>],
-            [t('applications.panel.city'), candidate.city],
-            [t('applications.panel.source'), [t(`applications.sources.${application.source}`), application.sourceDetail].filter(Boolean).join(', ')],
-            [t('applications.panel.applied'), dateTime(application.appliedAt)],
-            ]}
-          />
-        </Box>
-
-        {application.documents.length > 0 && <Documents application={application} />}
-
-        {application.answers.length > 0 && (
-          <Part title={t('applications.panel.answers')}>
-            <Facts
-              facts={application.answers.map((answer) => [
-                answer.label,
-                answer.type === 'YES_NO' ? t(answer.value === 'yes' ? 'common.yes' : 'common.no') : answer.value,
-              ])}
-            />
-          </Part>
-        )}
-
-        {application.coverLetter && (
-          <Part title={t('applications.panel.coverLetter')}>
-            <Typography dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-              {application.coverLetter}
-            </Typography>
-          </Part>
-        )}
-
-        <Part title={t('applications.panel.messages')}>
-          {application.messages.length === 0 && (
-            <Typography variant="body2" color="text.secondary">
-              {t('applications.panel.noMessages')}
-            </Typography>
-          )}
-          {application.messages.map((message) => (
-            <Box component="details" key={message.id} sx={{ '& summary': { cursor: 'pointer' } }}>
-              <summary>
-                <Typography component="span" variant="subtitle2" dir="auto">
-                  {message.subject}
-                </Typography>
-                <Typography variant="body2" color={message.status === 'FAILED' ? 'error' : 'text.secondary'}>
-                  {t(`applications.panel.messageStatus.${message.status}`)}, {dateTime(message.sentAt ?? message.queuedAt)}
-                </Typography>
-              </summary>
-              <Typography variant="body2" dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', mt: 1 }}>
-                {message.body}
-              </Typography>
+        {tab === 'file' && (
+          <>
+            <Box sx={{ mt: 2 }}>
+              <Facts
+                facts={[
+                  [t('applications.panel.email'), candidate.email && <MuiLink href={`mailto:${candidate.email}`}><bdi>{candidate.email}</bdi></MuiLink>],
+                  [t('applications.panel.phone'), candidate.phone && <MuiLink href={`tel:${candidate.phone}`}><bdi dir="ltr">{candidate.phone}</bdi></MuiLink>],
+                  [t('applications.panel.city'), candidate.city],
+                  [t('applications.panel.salary'), application.expectedSalary !== null && offer && formatPay(application.expectedSalary, offer, i18n.language, t)],
+                  [t('applications.panel.availability'), application.availability && t(`availability.${application.availability}`)],
+                  [t('applications.panel.source'), [t(`applications.sources.${application.source}`), application.sourceDetail].filter(Boolean).join(', ')],
+                  [t('applications.panel.applied'), dateTime(application.appliedAt)],
+                ]}
+              />
             </Box>
-          ))}
-        </Part>
 
-        <Part title={t('applications.panel.history')}>
-          <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.25 }}>
-            {application.events.map((event) => (
-              <li key={event.id}>
-                <Typography variant="body2" dir="auto">
-                  {eventText(event, templates, i18n.language, t)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {dateTime(event.at)}
-                  {event.actorName && `, ${t('applications.events.by', { name: event.actorName })}`}
-                </Typography>
-              </li>
-            ))}
-          </Box>
-        </Part>
+            {application.documents.length > 0 && <Documents application={application} />}
 
-        {application.consents.length > 0 && (
-          <Part title={t('applications.panel.consents')}>
-            {application.consents.map((consent) => (
-              <Box key={consent.id}>
-                <Typography variant="body2">{t(`applications.panel.purposes.${consent.purpose}`)}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {consent.withdrawnAt
-                    ? t('applications.panel.withdrawnOn', { date: dateTime(consent.withdrawnAt) })
-                    : t('applications.panel.grantedOn', { date: dateTime(consent.grantedAt) })}
+            {application.answers.length > 0 && (
+              <Part title={t('applications.panel.answers')}>
+                <Facts
+                  facts={application.answers.map((answer) => [
+                    answer.label,
+                    answer.type === 'YES_NO' ? t(answer.value === 'yes' ? 'common.yes' : 'common.no') : answer.value,
+                  ])}
+                />
+              </Part>
+            )}
+
+            {application.coverLetter && (
+              <Part title={t('applications.panel.coverLetter')}>
+                <Typography dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                  {application.coverLetter}
                 </Typography>
-              </Box>
-            ))}
-          </Part>
+              </Part>
+            )}
+
+            {application.consents.length > 0 && (
+              <Part title={t('applications.panel.consents')}>
+                {application.consents.map((consent) => (
+                  <Box key={consent.id}>
+                    <Typography variant="body2">{t(`applications.panel.purposes.${consent.purpose}`)}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {consent.withdrawnAt
+                        ? t('applications.panel.withdrawnOn', { date: dateTime(consent.withdrawnAt) })
+                        : t('applications.panel.grantedOn', { date: dateTime(consent.grantedAt) })}
+                    </Typography>
+                  </Box>
+                ))}
+              </Part>
+            )}
+
+            {application.otherApplications.length > 0 && (
+              <Part title={t('applications.panel.others')}>
+                {application.otherApplications.map((other) => (
+                  <Box key={other.id} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+                    <MuiLink component={Link} to={`/offres/${other.offerId}?candidature=${other.id}`} dir="auto">
+                      {other.offerTitle}
+                    </MuiLink>
+                    <ApplicationStatusChip status={other.status} />
+                  </Box>
+                ))}
+              </Part>
+            )}
+          </>
         )}
 
-        {application.otherApplications.length > 0 && (
-          <Part title={t('applications.panel.others')}>
-            {application.otherApplications.map((other) => (
-              <Box key={other.id} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-                <MuiLink component={Link} to={`/offres/${other.offerId}?candidature=${other.id}`} dir="auto">
-                  {other.offerTitle}
-                </MuiLink>
-                <ApplicationStatusChip status={other.status} />
+        {tab === 'match' && (
+          <>
+            <ScorePanel application={application} offer={offer} canWrite={canWrite} />
+            <CvPanel application={application} offer={offer} canWrite={canWrite} />
+          </>
+        )}
+
+        {tab === 'followUp' && (
+          <>
+            <Part title={t('applications.panel.messages')}>
+              {application.messages.length === 0 && (
+                <Typography variant="body2" color="text.secondary">
+                  {t('applications.panel.noMessages')}
+                </Typography>
+              )}
+              {application.messages.map((message) => (
+                <Box component="details" key={message.id} sx={{ '& summary': { cursor: 'pointer' } }}>
+                  <summary>
+                    <Typography component="span" variant="subtitle2" dir="auto">
+                      {message.subject}
+                    </Typography>
+                    <Typography variant="body2" color={message.status === 'FAILED' ? 'error' : 'text.secondary'}>
+                      {t(`applications.panel.messageStatus.${message.status}`)}, {dateTime(message.sentAt ?? message.queuedAt)}
+                    </Typography>
+                  </summary>
+                  <Typography variant="body2" dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', mt: 1 }}>
+                    {message.body}
+                  </Typography>
+                </Box>
+              ))}
+            </Part>
+
+            <Part title={t('applications.panel.history')}>
+              <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.25 }}>
+                {application.events.map((event) => (
+                  <li key={event.id}>
+                    <Typography variant="body2" dir="auto">
+                      {eventText(event, templates, i18n.language, t)}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {dateTime(event.at)}
+                      {event.actorName && `, ${t('applications.events.by', { name: event.actorName })}`}
+                    </Typography>
+                  </li>
+                ))}
               </Box>
-            ))}
-          </Part>
+            </Part>
+          </>
         )}
       </Box>
     </>
@@ -349,6 +403,10 @@ function Documents({ application }: { application: ApplicationDetail }) {
 }
 
 function knockoutText(reason: KnockoutReason, t: TFunction): string {
+  if (reason.kind === 'SKILL') return t('applications.panel.skillMissing');
+  if (reason.kind === 'LANGUAGE') {
+    return t('applications.panel.languageMissing', { level: levelName(reason.accepted[0] ?? '', t) });
+  }
   const yesNo = (value: string) => (reason.type === 'YES_NO' ? t(value === 'yes' ? 'common.yes' : 'common.no') : value);
   const answer = reason.answer ? yesNo(reason.answer) : t('applications.panel.noAnswer');
   const expected =

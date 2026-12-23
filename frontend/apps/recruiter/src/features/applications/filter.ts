@@ -1,7 +1,7 @@
 import type { ApplicationCard, ApplicationSource, ApplicationStatus } from '../../api/types';
 
 export type StatusFilter = 'open' | ApplicationStatus | 'all';
-export type Sort = 'recent' | 'oldest' | 'name' | 'stale';
+export type Sort = 'recent' | 'score' | 'oldest' | 'name' | 'stale';
 
 export interface Filters {
   q: string;
@@ -39,6 +39,8 @@ export function filterCards(cards: ApplicationCard[], filters: Filters): Applica
 
 const COMPARE: Record<Sort, (a: ApplicationCard, b: ApplicationCard) => number> = {
   recent: (a, b) => b.appliedAt.localeCompare(a.appliedAt),
+  // Sans score (pas de CV, ou pas encore lu), la candidature passe après les autres.
+  score: (a, b) => (b.score ?? -1) - (a.score ?? -1) || b.appliedAt.localeCompare(a.appliedAt),
   oldest: (a, b) => a.appliedAt.localeCompare(b.appliedAt),
   name: (a, b) => `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`),
   stale: (a, b) => a.stageChangedAt.localeCompare(b.stageChangedAt),

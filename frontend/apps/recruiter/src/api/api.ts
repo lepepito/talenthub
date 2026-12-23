@@ -7,8 +7,11 @@ import type {
   AuditEvent,
   Board,
   Company,
+  CvAnalysis,
+  CvCorrection,
   CreateUserRequest,
   LoginRequest,
+  MatchScore,
   MessagePreview,
   MessageTemplate,
   NewApplication,
@@ -20,12 +23,18 @@ import type {
   RegisterRequest,
   RejectionReason,
   Session,
+  SkillOption,
   Stage,
   StageInput,
   UpdateCompanyRequest,
   UpdateUserRequest,
   User,
 } from './types';
+
+/** Après une correction, la fiche, le score et le tableau changent ensemble. */
+function rescored(offerId: string, id: string) {
+  return [...changed(offerId, [id]), { type: 'Score' as const, id }, 'Audit' as const];
+}
 
 /** Après une action sur des candidatures : le tableau de l'offre et leurs fiches sont relus. */
 function changed(offerId: string, ids: string[]) {
@@ -35,7 +44,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -236,6 +245,38 @@ export const api = createApi({
       query: (body) => ({ url: '/message-templates/preview', method: 'POST', body }),
     }),
 
+    cvAnalysis: build.query<CvAnalysis, string>({
+      query: (applicationId) => `/applications/${applicationId}/cv-analysis`,
+      providesTags: (_result, _error, id) => [{ type: 'Cv', id }],
+    }),
+    correctCvAnalysis: build.mutation<CvAnalysis, { offerId: string; id: string; correction: CvCorrection }>({
+      query: ({ id, correction }) => ({ url: `/applications/${id}/cv-analysis`, method: 'PUT', body: correction }),
+      invalidatesTags: (_result, _error, { offerId, id }) => [{ type: 'Cv', id }, ...rescored(offerId, id)],
+    }),
+    retryCvAnalysis: build.mutation<void, string>({
+      query: (id) => ({ url: `/applications/${id}/cv-analysis/retry`, method: 'POST' }),
+      invalidatesTags: (_result, _error, id) => [{ type: 'Cv', id }],
+    }),
+    score: build.query<MatchScore, string>({
+      query: (applicationId) => `/applications/${applicationId}/score`,
+      providesTags: (_result, _error, id) => [{ type: 'Score', id }],
+    }),
+    correctScore: build.mutation<
+      MatchScore,
+      { offerId: string; id: string; criterion: string; ratio: number | null; note: string }
+    >({
+      query: ({ id, criterion, ratio, note }) => ({
+        url: `/applications/${id}/score`,
+        method: 'PUT',
+        body: { criterion, ratio, note },
+      }),
+      invalidatesTags: (_result, _error, { offerId, id }) => rescored(offerId, id),
+    }),
+    skills: build.query<SkillOption[], void>({
+      query: () => '/referential/skills',
+      keepUnusedDataFor: 3600,
+    }),
+
     auditEvents: build.query<Page<AuditEvent>, { page: number; size: number; action?: string }>({
       query: (params) => ({ url: '/audit-events', params }),
       providesTags: ['Audit'],
@@ -280,4 +321,10 @@ export const {
   useSaveMessageTemplateMutation,
   useDeleteMessageTemplateMutation,
   usePreviewMessageMutation,
+  useCvAnalysisQuery,
+  useCorrectCvAnalysisMutation,
+  useRetryCvAnalysisMutation,
+  useScoreQuery,
+  useCorrectScoreMutation,
+  useSkillsQuery,
 } = api;

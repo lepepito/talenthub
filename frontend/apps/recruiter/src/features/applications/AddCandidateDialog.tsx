@@ -15,13 +15,14 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAddApplicationMutation } from '../../api/api';
 import { errorMessage, fieldErrors } from '../../api/errors';
-import type { ApplicationSource, Locale, NewApplication } from '../../api/types';
+import type { ApplicationSource, Availability, Locale, NewApplication } from '../../api/types';
 import { useAppSelector } from '../../app/store';
 import { LANGUAGES } from '../../i18n';
 import { useToast } from '../../ui/Toast';
 
 const SOURCES: ApplicationSource[] = ['MANUAL', 'REFERRAL', 'JOB_BOARD', 'SOCIAL_NETWORK', 'AGENCY'];
 const MAX_SIZE = 10 * 1024 * 1024;
+const AVAILABILITIES: Availability[] = ['IMMEDIATE', 'ONE_MONTH', 'THREE_MONTHS', 'LATER'];
 
 interface Props {
   offerId: string;
@@ -44,6 +45,8 @@ export function AddCandidateDialog({ offerId, onClose, onAdded }: Props) {
     sourceDetail: '',
     locale: defaultLocale,
     sendEmail: false,
+    expectedSalary: null,
+    availability: null,
   });
   const [cv, setCv] = useState<File | null>(null);
   const [tooLarge, setTooLarge] = useState(false);
@@ -96,6 +99,33 @@ export function AddCandidateDialog({ offerId, onClose, onAdded }: Props) {
             </TextField>
           </Box>
           <TextField label={t('applications.addDialog.sourceDetail')} {...field('sourceDetail')} />
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { sm: '1fr 1fr' } }}>
+            <TextField
+              label={t('applications.addDialog.expectedSalary')}
+              type="number"
+              value={form.expectedSalary ?? ''}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, expectedSalary: e.target.value === '' ? null : Number(e.target.value) }))
+              }
+              error={Boolean(errors.expectedSalary)}
+              helperText={errors.expectedSalary}
+              slotProps={{ htmlInput: { min: 0, dir: 'ltr' } }}
+            />
+            <TextField
+              select
+              label={t('applications.addDialog.availability')}
+              value={form.availability ?? ''}
+              onChange={(e) => setForm((f) => ({ ...f, availability: (e.target.value || null) as Availability | null }))}
+              slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+            >
+              <MenuItem value="">{t('applications.addDialog.unspecified')}</MenuItem>
+              {AVAILABILITIES.map((value) => (
+                <MenuItem key={value} value={value}>
+                  {t(`availability.${value}`)}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Box>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
             <Button component="label" variant="outlined" startIcon={<AttachFileRounded />}>
               {t('applications.addDialog.cv')}

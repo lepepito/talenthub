@@ -177,6 +177,7 @@ export type OfferData = Omit<
   'id' | 'slug' | 'status' | 'publishedAt' | 'closedAt' | 'createdAt' | 'updatedAt' | 'version'
 > & { version?: number };
 
+export type Availability = 'IMMEDIATE' | 'ONE_MONTH' | 'THREE_MONTHS' | 'LATER';
 export type ApplicationStatus = 'ACTIVE' | 'HIRED' | 'REJECTED' | 'WITHDRAWN';
 export type StageKind = 'SCREENING' | 'PHONE' | 'TEST' | 'INTERVIEW' | 'OFFER' | 'HIRED' | 'OTHER';
 export type AutoAdvance = 'NONE' | 'KNOCKOUT_PASSED';
@@ -226,6 +227,9 @@ export interface ApplicationCard {
   rejectionReason: RejectionReason | null;
   appliedAt: string;
   stageChangedAt: string;
+  /** Adéquation au poste sur 100 ; absente tant que le CV n'est pas lu. */
+  score: number | null;
+  availability: Availability | null;
 }
 
 export interface Board {
@@ -314,12 +318,14 @@ export interface Answer {
 }
 
 export interface KnockoutReason {
-  questionId: string;
+  /** Nul pour une compétence ou une langue exigée. */
+  questionId: string | null;
   label: string;
-  type: QuestionType;
+  type: QuestionType | null;
   answer: string | null;
   accepted: string[];
   minimum: number | null;
+  kind: 'QUESTION' | 'SKILL' | 'LANGUAGE';
 }
 
 export interface ApplicationDetail {
@@ -347,6 +353,9 @@ export interface ApplicationDetail {
   messages: SentMessage[];
   consents: Consent[];
   otherApplications: { id: string; offerId: string; offerTitle: string; status: ApplicationStatus; appliedAt: string }[];
+  score: number | null;
+  expectedSalary: number | null;
+  availability: Availability | null;
 }
 
 export interface ActionResult {
@@ -364,6 +373,8 @@ export interface NewApplication {
   sourceDetail: string;
   locale: Locale;
   sendEmail: boolean;
+  expectedSalary: number | null;
+  availability: Availability | null;
 }
 
 export interface MessageTemplate {
@@ -380,4 +391,93 @@ export interface MessagePreview {
   subject: string;
   body: string;
   unknownVariables: string[];
+}
+
+export interface SkillOption {
+  id: string;
+  name: string;
+  synonyms: string[];
+}
+
+export interface CvExperience {
+  title: string | null;
+  organization: string | null;
+  /** Mois au format AAAA-MM ; fin nulle pour un poste en cours. */
+  start: string;
+  end: string | null;
+  months: number;
+  internship: boolean;
+}
+
+export interface CvSkill {
+  id: string;
+  name: string;
+  term: string;
+  /** Position dans le texte, -1 pour une saisie manuelle. */
+  start: number;
+  end: number;
+}
+
+export interface CvLanguage {
+  code: string;
+  level: LanguageLevel | null;
+}
+
+export interface CvProfile {
+  headline: string | null;
+  city: string | null;
+  experienceMonths: number | null;
+  internshipMonths: number;
+  educationLevel: EducationLevel | null;
+  experiences: CvExperience[];
+  education: { label: string; level: EducationLevel | null; ongoing: boolean }[];
+  skills: CvSkill[];
+  languages: CvLanguage[];
+}
+
+export interface CvAnalysis {
+  documentId: string;
+  status: 'PENDING' | 'DONE' | 'FAILED';
+  method: 'TEXT' | 'OCR' | 'MANUAL' | null;
+  language: string | null;
+  text: string | null;
+  profile: CvProfile;
+  edited: boolean;
+  error: string | null;
+}
+
+export interface CvCorrection {
+  experienceMonths: number | null;
+  educationLevel: EducationLevel | null;
+  city: string | null;
+  skills: string[];
+  languages: CvLanguage[];
+}
+
+export type CriterionKind = 'SKILL' | 'EXPERIENCE' | 'EDUCATION' | 'LANGUAGE' | 'LOCATION' | 'SALARY' | 'TITLE';
+export type CriterionNote = 'IMPLIED' | 'CV_LANGUAGE' | 'LEVEL_UNKNOWN' | 'SAME_AREA' | 'RELATED_ROLE' | 'NOT_FOUND';
+
+export interface Criterion {
+  key: string;
+  kind: CriterionKind;
+  label: string | null;
+  weight: number;
+  required: boolean;
+  /** Part remplie après correction ; nulle quand le critère n'est pas compté. */
+  ratio: number | null;
+  computedRatio: number | null;
+  expected: string | null;
+  found: string | null;
+  note: CriterionNote | null;
+  points: number | null;
+  maxPoints: number | null;
+  correction: { ratio: number; note: string | null; byName: string | null; at: string } | null;
+}
+
+export interface MatchScore {
+  score: number | null;
+  computedScore: number | null;
+  modelVersion: number;
+  computedAt: string;
+  criteria: Criterion[];
 }

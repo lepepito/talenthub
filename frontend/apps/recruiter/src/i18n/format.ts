@@ -19,3 +19,25 @@ export function formatDate(value: string, language: string): string {
     timeZone: dateOnly ? 'UTC' : undefined,
   }).format(new Date(value));
 }
+
+/** Montant entier dans la devise de l'offre. */
+export function formatMoney(amount: number, currency: string, language: string): string {
+  return new Intl.NumberFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function formatNumber(value: number, language: string): string {
+  return new Intl.NumberFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', { maximumFractionDigits: 1 }).format(value);
+}
+
+/** « janv. 2024 » à partir de « 2024-01 ». */
+export function formatMonth(value: string, language: string): string {
+  return new Intl.DateTimeFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${value}-01T00:00:00Z`));
+}

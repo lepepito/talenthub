@@ -1,5 +1,6 @@
 import AddRounded from '@mui/icons-material/AddRounded';
 import CloseRounded from '@mui/icons-material/CloseRounded';
+import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
@@ -9,6 +10,7 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSkillOptions } from '../matching/useSkillOptions';
 import { newKey, type OfferForm } from './offerForm';
 
 type Skills = OfferForm['skills'];
@@ -17,19 +19,19 @@ export function SkillsField({ value, onChange }: { value: Skills; onChange: (nex
   const { t } = useTranslation();
   const [name, setName] = useState('');
 
-  const add = () => {
-    const trimmed = name.trim();
-    if (!trimmed || value.some((s) => s.name.toLowerCase() === trimmed.toLowerCase())) return;
+  const { names, filterOptions } = useSkillOptions();
+  const has = (skill: string) => value.some((s) => s.name.toLowerCase() === skill.toLowerCase());
+
+  const add = (chosen: string) => {
+    const trimmed = chosen.trim();
+    if (!trimmed || has(trimmed)) return;
     onChange([...value, { key: newKey(), name: trimmed, weight: 3, required: false }]);
     setName('');
   };
 
   // Entrée ajoute la compétence sans envoyer tout le formulaire.
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      add();
-    }
+    if (event.key === 'Enter') event.preventDefault();
   };
 
   const update = (key: string, patch: Partial<Skills[number]>) =>
@@ -74,15 +76,20 @@ export function SkillsField({ value, onChange }: { value: Skills; onChange: (nex
         </Box>
       ))}
       <Box sx={{ display: 'flex', gap: 1 }}>
-        <TextField
-          label={t('offers.skills.add')}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+        {/* Les noms du référentiel sont proposés ; un autre nom reste possible. */}
+        <Autocomplete
+          freeSolo
+          options={names.filter((skill) => !has(skill))}
+          filterOptions={filterOptions}
+          value={null}
+          inputValue={name}
+          onInputChange={(_, typed, reason) => reason !== 'reset' && setName(typed)}
+          onChange={(_, chosen) => chosen && add(chosen)}
           onKeyDown={onKeyDown}
-          slotProps={{ htmlInput: { maxLength: 60 } }}
-          sx={{ maxWidth: 360 }}
+          renderInput={(params) => <TextField {...params} label={t('offers.skills.add')} />}
+          sx={{ flex: 1, maxWidth: 360 }}
         />
-        <Button startIcon={<AddRounded />} onClick={add} disabled={!name.trim()}>
+        <Button startIcon={<AddRounded />} onClick={() => add(name)} disabled={!name.trim()}>
           {t('common.add')}
         </Button>
       </Box>

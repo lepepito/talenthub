@@ -17,13 +17,15 @@ function card(id: string, changes: Partial<ApplicationCard>): ApplicationCard {
     rejectionReason: null,
     appliedAt: '2026-12-01T10:00:00Z',
     stageChangedAt: '2026-12-01T10:00:00Z',
+    score: null,
+    availability: null,
     ...changes,
   };
 }
 
 const cards = [
-  card('a', { firstName: 'Émilie', lastName: 'Alaoui', city: 'Safi', appliedAt: '2026-12-03T10:00:00Z' }),
-  card('b', { status: 'REJECTED', appliedAt: '2026-12-02T10:00:00Z' }),
+  card('a', { firstName: 'Émilie', lastName: 'Alaoui', city: 'Safi', appliedAt: '2026-12-03T10:00:00Z', score: 62 }),
+  card('b', { status: 'REJECTED', appliedAt: '2026-12-02T10:00:00Z', score: 88 }),
   card('c', { status: 'HIRED', knockoutStatus: 'TO_REVIEW', stageChangedAt: '2026-11-01T10:00:00Z' }),
 ];
 const ids = (changes: Partial<typeof DEFAULT_FILTERS>) =>
@@ -45,6 +47,10 @@ describe('filtres du tableau', () => {
   it('isole les réponses à vérifier et trie par ancienneté dans l’étape', () => {
     expect(ids({ toReview: true })).toEqual(['c']);
     expect(ids({ sort: 'stale' })).toEqual(['c', 'a']);
+  });
+
+  it('classe par adéquation, les candidatures sans score à la fin', () => {
+    expect(ids({ status: 'all', sort: 'score' })).toEqual(['b', 'a', 'c']);
   });
 
   it('compte les jours entiers', () => {

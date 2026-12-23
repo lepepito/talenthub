@@ -48,7 +48,7 @@ type OpenDialog =
 
 const STATUSES: StatusFilter[] = ['open', 'ACTIVE', 'HIRED', 'REJECTED', 'WITHDRAWN', 'all'];
 const SOURCES: ApplicationSource[] = ['CAREER_SITE', 'MANUAL', 'REFERRAL', 'JOB_BOARD', 'SOCIAL_NETWORK', 'AGENCY'];
-const SORTS: Sort[] = ['recent', 'oldest', 'name', 'stale'];
+const SORTS: Sort[] = ['recent', 'score', 'oldest', 'name', 'stale'];
 const VIEW_KEY = 'talenthub.view';
 
 function storedView(): View {
@@ -300,7 +300,7 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
               label={t('applications.sort.label')}
               value={filters.sort}
               onChange={(e) => set('sort', e.target.value as Sort)}
-              sx={{ flex: { xs: '1 1 140px', sm: '0 0 190px' } }}
+              sx={{ flex: { xs: '1 1 140px', sm: '0 0 225px' } }}
             >
               {SORTS.map((sort) => (
                 <MenuItem key={sort} value={sort}>
