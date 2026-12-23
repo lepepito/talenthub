@@ -13,13 +13,18 @@ docker compose up --build
 
 - Interface : <http://localhost:3000> (créer l'espace d'une entreprise pour commencer)
 - Documentation de l'API : <http://localhost:8080/swagger-ui.html>
+- E-mails envoyés par la plateforme (boîte de test Mailpit) : <http://localhost:8025>
+
+L'antivirus ClamAV est facultatif (environ 1,5 Go de mémoire) :
+`ANTIVIRUS_MODE=clamav docker compose --profile antivirus up`. Sans lui, un contrôle minimal
+refuse les exécutables et le fichier de test EICAR.
 
 ## Développer
 
 Prérequis : JDK 25, Maven 3.9, Node 22, Docker.
 
 ```bash
-docker compose up -d postgres redis   # base de données et Redis
+docker compose up -d postgres redis storage mailpit   # base, Redis, fichiers, e-mails
 cd backend && mvn spring-boot:run     # API sur http://localhost:8080
 cd frontend && npm install && npm run dev   # interface sur http://localhost:5173
 ```
@@ -35,7 +40,7 @@ cd frontend && npm test && npm run typecheck && npm run lint
 
 | Dossier | Contenu |
 | --- | --- |
-| `backend/` | API Spring Boot, un module par domaine métier (`identity`, `compliance`, …) |
+| `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `infra/` | Initialisation de la base de données |
 

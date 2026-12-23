@@ -1,0 +1,90 @@
+package ma.talenthub.messaging.domain;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.UUID;
+import ma.talenthub.messaging.MessageStatus;
+import ma.talenthub.messaging.MessageView;
+import ma.talenthub.shared.persistence.TenantOwnedEntity;
+
+@Entity
+@Table(name = "message")
+public class Message extends TenantOwnedEntity {
+
+    private UUID applicationId;
+    private UUID candidateId;
+    private String templateKey;
+    private String toEmail;
+    private String toName;
+    private String locale;
+    private String subject;
+    private String body;
+    @Enumerated(EnumType.STRING)
+    private MessageStatus status;
+    private String error;
+    private Instant sentAt;
+    private UUID sentBy;
+
+    protected Message() {
+    }
+
+    Message(UUID applicationId, UUID candidateId, String templateKey, String toEmail, String toName, String locale,
+            String subject, String body, UUID sentBy) {
+        this.applicationId = applicationId;
+        this.candidateId = candidateId;
+        this.templateKey = templateKey;
+        this.toEmail = toEmail;
+        this.toName = toName;
+        this.locale = locale;
+        this.subject = subject;
+        this.body = body;
+        this.sentBy = sentBy;
+        this.status = MessageStatus.QUEUED;
+    }
+
+    void markSent(Instant at) {
+        this.status = MessageStatus.SENT;
+        this.sentAt = at;
+        this.error = null;
+    }
+
+    void markFailed(String reason) {
+        this.status = MessageStatus.FAILED;
+        this.error = reason.length() > 2000 ? reason.substring(0, 2000) : reason;
+    }
+
+    MessageStatus status() {
+        return status;
+    }
+
+    String toEmail() {
+        return toEmail;
+    }
+
+    String toName() {
+        return toName;
+    }
+
+    String locale() {
+        return locale;
+    }
+
+    String subject() {
+        return subject;
+    }
+
+    String body() {
+        return body;
+    }
+
+    UUID sentBy() {
+        return sentBy;
+    }
+
+    MessageView toView() {
+        return new MessageView(getId(), templateKey, toEmail, subject, body, status, getCreatedAt(), sentAt, sentBy);
+    }
+}

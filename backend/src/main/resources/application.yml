@@ -28,6 +28,17 @@ spring:
     multipart:
       max-file-size: 10MB
       max-request-size: 12MB
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   threads:
     virtual:
       enabled: true
@@ -51,6 +62,10 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    mail:
+      # Un serveur d'e-mail indisponible ne rend pas l'API indisponible : l'envoi est réessayé.
+      enabled: false
 
 springdoc:
   api-docs:
@@ -75,6 +90,28 @@ talenthub:
     login-per-ip-per-minute: 20
     login-per-email-per-minute: 5
     registrations-per-ip-per-hour: 5
+  secrets:
+    # 32 octets en base64 (openssl rand -base64 32). Obligatoires avec le profil « prod ».
+    storage-key: ${STORAGE_KEY:}
+    link-key: ${LINK_KEY:}
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:8333}
+    region: ${S3_REGION:us-east-1}
+    bucket: ${S3_BUCKET:talenthub-files}
+    access-key: ${S3_ACCESS_KEY:talenthub}
+    secret-key: ${S3_SECRET_KEY:talenthub-secret}
+  antivirus:
+    mode: ${ANTIVIRUS_MODE:basic}
+    host: ${CLAMAV_HOST:localhost}
+    port: ${CLAMAV_PORT:3310}
+  mail:
+    from: ${MAIL_FROM:ne-pas-repondre@talenthub.local}
+  jobs:
+    workers: ${JOB_WORKERS:4}
+    sweep-interval: 15s
+  urls:
+    # Adresse publique du site carrière, utilisée dans les liens envoyés aux candidats.
+    careers: ${CAREERS_URL:http://localhost:3001}
   platform-admin:
     email: ${PLATFORM_ADMIN_EMAIL:}
     password: ${PLATFORM_ADMIN_PASSWORD:}

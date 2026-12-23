@@ -20,8 +20,11 @@ import org.junit.jupiter.api.Test;
  */
 class RowLevelSecurityIT extends IntegrationTest {
 
-    /** Tables qui portent un tenant_id mais sont consultées avant de connaître l'entreprise. */
-    private static final List<String> WITHOUT_RLS = List.of("login_identity", "refresh_token");
+    /**
+     * Tables qui portent un tenant_id mais sont consultées avant de connaître l'entreprise : connexion,
+     * et file des tâches de fond (identifiants uniquement).
+     */
+    private static final List<String> WITHOUT_RLS = List.of("login_identity", "refresh_token", "background_job");
 
     @Test
     void postgresFiltersRowsEvenWithoutAnyWhereClause() throws Exception {

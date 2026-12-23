@@ -46,9 +46,10 @@ class TenantIsolationIT extends IntegrationTest {
     void noRouteExposesAnotherCompanysData() throws Exception {
         Tenant a = registerCompany("Entreprise A");
         Tenant b = registerCompany("Entreprise B Secrete");
+        String victimTemplate = createCustomTemplate(b, "Modèle Secrete");
         List<String> secrets = List.of(b.companyId().toString(), b.adminId().toString(), b.email(), "Secrete");
 
-        Map<String, Attack> attacks = attacksAgainst(b);
+        Map<String, Attack> attacks = attacksAgainst(b, victimTemplate);
         Set<String> declared = new TreeSet<>(attacks.keySet());
         declared.addAll(ANONYMOUS);
         declared.addAll(PLATFORM_ONLY);
@@ -83,7 +84,7 @@ class TenantIsolationIT extends IntegrationTest {
                 .isEqualTo("Entreprise B Secrete");
     }
 
-    private Map<String, Attack> attacksAgainst(Tenant victim) {
+    private Map<String, Attack> attacksAgainst(Tenant victim, String victimTemplate) {
         Map<String, Attack> attacks = new LinkedHashMap<>();
         attacks.put("GET /api/v1/me", new Attack("/api/v1/me", null, 200));
         attacks.put("GET /api/v1/company", new Attack("/api/v1/company", null, 200));
@@ -98,7 +99,26 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack("/api/v1/users/" + victim.adminId(), "{\"active\":false}", 404));
         attacks.put("GET /api/v1/audit-events",
                 new Attack("/api/v1/audit-events?entityId=" + victim.companyId(), null, 200));
+        attacks.put("GET /api/v1/message-templates", new Attack("/api/v1/message-templates", null, 200));
+        attacks.put("POST /api/v1/message-templates", new Attack("/api/v1/message-templates", """
+                {"locale":"fr","name":"Relance","subject":"Bonjour","body":"{{candidate.firstName}}"}""", 201));
+        attacks.put("PUT /api/v1/message-templates/{key}/{locale}",
+                new Attack("/api/v1/message-templates/" + victimTemplate + "/fr", """
+                        {"name":"Vol","subject":"Vol","body":"Vol"}""", 404));
+        attacks.put("DELETE /api/v1/message-templates/{key}/{locale}",
+                new Attack("/api/v1/message-templates/" + victimTemplate + "/fr", null, 404));
+        attacks.put("POST /api/v1/message-templates/preview", new Attack("/api/v1/message-templates/preview", """
+                {"subject":"{{company.name}}","body":"Bonjour {{candidate.firstName}}"}""", 200));
         return attacks;
+    }
+
+    private String createCustomTemplate(Tenant tenant, String name) throws Exception {
+        String response = mvc.perform(as(tenant, request(HttpMethod.POST, "/api/v1/message-templates"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"locale\":\"fr\",\"name\":\"" + name
+                                + "\",\"subject\":\"Secrete\",\"body\":\"Secrete\"}"))
+                .andReturn().getResponse().getContentAsString();
+        return read(response).path("key").asString();
     }
 
     private List<String> apiRoutes() {

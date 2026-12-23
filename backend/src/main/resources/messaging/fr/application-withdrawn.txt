@@ -1,0 +1,7 @@
+Retrait de votre candidature : {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+Votre candidature au poste « {{offer.title}} » a bien été retirée, comme vous l'avez demandé.
+
+{{company.name}}

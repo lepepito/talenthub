@@ -1,0 +1,9 @@
+Votre candidature avance : {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+Bonne nouvelle, votre candidature au poste « {{offer.title}} » passe à l'étape « {{stage.name}} ». Nous vous contacterons pour la suite.
+
+Suivi de votre candidature : {{trackingUrl}}
+
+{{sender.name}}

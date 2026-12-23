@@ -13,6 +13,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.lifecycle.Startables;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 import tools.jackson.databind.JsonNode;
@@ -37,9 +39,19 @@ public abstract class IntegrationTest {
     protected static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8-alpine")
             .withExposedPorts(6379);
 
+    protected static final GenericContainer<?> S3 = new GenericContainer<>("chrislusf/seaweedfs:4.59")
+            .withEnv("AWS_ACCESS_KEY_ID", "talenthub")
+            .withEnv("AWS_SECRET_ACCESS_KEY", "talenthub-secret")
+            .withCommand("mini", "-dir=/data", "-webdav=false", "-admin.ui=false", "-mq.broker=false")
+            .withExposedPorts(8333)
+            .waitingFor(Wait.forHttp("/healthz").forPort(8333).forStatusCode(200));
+
+    protected static final GenericContainer<?> MAILPIT = new GenericContainer<>("axllent/mailpit:v1.35")
+            .withExposedPorts(1025, 8025)
+            .waitingFor(Wait.forHttp("/readyz").forPort(8025));
+
     static {
-        POSTGRES.start();
-        REDIS.start();
+        Startables.deepStart(POSTGRES, REDIS, S3, MAILPIT).join();
     }
 
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
@@ -53,6 +65,10 @@ public abstract class IntegrationTest {
         registry.add("spring.flyway.password", POSTGRES::getPassword);
         registry.add("spring.data.redis.host", REDIS::getHost);
         registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
+        registry.add("talenthub.storage.endpoint",
+                () -> "http://" + S3.getHost() + ":" + S3.getMappedPort(8333));
+        registry.add("spring.mail.host", MAILPIT::getHost);
+        registry.add("spring.mail.port", () -> MAILPIT.getMappedPort(1025));
     }
 
     @Autowired

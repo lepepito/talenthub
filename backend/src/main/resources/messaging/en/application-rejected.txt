@@ -1,0 +1,9 @@
+Your application for {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+Thank you for your interest in {{company.name}} and for the time you spent applying for “{{offer.title}}”.
+
+After review, we will not be moving forward this time. We wish you every success in your search.
+
+{{company.name}}

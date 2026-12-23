@@ -1,0 +1,12 @@
+You have already applied for {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+We received another application with your address for “{{offer.title}}”. Your first application is still being reviewed, so we did not create a second one.
+
+Here is your tracking link:
+{{trackingUrl}}
+
+If you did not send this request, you can ignore this message.
+
+{{company.name}}

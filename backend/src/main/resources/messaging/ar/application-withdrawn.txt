@@ -1,0 +1,7 @@
+سحب طلبك: {{offer.title}}
+
+مرحبا {{candidate.firstName}}،
+
+تم سحب طلبك لمنصب « {{offer.title}} » بناء على طلبك.
+
+{{company.name}}

@@ -9,6 +9,8 @@ talenthub:
     login-per-ip-per-minute: 10000
     login-per-email-per-minute: 5
     registrations-per-ip-per-hour: 10000
+  jobs:
+    sweep-interval: 2s
 logging:
   level:
     org.testcontainers: warn

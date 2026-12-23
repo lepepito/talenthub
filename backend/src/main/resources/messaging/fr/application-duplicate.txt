@@ -1,0 +1,12 @@
+Vous avez déjà postulé au poste {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+Nous avons reçu une nouvelle candidature avec votre adresse pour le poste « {{offer.title}} ». Votre première candidature est toujours en cours : nous n'en avons pas créé une seconde.
+
+Voici votre lien de suivi :
+{{trackingUrl}}
+
+Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message.
+
+{{company.name}}

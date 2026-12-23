@@ -1,0 +1,9 @@
+طلبك يتقدم: {{offer.title}}
+
+مرحبا {{candidate.firstName}}،
+
+خبر سار، انتقل طلبك لمنصب « {{offer.title}} » إلى مرحلة « {{stage.name}} ». سنتواصل معك قريبا.
+
+تتبع طلبك: {{trackingUrl}}
+
+{{sender.name}}

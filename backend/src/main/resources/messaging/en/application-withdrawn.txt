@@ -1,0 +1,7 @@
+Your application has been withdrawn: {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+Your application for “{{offer.title}}” has been withdrawn, as you asked.
+
+{{company.name}}

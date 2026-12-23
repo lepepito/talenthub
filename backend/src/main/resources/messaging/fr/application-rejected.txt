@@ -1,0 +1,9 @@
+Votre candidature au poste {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+Merci pour l'intérêt que vous portez à {{company.name}} et pour le temps consacré à votre candidature au poste « {{offer.title}} ».
+
+Après étude, nous ne donnerons pas suite cette fois-ci. Nous vous souhaitons une belle réussite dans vos recherches.
+
+{{company.name}}

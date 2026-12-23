@@ -1,6 +1,55 @@
 # Toute la plateforme en une commande : docker compose up --build
-# Interface : http://localhost:3000 — documentation de l'API : http://localhost:8080/swagger-ui.html
+# Interface : http://localhost:3000       Documentation de l'API : http://localhost:8080/swagger-ui.html
+# E-mails envoyés (boîte de test) : http://localhost:8025
+# Antivirus ClamAV (facultatif, gourmand en mémoire) : ANTIVIRUS_MODE=clamav docker compose --profile antivirus up
 name: talenthub
+
+x-backend: &backend
+  build: ./backend
+  environment: &backend-env
+    SPRING_PROFILES_ACTIVE: api
+    DB_HOST: postgres
+    DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-talenthub}
+    DB_APP_PASSWORD: ${DB_APP_PASSWORD:-talenthub_app}
+    REDIS_HOST: redis
+    S3_ENDPOINT: http://storage:8333
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:-talenthub}
+    S3_SECRET_KEY: ${S3_SECRET_KEY:-talenthub-secret}
+    SMTP_HOST: ${SMTP_HOST:-mailpit}
+    SMTP_PORT: ${SMTP_PORT:-1025}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_AUTH: ${SMTP_AUTH:-false}
+    SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+    MAIL_FROM: ${MAIL_FROM:-ne-pas-repondre@talenthub.local}
+    CAREERS_URL: ${CAREERS_URL:-http://localhost:3001}
+    ANTIVIRUS_MODE: ${ANTIVIRUS_MODE:-basic}
+    CLAMAV_HOST: clamav
+    JWT_SECRET: ${JWT_SECRET:-}
+    STORAGE_KEY: ${STORAGE_KEY:-}
+    LINK_KEY: ${LINK_KEY:-}
+    PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
+    PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    storage:
+      condition: service_healthy
+    mailpit:
+      condition: service_started
+  healthcheck:
+    # L'image Java n'a ni curl ni wget : requête HTTP faite par bash.
+    test:
+      - CMD
+      - bash
+      - -c
+      - "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/readiness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"
+    interval: 10s
+    timeout: 5s
+    retries: 12
+    start_period: 20s
 
 services:
   postgres:
@@ -32,34 +81,48 @@ services:
       timeout: 3s
       retries: 20
 
-  api:
-    build: ./backend
+  # Stockage de fichiers compatible S3. Les fichiers y arrivent déjà chiffrés.
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    command: ["mini", "-dir=/data", "-bucket=talenthub-files", "-webdav=false", "-admin.ui=false",
+              "-mq.broker=false", "-admin.allowInsecureBind=false"]
     environment:
-      DB_HOST: postgres
-      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-talenthub}
-      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-talenthub_app}
-      REDIS_HOST: redis
-      JWT_SECRET: ${JWT_SECRET:-}
-      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
-      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-talenthub}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-talenthub-secret}
+    volumes:
+      - files:/data
+    ports:
+      - "127.0.0.1:8333:8333"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Boîte de test : reçoit tous les e-mails, rien ne part vraiment.
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  clamav:
+    image: clamav/clamav:1.5
+    profiles: ["antivirus"]
+    volumes:
+      - clamav:/var/lib/clamav
+
+  api:
+    <<: *backend
     ports:
       - "8080:8080"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    healthcheck:
-      # L'image Java n'a ni curl ni wget : requête HTTP faite par bash.
-      test:
-        - CMD
-        - bash
-        - -c
-        - "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/readiness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 20s
+
+  # Tâches de fond (envois, analyses, traitements planifiés) : mêmes sources, autre profil.
+  worker:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SPRING_PROFILES_ACTIVE: worker
 
   web:
     build: ./frontend
@@ -76,3 +139,5 @@ services:
 
 volumes:
   pgdata:
+  files:
+  clamav:

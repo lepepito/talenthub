@@ -1,0 +1,13 @@
+Your application for {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+We have received your application for “{{offer.title}}”. Our team will review it.
+
+You can follow it, without creating an account, with this personal link:
+{{trackingUrl}}
+
+Do not share it: it gives access to your application.
+
+Best regards,
+{{company.name}}

@@ -1,0 +1,13 @@
+Votre candidature au poste {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+Nous avons bien reçu votre candidature au poste « {{offer.title}} ». Notre équipe va l'étudier.
+
+Vous pouvez suivre son avancement, sans créer de compte, avec ce lien personnel :
+{{trackingUrl}}
+
+Ne le partagez pas : il donne accès à votre candidature.
+
+À bientôt,
+{{company.name}}

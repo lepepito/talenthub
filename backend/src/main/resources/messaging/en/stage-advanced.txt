@@ -1,0 +1,9 @@
+Your application is moving forward: {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+Good news, your application for “{{offer.title}}” has moved to the “{{stage.name}}” step. We will be in touch.
+
+Follow your application: {{trackingUrl}}
+
+{{sender.name}}
