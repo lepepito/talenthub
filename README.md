@@ -44,6 +44,11 @@ doit avoir la base des fuseaux horaires 2026c ou plus récente (JDK 25.0.5 ou mi
 Chaque entreprise peut exiger qu'une offre soit validée (budget, direction…) avant sa publication, en
 une à cinq étapes. Voir [docs/validation-offres.md](docs/validation-offres.md).
 
+## Doublons de candidats
+
+Les profils d'une même personne sont signalés, fusionnés à la demande du recruteur, et la fusion
+s'annule sans perdre ce qui a été fait depuis : [docs/doublons.md](docs/doublons.md).
+
 ## Diffusion des offres
 
 Les offres ouvertes sont publiées en flux XML et JSON pour les sites d'emploi, chaque canal est reconnu
@@ -146,7 +151,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
-| `docs/` | Abonnements, conservation, diffusion, embauche, équité, évaluations, recherche, tableaux de bord, pertinence |
+| `docs/` | Abonnements, conservation, diffusion, doublons, embauche, équité, évaluations, recherche, tableaux de bord, pertinence |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises

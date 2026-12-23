@@ -400,6 +400,7 @@ export const en: Messages = {
         signed_in: 'Candidate opened their space',
         profile_updated: 'Candidate updated their profile',
         cv_uploaded: 'Candidate added a CV',
+        merge_undone: 'Merge undone',
       },
       pipeline: {
         updated: 'Job stages changed',
@@ -870,6 +871,12 @@ export const en: Messages = {
       answer_too_long: 'This answer is too long.',
       link_invalid: 'This link is not valid.',
     },
+    merge: {
+      not_found: 'Merge not found.',
+      already_undone: 'This merge has already been undone.',
+      later_first: 'Undo the merges made after this one first.',
+      conflict: 'Data saved since the merge prevents undoing it.',
+    },
   },
   privacy: {
     title: 'Personal data',
@@ -929,12 +936,21 @@ export const en: Messages = {
     dismiss: 'Not the same person',
     confirmTitle: 'Merge the two profiles?',
     confirmText:
-      'CVs, messages and consents are brought together on this profile. If both applied to the same job, the more advanced application is kept and the other stays in the history. Merging cannot be undone.',
+      'CVs, messages and consents are brought together on this profile. If both applied to the same job, the more advanced application is kept and the other stays in the history. You can undo the merge from the profile.',
     merged: 'Profiles merged',
     dismissed: 'Profiles kept separate',
     mergedInto: 'This application was merged with another one for the same job.',
     openKept: 'Open the kept application',
     mergedProfiles: 'Merged profiles',
+    mergedBy: 'Merged on {{date}} by {{name}}',
+    mergedOn: 'Merged on {{date}}',
+    undo: 'Undo merge',
+    undoLater: 'Undo the more recent merge first.',
+    undoTitle: 'Undo this merge?',
+    undoText: 'Each person gets back their profile and application, with the CVs, notes and messages they had before the merge. Anything added since then stays on this profile.',
+    differentPeople: 'They are two different people: stop suggesting them as duplicates',
+    undone: 'Merge undone',
+    undoneKept: 'Merge undone. Items changed since then and left as they are: {{count}}',
   },
   applications: {
     tabs: {
@@ -1144,6 +1160,7 @@ export const en: Messages = {
       ASSESSMENT_SENT: 'Test “{{title}}” sent',
       ASSESSMENT_SUBMITTED: 'Test “{{title}}” submitted',
       ASSESSMENT_GRADED: 'Test “{{title}}” marked: {{score}}%',
+      MERGE_UNDONE: 'Merge undone: the two applications are separate again',
     },
     reasons: {
       MISSING_SKILLS: 'Missing skills',

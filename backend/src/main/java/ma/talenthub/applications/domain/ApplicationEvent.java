@@ -32,6 +32,8 @@ public class ApplicationEvent extends TenantOwnedEntity {
         DUPLICATE_MERGED,
         /** Sur la candidature fermée par la fusion. */
         MERGED_INTO,
+        /** La fusion est annulée : chacune retrouve sa fiche et son état. */
+        MERGE_UNDONE,
         INTERVIEW_PROPOSED,
         INTERVIEW_CONFIRMED,
         INTERVIEW_CHANGED,

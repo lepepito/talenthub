@@ -499,6 +499,7 @@ export type ApplicationEventType =
   | 'CANDIDATE_MESSAGE'
   | 'DUPLICATE_MERGED'
   | 'MERGED_INTO'
+  | 'MERGE_UNDONE'
   | 'INTERVIEW_PROPOSED'
   | 'INTERVIEW_CONFIRMED'
   | 'INTERVIEW_CHANGED'
@@ -1406,4 +1407,13 @@ export interface CopyToGrade {
   candidateName: string;
   title: string;
   submittedAt: string;
+}
+
+/** Une fusion qui a fait une fiche ; {@code blocker} dit pourquoi elle ne s'annule pas pour l'instant. */
+export interface ProfileMerge {
+  id: string;
+  profileId: string;
+  mergedAt: string;
+  mergedBy: string | null;
+  blocker: 'LATER_MERGE' | 'ERASED' | null;
 }

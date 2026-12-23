@@ -26,6 +26,7 @@ venir dans « Entreprise » et peut la lancer à la main.
 | Notes d'équipe et pièces jointes, étiquettes, viviers, relances | |
 | Réponses aux tests, commentaires de correction | Les tests passés : dates, état, note chiffrée |
 | Réponses au questionnaire d'équité | |
+| Journal des fusions de doublons (anciennes valeurs) | La date de la fusion |
 
 Les statistiques ne changent pas : un test rejoue la purge à une date simulée et compare les
 compteurs avant et après (`PrivacyIT`).

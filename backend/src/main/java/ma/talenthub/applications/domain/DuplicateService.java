@@ -3,6 +3,7 @@ package ma.talenthub.applications.domain;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,6 +21,7 @@ import ma.talenthub.messaging.Messaging;
 import ma.talenthub.offers.OfferCatalog;
 import ma.talenthub.offers.OfferView;
 import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.persistence.RowJournal;
 import ma.talenthub.shared.security.CurrentUser;
 import ma.talenthub.shared.web.ApiException;
 import org.springframework.context.ApplicationEventPublisher;
@@ -43,6 +45,8 @@ public class DuplicateService {
 
     private final JobApplicationRepository applications;
     private final ApplicationEventRepository events;
+    private final CandidateMergeRepository merges;
+    private final RowJournal journal;
     private final StageRepository stages;
     private final Candidates candidates;
     private final Consents consents;
@@ -52,11 +56,14 @@ public class DuplicateService {
     private final Clock clock;
     private final ApplicationEventPublisher publisher;
 
-    DuplicateService(JobApplicationRepository applications, ApplicationEventRepository events, StageRepository stages,
+    DuplicateService(JobApplicationRepository applications, ApplicationEventRepository events,
+            CandidateMergeRepository merges, RowJournal journal, StageRepository stages,
             Candidates candidates, Consents consents, Messaging messaging, OfferCatalog offers, AuditTrail audit,
             Clock clock, ApplicationEventPublisher publisher) {
         this.applications = applications;
         this.events = events;
+        this.merges = merges;
+        this.journal = journal;
         this.stages = stages;
         this.candidates = candidates;
         this.consents = consents;
@@ -91,7 +98,8 @@ public class DuplicateService {
 
     /**
      * Réunit l'autre profil avec celui de cette candidature. Quand les deux avaient une candidature en
-     * cours à la même offre, la plus avancée est gardée.
+     * cours à la même offre, la plus avancée est gardée. Tout ce qui change est noté, pour pouvoir
+     * annuler ({@link MergeHistory}).
      *
      * @return la candidature à afficher (celle gardée, si la candidature ouverte a été fermée)
      */
@@ -106,9 +114,12 @@ public class DuplicateService {
         List<JobApplication> theirs = applications.findByCandidateIdOrderByAppliedAtDesc(otherCandidateId);
         Map<UUID, JobApplication> open = mine.stream().filter(JobApplication::isOpen)
                 .collect(Collectors.toMap(JobApplication::getOfferId, Function.identity()));
+        CandidateMerge record = merges.saveAndFlush(new CandidateMerge(kept, otherCandidateId, user.userId()));
+        journal.start(record.getId());
+        Map<UUID, UUID> closed = new LinkedHashMap<>();
         theirs.stream().filter(JobApplication::isOpen)
                 .filter(a -> open.containsKey(a.getOfferId()))
-                .forEach(a -> resolve(open.get(a.getOfferId()), a, user));
+                .forEach(a -> resolve(open.get(a.getOfferId()), a, closed, user));
         // Les fermetures d'abord : l'index « une candidature en cours par offre » l'exige.
         applications.flush();
 
@@ -116,11 +127,13 @@ public class DuplicateService {
         consents.reassign(otherCandidateId, kept);
         messaging.reassign(otherCandidateId, kept);
         candidates.merge(kept, otherCandidateId);
+        journal.stop();
+        record.closed(closed);
         audit.record("candidate.merged", "candidate", kept, Map.of("absorbed", otherCandidateId.toString()));
         return current.getStatus() == ApplicationStatus.MERGED ? current.getMergedInto() : current.getId();
     }
 
-    private void resolve(JobApplication one, JobApplication other, CurrentUser user) {
+    private void resolve(JobApplication one, JobApplication other, Map<UUID, UUID> closed, CurrentUser user) {
         Map<UUID, Integer> positions = stages.findByOfferIdOrderByPosition(one.getOfferId()).stream()
                 .collect(Collectors.toMap(Stage::getId, Stage::getPosition));
         // Une embauche l'emporte, puis l'étape la plus avancée, puis la première reçue.
@@ -131,6 +144,7 @@ public class DuplicateService {
         JobApplication winner = progress.compare(one, other) >= 0 ? one : other;
         JobApplication loser = winner == one ? other : one;
         loser.mergeInto(winner.getId(), clock.instant());
+        closed.put(loser.getId(), winner.getId());
         events.save(new ApplicationEvent(winner.getId(), ApplicationEvent.Type.DUPLICATE_MERGED, user.userId(),
                 Map.of("source", loser.getSource().name(), "appliedAt", loser.getAppliedAt().toString(),
                         "applicationId", loser.getId().toString())));

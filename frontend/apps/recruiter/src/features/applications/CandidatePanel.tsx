@@ -58,6 +58,7 @@ import { TalentSection } from '../talent/TalentSection';
 import { ApplicationStatusChip, DuplicateChip, NewMessageChip } from './badges';
 import { Conversation, unread } from './Conversation';
 import { DuplicatesPanel } from './DuplicatesPanel';
+import { MergedProfiles } from './MergedProfiles';
 
 export interface PanelActions {
   canWrite: boolean;
@@ -368,18 +369,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
 
             {application.mergedProfiles.length > 0 && (
               <Part title={t('duplicates.mergedProfiles')}>
-                {application.mergedProfiles.map((profile) => (
-                  <Typography key={profile.id} variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                    <bdi>
-                      {profile.firstName} {profile.lastName}
-                    </bdi>
-                    {[profile.email, profile.phone].filter(Boolean).map((value) => (
-                      <Box component="span" key={value} sx={{ color: 'text.secondary' }}>
-                        , <bdi dir="ltr">{value}</bdi>
-                      </Box>
-                    ))}
-                  </Typography>
-                ))}
+                <MergedProfiles application={application} canWrite={canWrite} />
               </Part>
             )}
 

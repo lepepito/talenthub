@@ -34,6 +34,7 @@ import type {
   Decision,
   DecisionOutcome,
   DuplicateProfile,
+  ProfileMerge,
   Expense,
   ExpenseInput,
   Interview,
@@ -120,6 +121,12 @@ function changed(offerId: string, ids: string[]) {
     ...ids.map((id) => ({ type: 'Evaluations' as const, id })),
   ];
 }
+
+// Une fusion, ou son annulation, touche presque tout ce qui concerne les deux personnes.
+const MERGE_TAGS = [
+  'Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Evaluations', 'Audit', 'Notes', 'Tags', 'Talent',
+  'PoolMembers', 'Reminders', 'Interviews', 'Decision', 'Letters', 'Sessions', 'Search',
+] as const;
 
 export const api = createApi({
   reducerPath: 'api',
@@ -614,7 +621,22 @@ export const api = createApi({
         url: `/applications/${applicationId}/duplicates/${candidateId}/merge`,
         method: 'POST',
       }),
-      invalidatesTags: ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Evaluations', 'Audit'],
+      invalidatesTags: [...MERGE_TAGS],
+    }),
+    merges: build.query<ProfileMerge[], string>({
+      query: (applicationId) => `/applications/${applicationId}/merges`,
+      providesTags: ['Duplicates'],
+    }),
+    undoMerge: build.mutation<
+      { restored: number; keptAsChanged: number },
+      { applicationId: string; mergeId: string; differentPeople: boolean }
+    >({
+      query: ({ applicationId, mergeId, differentPeople }) => ({
+        url: `/applications/${applicationId}/merges/${mergeId}/undo`,
+        method: 'POST',
+        body: { differentPeople },
+      }),
+      invalidatesTags: [...MERGE_TAGS],
     }),
     dismissDuplicate: build.mutation<void, { applicationId: string; candidateId: string }>({
       query: ({ applicationId, candidateId }) => ({
@@ -1008,6 +1030,8 @@ export const {
   useSendMessageMutation,
   useDuplicatesQuery,
   useMergeDuplicateMutation,
+  useMergesQuery,
+  useUndoMergeMutation,
   useDismissDuplicateMutation,
   useDocumentLinkMutation,
   useMarkMessagesReadMutation,

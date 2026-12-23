@@ -5,6 +5,7 @@ import ma.talenthub.applications.ApplicationReceived;
 import ma.talenthub.applications.Applications;
 import ma.talenthub.applications.ApplicationsMerged;
 import ma.talenthub.candidates.CandidatesMerged;
+import ma.talenthub.candidates.CandidatesSplit;
 import ma.talenthub.candidates.ProfileUpdated;
 import ma.talenthub.parsing.CvAnalyzed;
 import ma.talenthub.shared.jobs.JobQueue;
@@ -60,5 +61,11 @@ class SearchListener {
     void onCandidatesMerged(CandidatesMerged event) {
         IndexCandidateJob.enqueue(jobs, event.keptId());
         IndexCandidateJob.enqueue(jobs, event.absorbedId());
+    }
+
+    @EventListener
+    void onCandidatesSplit(CandidatesSplit event) {
+        IndexCandidateJob.enqueue(jobs, event.keptId());
+        IndexCandidateJob.enqueue(jobs, event.restoredId());
     }
 }

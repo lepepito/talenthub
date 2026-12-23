@@ -401,6 +401,7 @@ export const fr = {
         signed_in: 'Le candidat ouvre son espace',
         profile_updated: 'Le candidat met à jour son profil',
         cv_uploaded: 'Le candidat ajoute un CV',
+        merge_undone: 'Fusion annulée',
       },
       pipeline: {
         updated: 'Étapes d\'une offre modifiées',
@@ -871,6 +872,12 @@ export const fr = {
       answer_too_long: 'Cette réponse est trop longue.',
       link_invalid: 'Ce lien n’est pas valable.',
     },
+    merge: {
+      not_found: 'Fusion introuvable.',
+      already_undone: 'Cette fusion est déjà annulée.',
+      later_first: 'Annulez d’abord les fusions faites après celle-ci.',
+      conflict: 'Des données enregistrées depuis la fusion empêchent de l’annuler.',
+    },
   },
   privacy: {
     title: 'Données personnelles',
@@ -930,12 +937,21 @@ export const fr = {
     dismiss: 'Ce n’est pas la même personne',
     confirmTitle: 'Fusionner les deux profils ?',
     confirmText:
-      'Les CV, messages et consentements sont réunis sur cette fiche. Si les deux ont postulé à la même offre, la candidature la plus avancée est gardée et l’autre reste dans l’historique. La fusion ne s’annule pas.',
+      'Les CV, messages et consentements sont réunis sur cette fiche. Si les deux ont postulé à la même offre, la candidature la plus avancée est gardée et l’autre reste dans l’historique. Vous pourrez annuler la fusion depuis la fiche.',
     merged: 'Profils fusionnés',
     dismissed: 'Profils gardés séparés',
     mergedInto: 'Cette candidature a été fusionnée avec une autre à la même offre.',
     openKept: 'Voir la candidature gardée',
     mergedProfiles: 'Profils fusionnés',
+    mergedBy: 'Fusionné le {{date}} par {{name}}',
+    mergedOn: 'Fusionné le {{date}}',
+    undo: 'Annuler la fusion',
+    undoLater: 'Annulez d’abord la fusion plus récente.',
+    undoTitle: 'Annuler cette fusion ?',
+    undoText: 'Chaque personne retrouve sa fiche et sa candidature, avec ses CV, notes et messages d’avant la fusion. Ce qui a été ajouté depuis reste sur cette fiche.',
+    differentPeople: 'Ce sont deux personnes différentes : ne plus les proposer comme doublons',
+    undone: 'Fusion annulée',
+    undoneKept: 'Fusion annulée. Éléments modifiés depuis et laissés tels quels : {{count}}',
   },
   applications: {
     tabs: {
@@ -1145,6 +1161,7 @@ export const fr = {
       ASSESSMENT_SENT: 'Test « {{title}} » envoyé',
       ASSESSMENT_SUBMITTED: 'Test « {{title}} » remis',
       ASSESSMENT_GRADED: 'Test « {{title}} » corrigé : {{score}} %',
+      MERGE_UNDONE: 'Fusion annulée : les deux candidatures sont de nouveau séparées',
     },
     reasons: {
       MISSING_SKILLS: 'Compétences manquantes',

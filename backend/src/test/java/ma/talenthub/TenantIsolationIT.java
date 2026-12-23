@@ -486,6 +486,11 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack(application + "/duplicates/" + UUID.randomUUID() + "/merge", null, 404));
         attacks.put("POST /api/v1/applications/{applicationId}/duplicates/{candidateId}/dismiss",
                 new Attack(application + "/duplicates/" + UUID.randomUUID() + "/dismiss", null, 404));
+        attacks.put("GET /api/v1/applications/{applicationId}/merges",
+                new Attack(application + "/merges", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/merges/{mergeId}/undo",
+                new Attack(application + "/merges/" + UUID.randomUUID() + "/undo", "{\"differentPeople\":false}",
+                        404));
         attacks.put("GET /api/v1/applications/{applicationId}/cv-analysis",
                 new Attack(application + "/cv-analysis", null, 404));
         attacks.put("PUT /api/v1/applications/{applicationId}/cv-analysis",

@@ -14,6 +14,7 @@ import ma.talenthub.applications.ApplicationStatus;
 import ma.talenthub.offers.OfferCatalog;
 import ma.talenthub.offers.OfferView;
 import ma.talenthub.shared.privacy.DataSubject;
+import ma.talenthub.shared.persistence.RowJournal;
 import ma.talenthub.shared.privacy.Erasure;
 import ma.talenthub.shared.privacy.PersonalData;
 import org.springframework.core.annotation.Order;
@@ -38,13 +39,17 @@ class ApplicationData implements PersonalData {
 
     private final JobApplicationRepository applications;
     private final ApplicationEventRepository events;
+    private final CandidateMergeRepository merges;
+    private final RowJournal journal;
     private final OfferCatalog offers;
     private final Clock clock;
 
-    ApplicationData(JobApplicationRepository applications, ApplicationEventRepository events, OfferCatalog offers,
-            Clock clock) {
+    ApplicationData(JobApplicationRepository applications, ApplicationEventRepository events,
+            CandidateMergeRepository merges, RowJournal journal, OfferCatalog offers, Clock clock) {
         this.applications = applications;
         this.events = events;
+        this.merges = merges;
+        this.journal = journal;
         this.offers = offers;
         this.clock = clock;
     }
@@ -114,5 +119,8 @@ class ApplicationData implements PersonalData {
         }
         events.findByApplicationIdInOrderByCreatedAt(subject.applicationIds())
                 .forEach(ApplicationEvent::eraseFreeText);
+        // Le journal des fusions garde d'anciennes valeurs (adresse, téléphone) : il part aussi.
+        merges.findByKeptIdInOrAbsorbedIdIn(subject.profileIds(), subject.profileIds())
+                .forEach(merge -> journal.forget(merge.getId()));
     }
 }
