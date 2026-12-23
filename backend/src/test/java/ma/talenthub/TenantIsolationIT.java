@@ -84,7 +84,10 @@ class TenantIsolationIT extends IntegrationTest {
             "GET /api/v1/public/companies/{company}/portal/applications",
             "POST /api/v1/public/companies/{company}/portal/data-link",
             "POST /api/v1/public/companies/{company}/portal/talent-pool/consent",
-            "POST /api/v1/public/companies/{company}/portal/talent-pool/withdraw");
+            "POST /api/v1/public/companies/{company}/portal/talent-pool/withdraw",
+            "GET /api/v1/public/signatures/{token}", "GET /api/v1/public/signatures/{token}/document",
+            "POST /api/v1/public/signatures/{token}/code", "POST /api/v1/public/signatures/{token}/sign",
+            "POST /api/v1/public/signatures/{token}/decline");
 
     /** Listes communes à toutes les entreprises, sans donnée de l'une d'elles. */
     private static final Set<String> SHARED = Set.of("GET /api/v1/referential/skills");
@@ -114,7 +117,8 @@ class TenantIsolationIT extends IntegrationTest {
     /** La candidature de B que A va viser, avec son entretien. */
     private record Victim(String application, String stage, String document, String email, String interview,
             String slot, String candidate, String offer, String expense, String note, String attachment, String pool,
-            String reminder, String apiKey, String draft, String approval) {
+            String reminder, String apiKey, String draft, String approval, String decision, String letter,
+            String letterTemplate) {
     }
 
     private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
@@ -227,6 +231,13 @@ class TenantIsolationIT extends IntegrationTest {
         assertThat(talent.path("pools").toString()).contains("Vivier Secrete");
         assertThat(send(b, request(HttpMethod.GET, "/api/v1/reminders?mine=false"), null, 200))
                 .extracting(r -> r.path("id").asString()).containsExactly(victim.reminder());
+        assertThat(send(b, request(HttpMethod.GET, "/api/v1/applications/" + victim.application() + "/decision"), null,
+                200).path("status").asString()).isEqualTo("OPEN");
+        var letters = send(b, request(HttpMethod.GET, "/api/v1/applications/" + victim.application() + "/letters"),
+                null, 200);
+        assertThat(letters).hasSize(1);
+        assertThat(letters.path(0).path("status").asString()).isEqualTo("DRAFT");
+        assertThat(letters.path(0).path("content").asString()).isEqualTo("Proposition Secrete");
     }
 
     private void awaitIndexed(Tenant tenant, String email) {
@@ -279,11 +290,23 @@ class TenantIsolationIT extends IntegrationTest {
         String draft = createOffer(tenant, "Brouillon Secrete");
         String approval = send(tenant, request(HttpMethod.POST, "/api/v1/offers/" + draft + "/approval"),
                 "{\"note\":\"Demande Secrete\"}", 201).path("id").asString();
+        // Décision en cours, modèle de lettre et brouillon de lettre d'offre.
+        String decision = send(tenant, request(HttpMethod.POST,
+                "/api/v1/applications/" + card.path("id").asString() + "/decision"),
+                "{\"participantIds\":[\"%s\"],\"question\":\"Question Secrete\"}".formatted(tenant.adminId()), 201)
+                .path("id").asString();
+        String letterTemplate = send(tenant, request(HttpMethod.POST, "/api/v1/letter-templates"),
+                "{\"name\":\"Lettre Secrete\",\"locale\":\"fr\",\"body\":\"Texte Secrete\"}", 201)
+                .path("id").asString();
+        String letter = send(tenant, request(HttpMethod.POST,
+                "/api/v1/applications/" + card.path("id").asString() + "/letters"), """
+                {"locale":"fr","content":"Proposition Secrete","respondBy":"%s"}"""
+                .formatted(LocalDate.now().plusDays(7)), 201).path("id").asString();
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
                 detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
                 interview.path("slots").path(0).path("id").asString(), candidate, offer.path("id").asString(), expense,
                 written.path("id").asString(), written.path("attachments").path(0).path("id").asString(), pool,
-                reminder, apiKey, draft, approval);
+                reminder, apiKey, draft, approval, decision, letter, letterTemplate);
     }
 
     /** Une grille et un avis, dont les textes ne doivent jamais sortir de l'entreprise. */
@@ -586,6 +609,40 @@ class TenantIsolationIT extends IntegrationTest {
         attacks.put("GET /api/v1/integrations/me", new Attack("/api/v1/integrations/me", null, 401));
         attacks.put("POST /api/v1/integrations/offers/{offer}/applications",
                 new Attack("/api/v1/integrations/offers/offre-secrete/applications", "{}", 401, "application"));
+        String decision = "/api/v1/decisions/" + candidature.decision();
+        attacks.put("GET /api/v1/applications/{applicationId}/decision",
+                new Attack(application + "/decision", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/decision", new Attack(application + "/decision",
+                "{\"participantIds\":[\"%s\"]}".formatted(victim.adminId()), 404));
+        attacks.put("PUT /api/v1/decisions/{id}/vote",
+                new Attack(decision + "/vote", "{\"choice\":\"FAVOR\",\"comment\":\"Intrus\"}", 404));
+        attacks.put("POST /api/v1/decisions/{id}/conclude",
+                new Attack(decision + "/conclude", "{\"outcome\":\"REJECT\"}", 404));
+        attacks.put("DELETE /api/v1/decisions/{id}", new Attack(decision, null, 404));
+        attacks.put("GET /api/v1/decisions/pending", new Attack("/api/v1/decisions/pending", null, 200));
+        attacks.put("GET /api/v1/letter-templates", new Attack("/api/v1/letter-templates", null, 200));
+        attacks.put("POST /api/v1/letter-templates", new Attack("/api/v1/letter-templates",
+                "{\"name\":\"Lettre A\",\"locale\":\"fr\",\"body\":\"{{company.name}}\"}", 201));
+        attacks.put("PUT /api/v1/letter-templates/{id}", new Attack(
+                "/api/v1/letter-templates/" + candidature.letterTemplate(),
+                "{\"name\":\"Vol\",\"locale\":\"fr\",\"body\":\"Vol\"}", 404));
+        attacks.put("DELETE /api/v1/letter-templates/{id}",
+                new Attack("/api/v1/letter-templates/" + candidature.letterTemplate(), null, 404));
+        attacks.put("GET /api/v1/applications/{applicationId}/letters",
+                new Attack(application + "/letters", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/letters/preview",
+                new Attack(application + "/letters/preview", """
+                        {"locale":"fr","startDate":"2027-02-01","salary":12000,"currency":"MAD","period":"MONTH",
+                         "respondBy":"2027-01-15","signatoryName":"Intrus"}""", 404));
+        String content = "{\"locale\":\"fr\",\"content\":\"Vol\",\"respondBy\":\"%s\"}"
+                .formatted(LocalDate.now().plusDays(7));
+        attacks.put("POST /api/v1/applications/{applicationId}/letters",
+                new Attack(application + "/letters", content, 404));
+        String letter = "/api/v1/letters/" + candidature.letter();
+        attacks.put("PUT /api/v1/letters/{id}", new Attack(letter, content, 404));
+        attacks.put("GET /api/v1/letters/{id}/pdf", new Attack(letter + "/pdf", null, 404));
+        attacks.put("POST /api/v1/letters/{id}/send", new Attack(letter + "/send", null, 404));
+        attacks.put("POST /api/v1/letters/{id}/cancel", new Attack(letter + "/cancel", null, 404));
         return attacks;
     }
 

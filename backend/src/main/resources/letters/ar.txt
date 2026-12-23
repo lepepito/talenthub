@@ -1,0 +1,28 @@
+# عرض التشغيل
+
+بتاريخ {{today}}
+
+إلى السيد(ة) {{candidate.firstName}} {{candidate.lastName}}
+
+مرحبا {{candidate.firstName}}،
+
+على إثر تبادلنا، يسعدنا أن نقترح عليك منصب **{{offer.title}}** وفق الشروط التالية.
+
+## الشروط
+
+- نوع العقد: {{contract}}
+- تاريخ الالتحاق: {{startDate}}
+{{#location}}
+- مكان العمل: {{location}}
+{{/location}}
+- الأجر الإجمالي: {{salary}}
+{{#trialPeriod}}
+- فترة الاختبار: {{trialPeriod}}
+{{/trialPeriod}}
+
+يظل هذا العرض ساريا إلى غاية {{respondBy}}، ويتبعه عقد الشغل المحرر طبقا للتشريع الجاري به العمل.
+
+يسرنا انضمامك إلينا.
+
+{{signatory.name}}
+{{signatory.role}}

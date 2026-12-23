@@ -24,12 +24,19 @@ import type {
   CvCorrection,
   Dashboard,
   DashboardQuery,
+  Decision,
+  DecisionOutcome,
   DuplicateProfile,
   Expense,
   ExpenseInput,
   Interview,
   Interviewer,
   Invoice,
+  Letter,
+  LetterInput,
+  LetterTemplate,
+  LetterTerms,
+  Locale,
   LoginRequest,
   MatchScore,
   MentionItem,
@@ -47,6 +54,7 @@ import type {
   PartnerChannel,
   PendingApproval,
   PendingEvaluation,
+  PendingVote,
   Plan,
   Pool,
   PoolMember,
@@ -74,6 +82,7 @@ import type {
   UpdateCompanyRequest,
   UpdateUserRequest,
   User,
+  VoteChoice,
   WorkingHours,
 } from './types';
 
@@ -89,7 +98,12 @@ function rescored(offerId: string, id: string) {
 }
 
 /** Un effacement touche toutes les vues d'un candidat. */
-const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Evaluations', 'Retention', 'Search', 'Audit', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders'] as const;
+const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Evaluations', 'Retention', 'Search', 'Audit', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'Decision', 'Votes', 'Letters'] as const;
+
+/** Une étape de la décision s'inscrit aussi dans l'historique de la fiche. */
+function decided(applicationId: string) {
+  return [{ type: 'Decision' as const, id: applicationId }, { type: 'Application' as const, id: applicationId }, 'Audit' as const];
+}
 
 /** Après une action sur des candidatures : le tableau de l'offre et leurs fiches sont relus. */
 function changed(offerId: string, ids: string[]) {
@@ -99,7 +113,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'ApiKeys', 'ApprovalRules', 'Approvals'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'ApiKeys', 'ApprovalRules', 'Approvals', 'Decision', 'Votes', 'Letters', 'LetterTemplates'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -230,6 +244,86 @@ export const api = createApi({
       query: ({ id, ...body }) => ({ url: `/approvals/${id}/decision`, method: 'POST', body }),
       invalidatesTags: ['Approvals', 'Audit'],
     }),
+    // Décision collégiale et lettre d'offre. Sans décision, la réponse est vide (204).
+    decision: build.query<Decision | null, string>({
+      query: (applicationId) => `/applications/${applicationId}/decision`,
+      transformResponse: (data: Decision | '' | null) => data || null,
+      providesTags: (_result, _error, applicationId) => [{ type: 'Decision', id: applicationId }],
+    }),
+    openDecision: build.mutation<Decision, { applicationId: string; participantIds: string[]; question?: string }>({
+      query: ({ applicationId, ...body }) => ({ url: `/applications/${applicationId}/decision`, method: 'POST', body }),
+      invalidatesTags: (_result, _error, { applicationId }) => [...decided(applicationId), 'Votes'],
+    }),
+    castVote: build.mutation<Decision, { applicationId: string; id: string; choice: VoteChoice; comment?: string }>({
+      query: ({ id, choice, comment }) => ({ url: `/decisions/${id}/vote`, method: 'PUT', body: { choice, comment } }),
+      invalidatesTags: (_result, _error, { applicationId }) => [...decided(applicationId), 'Votes'],
+    }),
+    concludeDecision: build.mutation<
+      Decision,
+      { applicationId: string; id: string; outcome: DecisionOutcome; conclusion?: string }
+    >({
+      query: ({ id, outcome, conclusion }) => ({
+        url: `/decisions/${id}/conclude`,
+        method: 'POST',
+        body: { outcome, conclusion },
+      }),
+      invalidatesTags: (_result, _error, { applicationId }) => [...decided(applicationId), 'Votes'],
+    }),
+    cancelDecision: build.mutation<void, { applicationId: string; id: string }>({
+      query: ({ id }) => ({ url: `/decisions/${id}`, method: 'DELETE' }),
+      invalidatesTags: (_result, _error, { applicationId }) => [...decided(applicationId), 'Votes'],
+    }),
+    pendingVotes: build.query<PendingVote[], void>({
+      query: () => '/decisions/pending',
+      providesTags: ['Votes'],
+    }),
+    letterTemplates: build.query<LetterTemplate[], void>({
+      query: () => '/letter-templates',
+      providesTags: ['LetterTemplates'],
+    }),
+    saveLetterTemplate: build.mutation<LetterTemplate, { id: string | null; name: string; locale: Locale; body: string }>({
+      query: ({ id, ...body }) =>
+        id ? { url: `/letter-templates/${id}`, method: 'PUT', body } : { url: '/letter-templates', method: 'POST', body },
+      invalidatesTags: ['LetterTemplates', 'Audit'],
+    }),
+    deleteLetterTemplate: build.mutation<void, string>({
+      query: (id) => ({ url: `/letter-templates/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['LetterTemplates', 'Audit'],
+    }),
+    letters: build.query<Letter[], string>({
+      query: (applicationId) => `/applications/${applicationId}/letters`,
+      providesTags: (_result, _error, applicationId) => [{ type: 'Letters', id: applicationId }],
+    }),
+    previewLetter: build.mutation<{ content: string }, { applicationId: string; terms: LetterTerms }>({
+      query: ({ applicationId, terms }) => ({
+        url: `/applications/${applicationId}/letters/preview`,
+        method: 'POST',
+        body: terms,
+      }),
+    }),
+    saveLetter: build.mutation<Letter, { applicationId: string; id: string | null } & LetterInput>({
+      query: ({ applicationId, id, ...body }) =>
+        id
+          ? { url: `/letters/${id}`, method: 'PUT', body }
+          : { url: `/applications/${applicationId}/letters`, method: 'POST', body },
+      invalidatesTags: (_result, _error, { applicationId }) => [{ type: 'Letters', id: applicationId }, 'Audit'],
+    }),
+    sendLetter: build.mutation<Letter, { applicationId: string; id: string }>({
+      query: ({ id }) => ({ url: `/letters/${id}/send`, method: 'POST' }),
+      invalidatesTags: (_result, _error, { applicationId }) => [...decided(applicationId), { type: 'Letters', id: applicationId }],
+    }),
+    cancelLetter: build.mutation<void, { applicationId: string; id: string }>({
+      query: ({ id }) => ({ url: `/letters/${id}/cancel`, method: 'POST' }),
+      invalidatesTags: (_result, _error, { applicationId }) => [{ type: 'Letters', id: applicationId }, 'Audit'],
+    }),
+    letterPdf: build.mutation<{ url: string }, string>({
+      query: (id) => ({
+        url: `/letters/${id}/pdf`,
+        responseHandler: async (response) =>
+          response.ok ? { url: URL.createObjectURL(await response.blob()) } : response.json(),
+      }),
+    }),
+
     apiKeys: build.query<ApiKey[], void>({
       query: () => '/api-keys',
       providesTags: ['ApiKeys'],
@@ -797,6 +891,21 @@ export const {
   usePendingApprovalsQuery,
   useApprovalQuery,
   useDecideApprovalMutation,
+  useDecisionQuery,
+  useOpenDecisionMutation,
+  useCastVoteMutation,
+  useConcludeDecisionMutation,
+  useCancelDecisionMutation,
+  usePendingVotesQuery,
+  useLetterTemplatesQuery,
+  useSaveLetterTemplateMutation,
+  useDeleteLetterTemplateMutation,
+  useLettersQuery,
+  usePreviewLetterMutation,
+  useSaveLetterMutation,
+  useSendLetterMutation,
+  useCancelLetterMutation,
+  useLetterPdfMutation,
   useCreateApiKeyMutation,
   useRevokeApiKeyMutation,
   useUploadLogoMutation,

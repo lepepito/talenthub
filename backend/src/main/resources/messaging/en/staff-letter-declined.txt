@@ -1,0 +1,5 @@
+Offer declined: {{candidate.firstName}} {{candidate.lastName}}
+
+{{candidate.firstName}} {{candidate.lastName}} declined the offer for {{offer.title}}.
+
+View the application and the reason, if any: {{recruiterUrl}}

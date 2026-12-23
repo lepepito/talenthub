@@ -1,0 +1,5 @@
+Offer letter signed: {{candidate.firstName}} {{candidate.lastName}}
+
+{{candidate.firstName}} {{candidate.lastName}} signed the offer letter for {{offer.title}}.
+
+View the application: {{recruiterUrl}}

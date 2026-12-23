@@ -1,0 +1,7 @@
+Votre avis pour l'embauche : {{candidate.firstName}} {{candidate.lastName}}
+
+{{sender.name}} vous demande votre avis avant de décider pour {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}).
+
+Les avis des autres s'afficheront une fois le vôtre envoyé.
+
+Donner mon avis : {{recruiterUrl}}

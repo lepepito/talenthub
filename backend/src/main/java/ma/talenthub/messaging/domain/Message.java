@@ -23,6 +23,8 @@ public class Message extends TenantOwnedEntity {
     private String locale;
     private String subject;
     private String body;
+    /** Texte complet d'un message confidentiel, chiffré, effacé une fois l'envoi réglé. */
+    private byte[] sealedBody;
     /** Invitation iCalendar jointe, ou {@code null}. */
     private String calendar;
     private String calendarMethod;
@@ -62,13 +64,23 @@ public class Message extends TenantOwnedEntity {
         return calendarMethod;
     }
 
+    void seal(byte[] box) {
+        this.sealedBody = box;
+    }
+
+    byte[] sealedBody() {
+        return sealedBody;
+    }
+
     void markSent(Instant at) {
+        this.sealedBody = null;
         this.status = MessageStatus.SENT;
         this.sentAt = at;
         this.error = null;
     }
 
     void markFailed(String reason) {
+        this.sealedBody = null;
         this.status = MessageStatus.FAILED;
         this.error = reason.length() > 2000 ? reason.substring(0, 2000) : reason;
     }

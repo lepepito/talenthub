@@ -40,7 +40,12 @@ public class ApplicationEvent extends TenantOwnedEntity {
         INTERVIEW_DECLINED,
         EVALUATION_SUBMITTED,
         /** Une note de l’équipe ; son texte reste dans la note. */
-        NOTE_ADDED
+        NOTE_ADDED,
+        DECISION_OPENED,
+        DECISION_CONCLUDED,
+        LETTER_SENT,
+        LETTER_SIGNED,
+        LETTER_DECLINED
     }
 
     private UUID applicationId;

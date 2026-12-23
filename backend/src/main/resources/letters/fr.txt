@@ -1,0 +1,28 @@
+# Proposition d'embauche
+
+Le {{today}}
+
+À l'attention de {{candidate.firstName}} {{candidate.lastName}}
+
+Bonjour {{candidate.firstName}},
+
+À la suite de nos échanges, nous avons le plaisir de vous proposer le poste de **{{offer.title}}** aux conditions suivantes.
+
+## Conditions
+
+- Contrat : {{contract}}
+- Prise de poste : {{startDate}}
+{{#location}}
+- Lieu de travail : {{location}}
+{{/location}}
+- Rémunération brute : {{salary}}
+{{#trialPeriod}}
+- Période d'essai : {{trialPeriod}}
+{{/trialPeriod}}
+
+Cette proposition est valable jusqu'au {{respondBy}}. Elle sera suivie de votre contrat de travail, établi conformément à la législation applicable.
+
+Nous serions ravis de vous compter parmi nous.
+
+{{signatory.name}}
+{{signatory.role}}

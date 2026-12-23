@@ -62,7 +62,7 @@ export default function App() {
 
 /** Ce qui est introuvable, d'après l'adresse demandée. */
 function missingText(pathname: string, t: Messages['notFound']) {
-  if (pathname.startsWith('/suivi/') || pathname.includes('/espace/connexion/')) {
+  if (pathname.startsWith('/suivi/') || pathname.startsWith('/signature/') || pathname.includes('/espace/connexion/')) {
     return t.link;
   }
   return pathname.startsWith('/mes-donnees/') ? t.dataLink : t.offer;

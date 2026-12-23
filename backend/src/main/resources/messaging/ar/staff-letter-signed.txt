@@ -1,0 +1,5 @@
+تم توقيع رسالة العرض: {{candidate.firstName}} {{candidate.lastName}}
+
+وقّع {{candidate.firstName}} {{candidate.lastName}} على رسالة العرض لمنصب « {{offer.title}} ».
+
+عرض الطلب: {{recruiterUrl}}

@@ -57,6 +57,16 @@ public interface Messaging {
     String STAFF_APPROVAL_GRANTED = "staff-approval-granted";
     String STAFF_APPROVAL_REFUSED = "staff-approval-refused";
 
+    /** Décision collégiale : un avis est attendu. */
+    String STAFF_DECISION_REQUESTED = "staff-decision-requested";
+
+    /** Lettre d'offre à signer en ligne, puis code à usage unique et confirmation de signature. */
+    String OFFER_LETTER = "offer-letter";
+    String OFFER_LETTER_CODE = "offer-letter-code";
+    String OFFER_LETTER_SIGNED = "offer-letter-signed";
+    String STAFF_LETTER_SIGNED = "staff-letter-signed";
+    String STAFF_LETTER_DECLINED = "staff-letter-declined";
+
     /** Demander à un candidat s'il accepte que son profil soit gardé. */
     String TALENT_POOL_REQUEST = "talent-pool-request";
 
@@ -79,6 +89,13 @@ public interface Messaging {
     }
 
     UUID sendTemplate(String templateKey, Envelope envelope, Invitation invitation);
+
+    /**
+     * Comme {@link #sendTemplate}, pour un message qui contient un secret (lien de connexion ou de
+     * signature, code à usage unique) : l'historique le garde avec ces variables masquées, et le texte
+     * complet n'existe, chiffré, que jusqu'à l'envoi.
+     */
+    UUID sendConfidential(String templateKey, Envelope envelope, Set<String> confidential);
 
     /** Met en file un message rédigé par le recruteur (les variables restent disponibles). */
     UUID send(String subject, String body, Envelope envelope);

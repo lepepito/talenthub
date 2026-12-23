@@ -21,6 +21,7 @@ venir dans « Entreprise » et peut la lancer à la main.
 | Nom, e-mail, téléphone, ville | Le score et le motif de refus normalisé |
 | Réponses, lettre, prétentions, commentaires | Le journal d'audit (identifiants seulement) |
 | Messages, textes des entretiens, événements d'agenda | L'historique des consentements : finalité, version du texte, dates |
+| Lettres d'offre, copies signées, commentaires des décisions | Les dates et l'issue des décisions et des lettres |
 | Détail du score, adresse réseau du consentement | |
 | Notes d'équipe et pièces jointes, étiquettes, viviers, relances | |
 

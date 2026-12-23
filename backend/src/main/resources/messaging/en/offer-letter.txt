@@ -1,0 +1,13 @@
+Your job offer: {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+We are pleased to offer you the position of {{offer.title}}.
+
+Read the offer letter and sign it online by {{letter.respondBy}}:
+{{signatureUrl}}
+
+This link is personal. You can also decline the offer there.
+
+Kind regards,
+{{company.name}}

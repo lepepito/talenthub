@@ -17,6 +17,7 @@ import ma.talenthub.identity.UserView;
 import ma.talenthub.messaging.MessageView;
 import ma.talenthub.messaging.Messaging;
 import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.crypto.SecretBox;
 import ma.talenthub.shared.jobs.JobQueue;
 import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.web.ApiException;
@@ -44,10 +45,11 @@ public class MessagingService implements Messaging {
     private final JobQueue jobs;
     private final AuditTrail audit;
     private final Clock clock;
+    private final SecretBox secrets;
 
     MessagingService(MessageRepository messages, CandidateReplyRepository replies,
             MessageTemplateRepository templates, CompanyDirectory companies, UserDirectory users, JobQueue jobs,
-            AuditTrail audit, Clock clock) {
+            AuditTrail audit, Clock clock, SecretBox secrets) {
         this.messages = messages;
         this.replies = replies;
         this.templates = templates;
@@ -56,6 +58,7 @@ public class MessagingService implements Messaging {
         this.jobs = jobs;
         this.audit = audit;
         this.clock = clock;
+        this.secrets = secrets;
     }
 
     @Override
@@ -67,6 +70,24 @@ public class MessagingService implements Messaging {
     public UUID sendTemplate(String templateKey, Envelope envelope, Invitation invitation) {
         DefaultTemplates.Template content = resolve(templateKey, envelope.locale());
         return queue(templateKey, content.subject(), content.body(), envelope, invitation);
+    }
+
+    @Override
+    public UUID sendConfidential(String templateKey, Envelope envelope, Set<String> confidential) {
+        DefaultTemplates.Template content = resolve(templateKey, envelope.locale());
+        Map<String, String> masked = new HashMap<>(envelope.variables());
+        confidential.forEach(name -> masked.put(name, "••••••"));
+        Envelope kept = new Envelope(envelope.email(), envelope.name(), envelope.locale(), envelope.applicationId(),
+                envelope.candidateId(), masked, envelope.sentBy());
+        Message message = messages.getReferenceById(queue(templateKey, content.subject(), content.body(), kept, null));
+        String full = renderBody(content.body(), values(envelope));
+        message.seal(secrets.seal(full, secretContext(message.getId())));
+        return message.getId();
+    }
+
+    /** Lie le texte chiffré à son message : recopié sur un autre, il ne se déchiffre pas. */
+    static String secretContext(UUID messageId) {
+        return "message:" + messageId;
     }
 
     @Override
@@ -194,7 +215,8 @@ public class MessagingService implements Messaging {
         return new Preview(TemplateRenderer.render(subject, sample), TemplateRenderer.render(body, sample), unknown);
     }
 
-    private UUID queue(String templateKey, String subject, String body, Envelope envelope, Invitation invitation) {
+    /** Variables du message, avec l'entreprise et l'expéditeur. */
+    private Map<String, String> values(Envelope envelope) {
         Map<String, String> values = new HashMap<>(envelope.variables());
         values.put("company.name", companies.get(TenantContext.require()).name());
         if (envelope.sentBy() != null) {
@@ -203,12 +225,21 @@ public class MessagingService implements Messaging {
         } else {
             values.putIfAbsent("sender.name", values.get("company.name"));
         }
+        return values;
+    }
+
+    private static String renderBody(String body, Map<String, String> values) {
+        return TemplateRenderer.render(body, values).replaceAll("\n{3,}", "\n\n");
+    }
+
+    private UUID queue(String templateKey, String subject, String body, Envelope envelope, Invitation invitation) {
+        Map<String, String> values = values(envelope);
         // L'objet tient sur une ligne : pas d'injection d'en-têtes par une variable.
         String renderedSubject = TemplateRenderer.render(subject, values).replaceAll("[\\r\\n]+", " ").strip();
         Message message = new Message(envelope.applicationId(), envelope.candidateId(), templateKey,
                 envelope.email(), envelope.name(), envelope.locale(),
                 renderedSubject.length() > 250 ? renderedSubject.substring(0, 250) : renderedSubject,
-                TemplateRenderer.render(body, values).replaceAll("\n{3,}", "\n\n"), envelope.sentBy());
+                renderBody(body, values), envelope.sentBy());
         if (invitation != null) {
             message.attach(invitation);
         }

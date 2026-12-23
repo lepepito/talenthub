@@ -152,3 +152,20 @@ export interface Problem {
   code?: string;
   errors?: { field: string; code: string; message: string }[];
 }
+
+/** La lettre d'offre vue par son destinataire. */
+export interface Signing {
+  companyName: string;
+  companySlug: string;
+  brandColor: string;
+  /** La langue dans laquelle la lettre est écrite. */
+  locale: Locale;
+  firstName: string;
+  offerTitle: string;
+  content: string | null;
+  respondBy: string;
+  status: 'SENT' | 'VIEWED' | 'SIGNED' | 'DECLINED' | 'EXPIRED' | 'CANCELLED';
+  signedAt: string | null;
+  declinedAt: string | null;
+  maskedEmail: string | null;
+}

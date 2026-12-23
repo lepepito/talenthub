@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -132,9 +133,10 @@ public class PrivacyService implements DataRights {
         String base = company.careerDomain() != null ? "https://" + company.careerDomain() : urls.careers();
         String url = base + "/mes-donnees/" + links.create(company.id(), candidate.id(), request);
         String name = (candidate.firstName() + " " + candidate.lastName()).strip();
-        messaging.sendTemplate(request == Request.EXPORT ? Messaging.DATA_EXPORT : Messaging.DATA_ERASURE,
+        messaging.sendConfidential(request == Request.EXPORT ? Messaging.DATA_EXPORT : Messaging.DATA_ERASURE,
                 new Messaging.Envelope(candidate.email(), name, locale, null, candidate.id(),
-                        Map.of("candidate.firstName", candidate.firstName(), "dataUrl", url), null));
+                        Map.of("candidate.firstName", candidate.firstName(), "dataUrl", url), null),
+                Set.of("dataUrl"));
         audit.record("candidate.data_requested", "candidate", candidate.id(), Map.of("request", request.name()));
     }
 

@@ -38,6 +38,12 @@ public interface Applications {
     /** Score calculé par le classement et critères éliminatoires qu'il juge non remplis. */
     void applyScore(UUID applicationId, Integer score, List<UnmetCriterion> unmet);
 
+    /**
+     * Le candidat a signé sa lettre d'offre : la candidature en cours passe à l'étape « embauché » du
+     * pipeline, s'il en a une.
+     */
+    void markHired(UUID applicationId);
+
     /** Adresse de la page de suivi personnelle du candidat. */
     String trackingUrl(UUID applicationId);
 

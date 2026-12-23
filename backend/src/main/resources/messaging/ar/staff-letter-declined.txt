@@ -1,0 +1,5 @@
+رفض العرض: {{candidate.firstName}} {{candidate.lastName}}
+
+رفض {{candidate.firstName}} {{candidate.lastName}} العرض المقدم لمنصب « {{offer.title}} ».
+
+عرض الطلب والسبب إن وجد: {{recruiterUrl}}

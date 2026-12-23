@@ -26,6 +26,7 @@ app.use((request, response, next) => {
   const personal =
     request.path.startsWith('/suivi/') ||
     request.path.startsWith('/mes-donnees/') ||
+    request.path.startsWith('/signature/') ||
     /^(\/[a-z0-9-]+)?\/espace(\/|\.data$|$)/.test(request.path);
   response.set({
     'Content-Security-Policy': [

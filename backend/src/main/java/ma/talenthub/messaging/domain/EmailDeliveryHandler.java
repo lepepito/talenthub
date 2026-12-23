@@ -13,6 +13,7 @@ import ma.talenthub.identity.CompanyView;
 import ma.talenthub.identity.UserDirectory;
 import ma.talenthub.identity.UserView;
 import ma.talenthub.messaging.MessageStatus;
+import ma.talenthub.shared.crypto.SecretBox;
 import ma.talenthub.shared.jobs.JobHandler;
 import ma.talenthub.shared.tenant.TenantContext;
 import org.springframework.core.io.ByteArrayResource;
@@ -41,10 +42,11 @@ class EmailDeliveryHandler implements JobHandler {
     private final MailProperties properties;
     private final TransactionTemplate transaction;
     private final Clock clock;
+    private final SecretBox secrets;
 
     EmailDeliveryHandler(MessageRepository messages, CompanyDirectory companies, UserDirectory users,
             JavaMailSender mailSender, MailProperties properties, PlatformTransactionManager transactionManager,
-            Clock clock) {
+            Clock clock, SecretBox secrets) {
         this.messages = messages;
         this.companies = companies;
         this.users = users;
@@ -52,6 +54,7 @@ class EmailDeliveryHandler implements JobHandler {
         this.properties = properties;
         this.transaction = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.secrets = secrets;
     }
 
     @Override
@@ -84,7 +87,10 @@ class EmailDeliveryHandler implements JobHandler {
         UserView sender = message.sentBy() == null
                 ? null
                 : users.byIds(List.of(message.sentBy())).get(message.sentBy());
-        return new Outgoing(message.toEmail(), message.toName(), message.locale(), message.subject(), message.body(),
+        String body = message.sealedBody() == null
+                ? message.body()
+                : secrets.open(message.sealedBody(), MessagingService.secretContext(message.getId()));
+        return new Outgoing(message.toEmail(), message.toName(), message.locale(), message.subject(), body,
                 company.name(), company.brandColor(), sender == null ? null : sender.email(),
                 sender == null ? null : sender.fullName(), message.calendar(), message.calendarMethod());
     }

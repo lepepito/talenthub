@@ -1,0 +1,7 @@
+رأيك في توظيف {{candidate.firstName}} {{candidate.lastName}}
+
+يطلب {{sender.name}} رأيك قبل اتخاذ القرار بشأن {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}).
+
+ستظهر آراء الآخرين بعد إرسال رأيك.
+
+إبداء الرأي: {{recruiterUrl}}

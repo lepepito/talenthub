@@ -1,0 +1,5 @@
+Lettre d'offre signée : {{candidate.firstName}} {{candidate.lastName}}
+
+{{candidate.firstName}} {{candidate.lastName}} a signé la lettre d'offre pour « {{offer.title}} ».
+
+Voir la candidature : {{recruiterUrl}}

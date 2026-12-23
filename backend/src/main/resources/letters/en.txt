@@ -1,0 +1,28 @@
+# Offer of employment
+
+{{today}}
+
+For the attention of {{candidate.firstName}} {{candidate.lastName}}
+
+Dear {{candidate.firstName}},
+
+Following our discussions, we are pleased to offer you the position of **{{offer.title}}** on the following terms.
+
+## Terms
+
+- Contract: {{contract}}
+- Start date: {{startDate}}
+{{#location}}
+- Place of work: {{location}}
+{{/location}}
+- Gross salary: {{salary}}
+{{#trialPeriod}}
+- Probation period: {{trialPeriod}}
+{{/trialPeriod}}
+
+This offer is open until {{respondBy}}. It will be followed by your employment contract, drawn up in accordance with applicable law.
+
+We look forward to welcoming you.
+
+{{signatory.name}}
+{{signatory.role}}

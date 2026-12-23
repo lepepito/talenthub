@@ -1,0 +1,5 @@
+Proposition déclinée : {{candidate.firstName}} {{candidate.lastName}}
+
+{{candidate.firstName}} {{candidate.lastName}} a décliné la proposition pour « {{offer.title}} ».
+
+Voir la candidature et le motif éventuel : {{recruiterUrl}}

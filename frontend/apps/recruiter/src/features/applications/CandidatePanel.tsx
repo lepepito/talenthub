@@ -46,6 +46,7 @@ import { useToast } from '../../ui/Toast';
 import { visuallyHidden } from '../../ui/visuallyHidden';
 import { NotesPanel } from '../collaboration/NotesPanel';
 import { EvaluationsPanel } from '../evaluations/EvaluationsPanel';
+import { DecisionPanel } from '../hiring/DecisionPanel';
 import { CvPanel } from '../matching/CvPanel';
 import { formatPay, levelName } from '../matching/format';
 import { ScoreMark } from '../matching/ScoreMark';
@@ -98,8 +99,8 @@ export function CandidatePanel({ applicationId, ...actions }: PanelActions & { a
   );
 }
 
-type PanelTab = 'file' | 'match' | 'interviews' | 'evaluations' | 'notes' | 'followUp';
-const TABS: PanelTab[] = ['file', 'match', 'interviews', 'evaluations', 'notes', 'followUp'];
+type PanelTab = 'file' | 'match' | 'interviews' | 'evaluations' | 'decision' | 'notes' | 'followUp';
+const TABS: PanelTab[] = ['file', 'match', 'interviews', 'evaluations', 'decision', 'notes', 'followUp'];
 
 type ProfileProps = PanelActions & { application: ApplicationDetail; tab: PanelTab; onTab: (tab: PanelTab) => void };
 
@@ -415,6 +416,16 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
 
         {shownTab === 'evaluations' && <EvaluationsPanel applicationId={application.id} canWrite={canWrite} />}
 
+        {shownTab === 'decision' && (
+          <DecisionPanel
+            key={application.id}
+            application={application}
+            offer={offer}
+            canWrite={canWrite}
+            onReject={() => onReject()}
+          />
+        )}
+
         {shownTab === 'notes' && <NotesPanel key={application.id} applicationId={application.id} />}
 
         {shownTab === 'followUp' && (
@@ -584,6 +595,8 @@ function eventText(
       return t(details.cause === 'ERASURE' ? 'applications.events.WITHDRAWN_ERASED' : 'applications.events.WITHDRAWN');
     case 'REJECTED':
       return t('applications.events.REJECTED', { reason: t(`applications.reasons.${details.reason}`) });
+    case 'DECISION_CONCLUDED':
+      return t(details.outcome === 'HIRE' ? 'applications.events.DECISION_HIRE' : 'applications.events.DECISION_REJECT');
     case 'DUPLICATE_MERGED':
       return t('applications.events.DUPLICATE_MERGED', {
         date: formatDate(details.appliedAt ?? event.at, language),

@@ -1,0 +1,7 @@
+Your view on hiring {{candidate.firstName}} {{candidate.lastName}}
+
+{{sender.name}} asks for your view before deciding on {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}).
+
+You will see the others' views once you have sent yours.
+
+Give my view: {{recruiterUrl}}

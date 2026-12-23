@@ -1,0 +1,10 @@
+تم توقيع رسالة العرض: {{offer.title}}
+
+مرحبا {{candidate.firstName}}،
+
+تم تسجيل توقيعك. مرحبا بك في {{company.name}}!
+
+يمكنك تحميل الرسالة الموقعة وشهادة التوقيع من هنا:
+{{signatureUrl}}
+
+{{company.name}}

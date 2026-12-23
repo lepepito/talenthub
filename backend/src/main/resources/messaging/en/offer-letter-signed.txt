@@ -1,0 +1,10 @@
+Offer letter signed: {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+Your signature has been recorded. Welcome to {{company.name}}!
+
+You can download the signed letter and its certificate here:
+{{signatureUrl}}
+
+{{company.name}}

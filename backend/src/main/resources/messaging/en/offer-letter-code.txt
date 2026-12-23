@@ -1,0 +1,9 @@
+Your signature code
+
+Hello {{candidate.firstName}},
+
+Here is the code that confirms your answer to the offer letter from {{company.name}}: {{signature.code}}
+
+It is valid for 15 minutes. If you did not ask for it, ignore this message and let us know.
+
+{{company.name}}

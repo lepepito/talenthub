@@ -20,7 +20,7 @@ final class DefaultTemplates {
     static final List<String> KEYS = List.of(Messaging.APPLICATION_RECEIVED, Messaging.APPLICATION_DUPLICATE,
             Messaging.STAGE_ADVANCED, Messaging.APPLICATION_REJECTED, Messaging.APPLICATION_WITHDRAWN,
             Messaging.INTERVIEW_PROPOSED, Messaging.INTERVIEW_CONFIRMED, Messaging.INTERVIEW_REMINDER,
-            Messaging.INTERVIEW_CANCELLED);
+            Messaging.INTERVIEW_CANCELLED, Messaging.OFFER_LETTER);
 
     /** Messages utilisés tels quels : droits sur les données et notifications à l'équipe. */
     private static final List<String> FIXED_KEYS = List.of(Messaging.DATA_EXPORT, Messaging.DATA_ERASURE,
@@ -31,7 +31,8 @@ final class DefaultTemplates {
             Messaging.STAFF_QUOTA_ALERT, Messaging.STAFF_TRIAL_ENDING, Messaging.STAFF_INVOICE_ISSUED,
             Messaging.STAFF_SUPPORT_ACCESS, Messaging.STAFF_MENTION, Messaging.STAFF_REMINDER,
             Messaging.STAFF_APPROVAL_REQUESTED, Messaging.STAFF_APPROVAL_GRANTED, Messaging.STAFF_APPROVAL_REFUSED,
-            Messaging.TALENT_POOL_REQUEST);
+            Messaging.TALENT_POOL_REQUEST, Messaging.STAFF_DECISION_REQUESTED, Messaging.OFFER_LETTER_CODE,
+            Messaging.OFFER_LETTER_SIGNED, Messaging.STAFF_LETTER_SIGNED, Messaging.STAFF_LETTER_DECLINED);
 
     static final List<String> LOCALES = List.of("fr", "ar", "en");
 
@@ -53,7 +54,9 @@ final class DefaultTemplates {
             Map.entry(Messaging.INTERVIEW_REMINDER, Map.of("fr", "Rappel d'entretien", "ar", "تذكير بالمقابلة",
                     "en", "Interview reminder")),
             Map.entry(Messaging.INTERVIEW_CANCELLED, Map.of("fr", "Entretien annulé", "ar", "إلغاء المقابلة",
-                    "en", "Interview cancelled")));
+                    "en", "Interview cancelled")),
+            Map.entry(Messaging.OFFER_LETTER, Map.of("fr", "Lettre d'offre à signer", "ar", "رسالة العرض للتوقيع",
+                    "en", "Offer letter to sign")));
 
     private static final Map<String, Template> CACHE = new ConcurrentHashMap<>();
 

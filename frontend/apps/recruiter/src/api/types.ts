@@ -499,7 +499,12 @@ export type ApplicationEventType =
   | 'INTERVIEW_CHANGED'
   | 'INTERVIEW_CANCELLED'
   | 'INTERVIEW_DECLINED'
-  | 'EVALUATION_SUBMITTED';
+  | 'EVALUATION_SUBMITTED'
+  | 'DECISION_OPENED'
+  | 'DECISION_CONCLUDED'
+  | 'LETTER_SENT'
+  | 'LETTER_SIGNED'
+  | 'LETTER_DECLINED';
 
 export interface ApplicationEvent {
   id: string;
@@ -1184,3 +1189,91 @@ export interface SupportSession {
   user: User;
   company: Company;
 }
+
+export type VoteChoice = 'FAVOR' | 'RESERVED' | 'AGAINST';
+export type DecisionOutcome = 'HIRE' | 'REJECT';
+
+export interface DecisionVote {
+  userId: string;
+  name: string | null;
+  voted: boolean;
+  /** Nul tant que je n'ai pas moi-même répondu, ou sans avis. */
+  choice: VoteChoice | null;
+  comment: string | null;
+  votedAt: string | null;
+}
+
+export interface Decision {
+  id: string;
+  applicationId: string;
+  status: 'OPEN' | 'DECIDED' | 'CANCELLED';
+  question: string | null;
+  openedByName: string | null;
+  openedAt: string;
+  outcome: DecisionOutcome | null;
+  conclusion: string | null;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  votes: DecisionVote[];
+  canVote: boolean;
+  canConclude: boolean;
+  othersHidden: boolean;
+}
+
+export interface PendingVote {
+  decisionId: string;
+  applicationId: string;
+  offerId: string;
+  offerTitle: string;
+  candidateName: string;
+  openedByName: string;
+  openedAt: string;
+}
+
+export interface LetterTemplate {
+  /** Nul pour le modèle fourni par la plateforme. */
+  id: string | null;
+  name: string;
+  locale: Locale;
+  body: string;
+}
+
+export interface LetterTerms {
+  templateId: string | null;
+  locale: Locale;
+  startDate: string;
+  salary: number;
+  currency: string;
+  period: 'MONTH' | 'YEAR';
+  trialPeriod: string;
+  location: string;
+  respondBy: string;
+  signatoryName: string;
+  signatoryRole: string;
+}
+
+export type LetterStatus = 'DRAFT' | 'SENT' | 'VIEWED' | 'SIGNED' | 'DECLINED' | 'EXPIRED' | 'CANCELLED';
+
+export interface Letter {
+  id: string;
+  applicationId: string;
+  locale: Locale;
+  status: LetterStatus;
+  content: string;
+  respondBy: string;
+  createdByName: string | null;
+  createdAt: string;
+  sentAt: string | null;
+  viewedAt: string | null;
+  signedAt: string | null;
+  declinedAt: string | null;
+  declineReason: string | null;
+  signerName: string | null;
+}
+
+export interface LetterInput {
+  locale: Locale;
+  content: string;
+  respondBy: string;
+}
+

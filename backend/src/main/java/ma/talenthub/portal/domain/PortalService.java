@@ -11,6 +11,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.util.UUID;
 import ma.talenthub.applications.Applications;
@@ -109,8 +110,10 @@ public class PortalService implements CandidateSessions {
         // La page s'ouvre dans la langue de l'e-mail.
         String page = siteUrl(company) + "/espace/connexion/" + token
                 + (language.equals(company.defaultLocale()) ? "" : "?lang=" + language);
-        messaging.sendTemplate(Messaging.PORTAL_LOGIN, new Messaging.Envelope(candidate.email(), name, language, null,
-                candidate.id(), Map.of("candidate.firstName", candidate.firstName(), "loginUrl", page), null));
+        // Le lien ouvre l'espace du candidat : l'équipe ne doit pas pouvoir le relire.
+        messaging.sendConfidential(Messaging.PORTAL_LOGIN, new Messaging.Envelope(candidate.email(), name, language,
+                null, candidate.id(), Map.of("candidate.firstName", candidate.firstName(), "loginUrl", page), null),
+                Set.of("loginUrl"));
     }
 
     /** Échange le lien reçu contre une session ; le lien ne resservira pas. */

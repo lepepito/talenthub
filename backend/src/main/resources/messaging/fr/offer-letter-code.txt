@@ -1,0 +1,9 @@
+Votre code de signature
+
+Bonjour {{candidate.firstName}},
+
+Voici le code qui confirme votre réponse à la lettre d'offre de {{company.name}} : {{signature.code}}
+
+Il est valable 15 minutes. Si vous n'avez rien demandé, ignorez ce message et prévenez-nous.
+
+{{company.name}}

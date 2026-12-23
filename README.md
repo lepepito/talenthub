@@ -75,6 +75,11 @@ s'appliquent à une sélection sur le pipeline ou dans la base de candidats.
 Grilles pondérées par étape et avis indépendants, masqués tant qu'on n'a pas donné le sien :
 [docs/evaluations.md](docs/evaluations.md).
 
+## Décision et lettre d'offre
+
+Avis de l'équipe puis décision, lettre remplie depuis un modèle en trois langues, envoyée en PDF et
+signée en ligne par le candidat avec un code à usage unique : [docs/embauche.md](docs/embauche.md).
+
 ## Tableaux de bord
 
 Délais, parcours des candidatures, sources, coûts et charge de l'équipe :
@@ -130,7 +135,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
-| `docs/` | Abonnements, conservation, diffusion, évaluations, recherche, tableaux de bord, pertinence |
+| `docs/` | Abonnements, conservation, diffusion, embauche, évaluations, recherche, tableaux de bord, pertinence |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises

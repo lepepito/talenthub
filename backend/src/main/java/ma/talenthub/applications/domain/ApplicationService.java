@@ -23,6 +23,7 @@ import ma.talenthub.applications.ApplicationRef;
 import ma.talenthub.applications.Candidacy;
 import ma.talenthub.applications.CandidateApplication;
 import ma.talenthub.applications.ApplicationSource;
+import ma.talenthub.applications.StageKind;
 import ma.talenthub.applications.ApplicationStatus;
 import ma.talenthub.applications.Applications;
 import ma.talenthub.applications.Availability;
@@ -168,6 +169,24 @@ public class ApplicationService implements Applications {
                 .filter(a -> !erased.contains(a.getCandidateId()))
                 .map(ApplicationService::ref)
                 .toList();
+    }
+
+    @Override
+    public void markHired(UUID applicationId) {
+        JobApplication application = require(applicationId);
+        if (application.getStatus() != ApplicationStatus.ACTIVE) {
+            return;
+        }
+        List<Stage> pipeline = stages.findByOfferIdOrderByPosition(application.getOfferId());
+        pipeline.stream().filter(s -> s.getKind() == StageKind.HIRED).findFirst().ifPresent(hired -> {
+            String from = pipeline.stream().filter(s -> s.getId().equals(application.getStageId()))
+                    .map(Stage::getName).findFirst().orElse("");
+            application.moveTo(hired, clock.instant());
+            events.save(new ApplicationEvent(applicationId, ApplicationEvent.Type.STAGE_CHANGED, null,
+                    Map.of("from", from, "to", hired.getName())));
+            audit.record("application.stage_changed", "application", applicationId,
+                    Map.of("stageId", hired.getId().toString()));
+        });
     }
 
     @Override

@@ -112,8 +112,8 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
       <main id="contenu" className="container tracking">
         <p className="muted">{t.hello(tracking.firstName)}</p>
         <h1>{t.title}</h1>
-        <p className="tracking__offer" dir="auto">
-          {tracking.offerTitle}
+        <p className="tracking__offer">
+          <bdi>{tracking.offerTitle}</bdi>
         </p>
 
         {meetings.interviews.map((meeting) => (

@@ -1,0 +1,13 @@
+Votre proposition d'embauche : {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+Nous avons le plaisir de vous proposer le poste « {{offer.title}} ».
+
+Lisez la lettre d'offre et signez-la en ligne avant le {{letter.respondBy}} :
+{{signatureUrl}}
+
+Ce lien est personnel. Vous pouvez aussi y décliner la proposition.
+
+À bientôt,
+{{company.name}}

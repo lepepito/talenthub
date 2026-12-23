@@ -13,6 +13,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import {
   useDeleteMessageTemplateMutation,
   useMessageTemplatesQuery,
@@ -27,6 +28,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { PageHeader } from '../../ui/PageHeader';
 import { useToast } from '../../ui/Toast';
 import { INTERVIEW_VARIABLES, VARIABLES } from '../applications/MessageDialog';
+import { LetterTemplates } from './LetterTemplates';
 
 /** Modèle choisi ; `key` nul tant qu'un nouveau modèle n'est pas enregistré. */
 interface Choice {
@@ -34,7 +36,36 @@ interface Choice {
   locale: Locale;
 }
 
+/** Les modèles des e-mails et ceux des lettres d'offre, sur la même page. */
 export function TemplatesPage() {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const kind = params.get('type') === 'lettres' ? 'letters' : 'emails';
+
+  return (
+    <>
+      <Tabs
+        value={kind}
+        onChange={(_, value: string) => setParams(value === 'letters' ? { type: 'lettres' } : {}, { replace: true })}
+        aria-label={t('templates.kinds.label')}
+        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+      >
+        <Tab value="emails" label={t('templates.kinds.emails')} />
+        <Tab value="letters" label={t('templates.kinds.letters')} />
+      </Tabs>
+      {kind === 'letters' ? (
+        <>
+          <PageHeader title={t('templates.lettersTitle')} description={t('letterTemplates.intro')} />
+          <LetterTemplates />
+        </>
+      ) : (
+        <EmailTemplates />
+      )}
+    </>
+  );
+}
+
+function EmailTemplates() {
   const { t, i18n } = useTranslation();
   const isAdmin = useAppSelector((s) => s.auth.user?.role === 'COMPANY_ADMIN');
   const defaultLocale = useAppSelector((s) => s.auth.company?.defaultLocale ?? 'fr');

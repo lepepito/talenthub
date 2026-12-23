@@ -1,0 +1,10 @@
+Lettre d'offre signée : {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+Votre signature est enregistrée. Bienvenue chez {{company.name}} !
+
+Vous pouvez télécharger la lettre signée, avec son certificat, à cette adresse :
+{{signatureUrl}}
+
+{{company.name}}
