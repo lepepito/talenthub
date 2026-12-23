@@ -140,6 +140,9 @@ input[aria-invalid='true'] { border-color: var(--red); }
 .file-drop__title { font-weight: 700; overflow-wrap: anywhere; }
 .file-drop__hint { color: var(--muted); font-size: 0.9rem; }
 .file-drop input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.file-note { font-size: 0.9rem; margin: 0.5rem 0 0; }
+/* Un champ prérempli depuis le CV est surligné, comme une preuve à relire. */
+input[data-prefilled] { box-shadow: inset 0 -0.55em 0 #ffe14d80; }
 
 .questions { display: grid; gap: 1rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
 .questions h3 { margin: 0; }

@@ -3,6 +3,7 @@ package ma.talenthub;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
@@ -18,6 +19,7 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockMultipartFile;
 import tools.jackson.databind.JsonNode;
 
 /** Un CV déposé est lu par le worker ; le recruteur peut corriger ce qui a été compris. */
@@ -109,6 +111,26 @@ class CvAnalysisIT extends IntegrationTest {
                 {"skills":["Java"],"educationLevel":"BAC3"}""", 200);
         assertThat(typed.path("status").asString()).isEqualTo("DONE");
         assertThat(typed.path("method").asString()).isEqualTo("MANUAL");
+    }
+
+    @Test
+    void thePublicFormIsPrefilledFromTheCvWithoutStoringAnything() throws Exception {
+        Tenant company = registerCompany("Aperçu");
+        String path = "/api/v1/public/companies/" + company.slug() + "/cv-preview";
+
+        var filled = mvc.perform(multipart(path).file(new MockMultipartFile("cv", "cv.pdf", "application/pdf", cv())))
+                .andReturn().getResponse();
+
+        assertThat(filled.getStatus()).isEqualTo(200);
+        JsonNode preview = json.readTree(filled.getContentAsString());
+        assertThat(preview.path("firstName").asString()).isEqualTo("Nadia");
+        assertThat(preview.path("lastName").asString()).isEqualTo("Bennani");
+        assertThat(preview.propertyNames()).containsExactlyInAnyOrder("firstName", "lastName", "email", "phone", "city");
+        // Un fichier illisible donne un formulaire vide, un format refusé une erreur.
+        assertThat(mvc.perform(multipart(path).file(new MockMultipartFile("cv", "vide.pdf", "application/pdf", PDF)))
+                .andReturn().getResponse().getStatus()).isEqualTo(200);
+        assertThat(mvc.perform(multipart(path).file(new MockMultipartFile("cv", "x.txt", "text/plain", "bonjour".getBytes())))
+                .andReturn().getResponse().getStatus()).isEqualTo(400);
     }
 
     private String applyWith(Tenant company, byte[] file) throws Exception {

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Form, useLocation, useNavigation } from 'react-router';
-import { MAX_CV_BYTES, type toApplication } from '../lib/application';
+import { Form, useFetcher, useLocation, useNavigation } from 'react-router';
+import { AVAILABILITIES, MAX_CV_BYTES, prefill, type toApplication } from '../lib/application';
 import { messages, type Messages } from '../lib/i18n';
 import { withLang } from '../lib/links';
-import type { Company, Locale, Offer, Question } from '../lib/types';
+import type { Company, CvPreview, Locale, Offer, Question } from '../lib/types';
 
 export type ApplyResult =
   | { ok: true; email: string }
@@ -26,6 +26,18 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
   const feedback = useRef<HTMLDivElement>(null);
   const [fileName, setFileName] = useState<string>();
   const [fileError, setFileError] = useState<string>();
+  const form = useRef<HTMLFormElement>(null);
+  const reader = useFetcher<CvPreview>();
+  const [filled, setFilled] = useState(0);
+  const reading = reader.state !== 'idle';
+
+  useEffect(() => {
+    const preview = reader.data;
+    if (preview && form.current) {
+      const inputs = form.current.elements;
+      setFilled(prefill((name) => inputs.namedItem(name) as HTMLInputElement | null, preview));
+    }
+  }, [reader.data]);
 
   useEffect(() => {
     if (result) {
@@ -47,6 +59,15 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
 
   const values = result?.values;
   const invalid = new Set(result?.fields);
+  const currency = offer.salary?.currency ?? 'MAD';
+  const salaryPeriod = offer.salary?.period === 'YEAR' ? t.perYear : t.perMonth;
+
+  const readCv = (file: File) => {
+    const body = new FormData();
+    body.set('cv', file);
+    setFilled(0);
+    reader.submit(body, { method: 'post', action: `${base}/lire-cv`, encType: 'multipart/form-data' });
+  };
 
   return (
     <>
@@ -64,6 +85,9 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
         preventScrollReset
         aria-labelledby="apply-title"
         className="apply-form"
+        ref={form}
+        // Un champ retouché n'est plus une proposition : la prochaine lecture le laissera.
+        onInput={(event) => delete (event.target as HTMLElement).dataset.prefilled}
       >
         <div className="file-field">
           <label className="file-drop">
@@ -83,12 +107,18 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
                 } else {
                   setFileName(file?.name);
                   setFileError(undefined);
+                  if (file) {
+                    readCv(file);
+                  }
                 }
               }}
             />
           </label>
           {fileError && <p className="field-error">{fileError}</p>}
           {result && !fileName && <p className="field-error">{t.cvAgain}</p>}
+          <p className="file-note muted" role="status">
+            {reading ? t.cvReading : filled > 0 ? t.cvFilled : t.cvPrivacy}
+          </p>
         </div>
 
         <div className="row">
@@ -104,6 +134,24 @@ export function ApplyForm({ offer, company, locale, base, result }: Props) {
             defaultValue={values?.phone} invalid={invalid} dir="ltr" />
           <Field t={t} name="city" label={t.city} autoComplete="address-level2" maxLength={80} optional
             defaultValue={values?.city} invalid={invalid} />
+        </div>
+        <div className="row">
+          <Field t={t} name="expectedSalary" type="number" inputMode="numeric" min={0} max={10_000_000} optional
+            label={t.expectedSalary(currency, salaryPeriod)} defaultValue={values?.expectedSalary} invalid={invalid}
+            dir="ltr" />
+          <label className="field">
+            <span>
+              {t.availability} <span className="muted">({t.optional})</span>
+            </span>
+            <select name="availability" defaultValue={values?.availability ?? ''}>
+              <option value="">{t.choose}</option>
+              {AVAILABILITIES.map((value) => (
+                <option key={value} value={value}>
+                  {t.availabilities[value]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         {offer.questions.length > 0 && (

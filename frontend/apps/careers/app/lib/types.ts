@@ -76,6 +76,11 @@ export interface Tracking {
   locale: Locale;
 }
 
+export type Availability = 'IMMEDIATE' | 'ONE_MONTH' | 'THREE_MONTHS' | 'LATER';
+
+/** Ce que la lecture du CV propose pour le formulaire. */
+export type CvPreview = Partial<Record<'firstName' | 'lastName' | 'email' | 'phone' | 'city', string | null>>;
+
 export interface Problem {
   code?: string;
   errors?: { field: string; code: string; message: string }[];

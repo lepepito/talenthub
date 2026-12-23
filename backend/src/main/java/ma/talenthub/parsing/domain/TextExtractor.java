@@ -42,32 +42,37 @@ class TextExtractor {
     }
 
     Extracted extract(DocumentType type, byte[] content) throws Exception {
+        return extract(type, content, MAX_PAGES);
+    }
+
+    /** @param pages nombre de pages lues d'un PDF ; l'aperçu du formulaire n'a besoin que de la première */
+    Extracted extract(DocumentType type, byte[] content, int pages) throws Exception {
         return switch (type) {
-            case PDF -> pdf(content);
+            case PDF -> pdf(content, pages);
             case DOCX -> new Extracted(clean(tika(new OOXMLParser(), content, new ParseContext())), Method.TEXT);
             case PNG, JPEG -> new Extracted(clean(ocr.read(content)), Method.OCR);
         };
     }
 
-    private Extracted pdf(byte[] content) throws Exception {
+    private Extracted pdf(byte[] content, int pages) throws Exception {
         PDFParserConfig config = new PDFParserConfig();
         // L'ordre du fichier garde les colonnes séparées, contrairement au tri par position.
         config.setSortByPosition(false);
-        config.setMaxPages(MAX_PAGES);
+        config.setMaxPages(pages);
         ParseContext context = new ParseContext();
         context.set(PDFParserConfig.class, config);
         String text = clean(tika(new PDFParser(), content, context));
         if (text.codePoints().filter(Character::isLetter).count() >= MIN_LETTERS) {
             return new Extracted(text, Method.TEXT);
         }
-        return new Extracted(clean(String.join("\n", scan(content))), Method.OCR);
+        return new Extracted(clean(String.join("\n", scan(content, pages))), Method.OCR);
     }
 
-    private List<String> scan(byte[] content) throws IOException, InterruptedException {
+    private List<String> scan(byte[] content, int limit) throws IOException, InterruptedException {
         List<String> pages = new ArrayList<>();
         try (PDDocument document = Loader.loadPDF(content)) {
             PDFRenderer renderer = new PDFRenderer(document);
-            for (int page = 0; page < Math.min(document.getNumberOfPages(), MAX_PAGES); page++) {
+            for (int page = 0; page < Math.min(document.getNumberOfPages(), limit); page++) {
                 var box = document.getPage(page).getCropBox();
                 // 200 points par pouce, sans dépasser 3000 pixels de large (pages de taille anormale).
                 float scale = Math.min(200f / 72, 3000f / Math.max(box.getWidth(), 1));

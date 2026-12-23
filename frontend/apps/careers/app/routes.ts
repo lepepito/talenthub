@@ -5,11 +5,13 @@ export default [
   index('routes/company.tsx', { id: 'company-on-domain' }),
   route('offres/:offer', 'routes/offer.tsx', { id: 'offer-on-domain' }),
   route('sitemap.xml', 'routes/sitemap.ts', { id: 'sitemap-on-domain' }),
+  route('lire-cv', 'routes/cv-preview.ts', { id: 'cv-preview-on-domain' }),
   route('robots.txt', 'routes/robots.ts'),
   route('suivi/:token', 'routes/tracking.tsx'),
   route('logo/:company', 'routes/logo.ts'),
   route(':company', 'routes/company.tsx', { id: 'company' }),
   route(':company/offres/:offer', 'routes/offer.tsx', { id: 'offer' }),
+  route(':company/lire-cv', 'routes/cv-preview.ts', { id: 'cv-preview' }),
   route(':company/sitemap.xml', 'routes/sitemap.ts', { id: 'sitemap' }),
   route('*', 'routes/not-found.tsx'),
 ] satisfies RouteConfig;

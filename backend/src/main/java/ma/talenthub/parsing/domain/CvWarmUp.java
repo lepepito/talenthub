@@ -17,11 +17,11 @@ import org.springframework.stereotype.Component;
 
 /**
  * La première lecture d'un PDF indexe les polices du système et charge les analyseurs : plus de
- * quinze secondes. Elle est faite au démarrage du worker, sur un document vide de sens, pour que
- * le premier vrai CV respecte le délai d'analyse (moins de 10 s).
+ * quinze secondes. Elle est faite au démarrage (worker, et API pour le pré-remplissage), sur un
+ * document vide de sens, pour que le premier vrai CV respecte le délai d'analyse (moins de 10 s).
  */
 @Component
-@Profile("worker")
+@Profile({"api", "worker"})
 class CvWarmUp {
 
     private static final Logger log = LoggerFactory.getLogger(CvWarmUp.class);

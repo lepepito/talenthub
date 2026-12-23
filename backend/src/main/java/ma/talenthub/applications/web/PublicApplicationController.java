@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Duration;
-import java.util.Set;
 import ma.talenthub.applications.domain.ApplicationRequest;
 import ma.talenthub.applications.domain.ApplyService;
 import ma.talenthub.applications.domain.TrackingLinks;
@@ -33,9 +32,6 @@ import org.springframework.web.multipart.MultipartFile;
 @Profile("api")
 @Tag(name = "Site carrière")
 class PublicApplicationController {
-
-    private static final Set<DocumentType> CV_TYPES =
-            Set.of(DocumentType.PDF, DocumentType.DOCX, DocumentType.PNG, DocumentType.JPEG);
 
     private final CompanyDirectory companies;
     private final ApplyService applications;
@@ -73,7 +69,7 @@ class PublicApplicationController {
         CompanyView company = companies.findBySlug(slug)
                 .orElseThrow(() -> ApiException.notFound("company.not_found", "Entreprise introuvable"));
         // Contrôle du fichier avant la transaction : l'antivirus peut prendre quelques secondes.
-        Uploads.Upload upload = uploads.check(cv, CV_TYPES);
+        Uploads.Upload upload = uploads.check(cv, DocumentType.CV_TYPES);
         tenantScope.run(company.id(), () -> applications.apply(company, offerSlug, request, upload));
     }
 

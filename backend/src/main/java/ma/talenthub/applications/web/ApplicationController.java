@@ -11,7 +11,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import ma.talenthub.applications.ApplicationSource;
 import ma.talenthub.applications.Availability;
@@ -43,9 +42,6 @@ import org.springframework.web.multipart.MultipartFile;
 class ApplicationController {
 
     private static final String WRITE = "hasAnyRole('COMPANY_ADMIN', 'RECRUITER')";
-
-    private static final Set<DocumentType> CV_TYPES =
-            Set.of(DocumentType.PDF, DocumentType.DOCX, DocumentType.PNG, DocumentType.JPEG);
 
     record MoveRequest(@NotEmpty @Size(max = 500) List<@NotNull UUID> ids, @NotNull UUID stageId) {
     }
@@ -101,7 +97,7 @@ class ApplicationController {
     @PreAuthorize(WRITE)
     Created add(@PathVariable UUID offerId, @Valid @RequestPart("application") ManualRequest request,
             @RequestPart(name = "cv", required = false) MultipartFile cv, CurrentUser current) {
-        Uploads.Upload upload = cv == null || cv.isEmpty() ? null : uploads.check(cv, CV_TYPES);
+        Uploads.Upload upload = cv == null || cv.isEmpty() ? null : uploads.check(cv, DocumentType.CV_TYPES);
         var contact = new CandidateContact(request.firstName(), request.lastName(), request.email(), request.phone(),
                 request.city(), request.locale());
         return new Created(applications.addManually(offerId, new ApplicationService.ManualApplication(contact,

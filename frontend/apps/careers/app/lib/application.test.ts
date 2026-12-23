@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toApplication } from './application';
+import { prefill, toApplication } from './application';
 import { theme, contrast } from './theme';
 
 describe('toApplication', () => {
@@ -22,6 +22,39 @@ describe('toApplication', () => {
       source: 'linkedin',
       locale: 'fr',
     });
+  });
+});
+
+describe('toApplication, champs facultatifs', () => {
+  it('lit le salaire souhaité et la disponibilité, et écarte les valeurs inconnues', () => {
+    const form = new FormData();
+    form.set('expectedSalary', '9500');
+    form.set('availability', 'ONE_MONTH');
+    expect(toApplication(form, [], 'fr', null)).toMatchObject({ expectedSalary: 9500, availability: 'ONE_MONTH' });
+
+    form.set('expectedSalary', 'beaucoup');
+    form.set('availability', 'DEMAIN');
+    const rejected = toApplication(form, [], 'fr', null);
+    expect(rejected.expectedSalary).toBeUndefined();
+    expect(rejected.availability).toBeUndefined();
+  });
+});
+
+describe('prefill', () => {
+  it('remplit les champs vides sans toucher à ce que le candidat a saisi', () => {
+    const fields: Record<string, { value: string; dataset: DOMStringMap }> = {
+      firstName: { value: '', dataset: {} },
+      lastName: { value: 'Saisi à la main', dataset: {} },
+      city: { value: 'Ancien CV', dataset: { prefilled: '' } },
+    };
+
+    const filled = prefill((name) => fields[name] ?? null, { firstName: 'Salma', lastName: 'Bennani', city: null });
+
+    expect(filled).toBe(1);
+    expect(fields.firstName).toEqual({ value: 'Salma', dataset: { prefilled: '' } });
+    expect(fields.lastName!.value).toBe('Saisi à la main');
+    // La proposition du CV précédent ne reste pas si le nouveau n'en a pas.
+    expect(fields.city).toEqual({ value: '', dataset: {} });
   });
 });
 

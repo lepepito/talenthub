@@ -2,6 +2,7 @@ package ma.talenthub.shared.upload;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
+import java.util.Set;
 
 /** Types de fichiers acceptés, reconnus à leur contenu et non à leur extension ni au type annoncé. */
 public enum DocumentType {
@@ -9,6 +10,9 @@ public enum DocumentType {
     DOCX("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"),
     PNG("image/png", "png"),
     JPEG("image/jpeg", "jpg");
+
+    /** Un CV : document ou photo. */
+    public static final Set<DocumentType> CV_TYPES = Set.of(PDF, DOCX, PNG, JPEG);
 
     private final String mimeType;
     private final String extension;

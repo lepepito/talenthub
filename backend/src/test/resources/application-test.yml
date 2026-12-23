@@ -10,6 +10,7 @@ talenthub:
     login-per-email-per-minute: 5
     registrations-per-ip-per-hour: 10000
     applications-per-ip-per-hour: 10000
+    cv-previews-per-ip-per-hour: 10000
   jobs:
     sweep-interval: 2s
 logging:

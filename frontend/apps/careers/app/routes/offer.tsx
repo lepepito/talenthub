@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
-import { data, Link } from 'react-router';
+import { data, Link, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { ApplyForm, type ApplyResult } from '../components/ApplyForm';
 import { SiteHeader } from '../components/SiteHeader';
 import { callApi, getJson } from '../lib/api.server';
@@ -80,6 +80,11 @@ export function meta({ loaderData }: Route.MetaArgs) {
     defaultLocale: company.defaultLocale,
     image: logo ? `${origin}${logo}` : null,
   });
+}
+
+/** La lecture du CV ne change rien à la page : inutile de la recharger. */
+export function shouldRevalidate({ formAction, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  return formAction?.endsWith('/lire-cv') ? false : defaultShouldRevalidate;
 }
 
 export default function OfferPage({ loaderData, actionData }: Route.ComponentProps) {

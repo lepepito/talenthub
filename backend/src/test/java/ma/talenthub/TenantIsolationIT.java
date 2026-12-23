@@ -49,6 +49,7 @@ class TenantIsolationIT extends IntegrationTest {
      */
     private static final Set<String> SIGNED_OR_PUBLIC = Set.of(
             "POST /api/v1/public/companies/{company}/offers/{offer}/applications",
+            "POST /api/v1/public/companies/{company}/cv-preview",
             "GET /api/v1/public/tracking/{token}", "POST /api/v1/public/tracking/{token}/withdraw",
             "GET /api/v1/public/files/{token}");
 
