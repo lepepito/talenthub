@@ -68,7 +68,7 @@ class CvAnalysisIT extends IntegrationTest {
         JsonNode explained = send(company, get(score), null, 200);
 
         assertThat(explained.path("score").asInt()).isEqualTo(100);
-        assertThat(explained.path("modelVersion").asInt()).isEqualTo(2);
+        assertThat(explained.path("modelVersion").asInt()).isEqualTo(3);
         assertThat(explained.path("criteria").findValuesAsString("key")).contains("skill:java", "title");
         assertThat(send(company, get(offerApplications), null, 200).path("applications").path(0).path("score").asInt())
                 .isEqualTo(100);

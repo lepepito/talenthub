@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Form, useFetcher, useLocation, useNavigation } from 'react-router';
-import { AVAILABILITIES, MAX_CV_BYTES, prefill, type toApplication } from '../lib/application';
+import { AGE_RANGES, AVAILABILITIES, GENDERS, MAX_CV_BYTES, prefill, type toApplication } from '../lib/application';
 import { messages, type Messages } from '../lib/i18n';
 import { withLang } from '../lib/links';
 import type { Company, CvPreview, Locale, Offer, Profile, Question } from '../lib/types';
@@ -182,6 +182,39 @@ export function ApplyForm({ offer, company, locale, base, result, profile }: Pro
             <textarea name="coverLetter" rows={5} maxLength={5000} defaultValue={values?.coverLetter} dir="auto" />
           </label>
         </details>
+
+        {company.equityQuestionnaire && (
+          <details className="message" open={Boolean(values?.gender ?? values?.ageRange)}>
+            <summary>
+              {t.equity.title} <span className="muted">({t.optional})</span>
+            </summary>
+            <p className="muted">{t.equity.intro(company.name)}</p>
+            <div className="row">
+              <label className="field">
+                <span>{t.equity.gender}</span>
+                <select name="gender" defaultValue={values?.gender ?? ''}>
+                  <option value="">{t.equity.noAnswer}</option>
+                  {GENDERS.map((value) => (
+                    <option key={value} value={value}>
+                      {t.equity.genders[value]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>{t.equity.ageRange}</span>
+                <select name="ageRange" defaultValue={values?.ageRange ?? ''}>
+                  <option value="">{t.equity.noAnswer}</option>
+                  {AGE_RANGES.map((value) => (
+                    <option key={value} value={value}>
+                      {t.equity.ageRanges[value]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
+        )}
 
         {/* Champ invisible : seuls les robots le remplissent. */}
         <div className="trap" aria-hidden="true">

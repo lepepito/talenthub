@@ -38,6 +38,7 @@ public class Company {
     private Map<String, String> careerTranslations = new LinkedHashMap<>();
     private String logoKey;
     private String logoType;
+    private boolean equityQuestionnaire;
     private Instant createdAt;
     @Version
     private Long version;
@@ -60,7 +61,7 @@ public class Company {
 
     public void update(String name, String defaultLocale, String timezone, String brandColor, String careerDomain,
             String careerIntro, int retentionMonths, List<String> careerLocales,
-            Map<String, String> careerTranslations) {
+            Map<String, String> careerTranslations, boolean equityQuestionnaire) {
         this.name = name;
         this.defaultLocale = defaultLocale;
         this.timezone = timezone;
@@ -70,6 +71,7 @@ public class Company {
         this.retentionMonths = retentionMonths;
         this.careerLocales = careerLocales.isEmpty() ? null : String.join(",", careerLocales);
         this.careerTranslations = new LinkedHashMap<>(careerTranslations);
+        this.equityQuestionnaire = equityQuestionnaire;
     }
 
     public void setLogo(String logoKey, String logoType) {
@@ -84,7 +86,7 @@ public class Company {
     public CompanyView toView() {
         return new CompanyView(id, name, slug, type, defaultLocale, timezone, brandColor, careerDomain, careerIntro,
                 retentionMonths, careerLocales == null ? List.of() : List.of(careerLocales.split(",")),
-                Map.copyOf(careerTranslations), logoType, version == null ? 0 : version);
+                Map.copyOf(careerTranslations), logoType, equityQuestionnaire, version == null ? 0 : version);
     }
 
     public UUID getId() {

@@ -10,7 +10,12 @@ export interface Company {
   logoUrl: string | null;
   careerDomain: string | null;
   retentionMonths: number;
+  /** Le formulaire propose le questionnaire d'équité, facultatif. */
+  equityQuestionnaire: boolean;
 }
+
+export type Gender = 'FEMALE' | 'MALE';
+export type AgeRange = 'UNDER_25' | 'FROM_25' | 'FROM_35' | 'FROM_45';
 
 export type WorkMode = 'ONSITE' | 'HYBRID' | 'REMOTE';
 export type ContractType = 'CDI' | 'CDD' | 'INTERNSHIP' | 'APPRENTICESHIP' | 'ANAPEC' | 'FREELANCE';

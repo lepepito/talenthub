@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import ma.talenthub.offers.EducationLevel;
 import ma.talenthub.offers.LanguageLevel;
 import ma.talenthub.parsing.CvProfile;
+import ma.talenthub.parsing.Gendered;
 import ma.talenthub.parsing.Referential;
 import ma.talenthub.parsing.TextFolding;
 import org.springframework.stereotype.Component;
@@ -25,7 +26,7 @@ import org.springframework.stereotype.Component;
 class CvParser {
 
     /** À incrémenter quand les règles changent : les anciennes analyses restent identifiables. */
-    static final int VERSION = 2;
+    static final int VERSION = 3;
 
     private static final Pattern INTERNSHIP = Pattern.compile(
             "(?<![\\p{L}])(?:stage|stagiaire|intern|internship|pfe|pfa|projet de fin|تدريب|متدرب)(?![\\p{L}])");
@@ -297,8 +298,9 @@ class CvParser {
     }
 
     private static EducationLevel levelOf(String folded) {
+        String neutral = Gendered.neutral(folded);
         return LEVELS.entrySet().stream()
-                .filter(e -> e.getValue().matcher(folded).find())
+                .filter(e -> e.getValue().matcher(neutral).find())
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElse(null);
@@ -400,8 +402,9 @@ class CvParser {
     }
 
     private static LanguageLevel proficiencyOf(String folded) {
+        String neutral = Gendered.neutral(folded);
         return PROFICIENCY.entrySet().stream()
-                .filter(e -> e.getValue().matcher(folded).find())
+                .filter(e -> e.getValue().matcher(neutral).find())
                 .map(Map.Entry::getKey)
                 .findFirst()
                 .orElse(null);

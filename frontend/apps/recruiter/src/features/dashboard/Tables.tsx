@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FunnelStep, RecruiterLoad, SourceRow, StageDelay } from '../../api/types';
-import { formatMoney, formatNumber } from '../../i18n/format';
+import { formatMoney, formatNumber, formatPercent } from '../../i18n/format';
 import { InlineBar } from './InlineBar';
 import { percent } from './period';
 
@@ -66,7 +66,7 @@ export function Funnel({ steps }: { steps: FunnelStep[] }) {
                 <Measured value={formatNumber(step.count, i18n.language)} share={step.count / max} />
               </TableCell>
               <TableCell align="right" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
-                {rate == null ? '' : `${rate} %`}
+                {rate == null ? '' : formatPercent(rate / 100, i18n.language)}
               </TableCell>
             </TableRow>
           );

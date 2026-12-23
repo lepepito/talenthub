@@ -41,6 +41,13 @@ describe('toApplication, champs facultatifs', () => {
 });
 
 describe('prefill', () => {
+  it('transmet le questionnaire facultatif, et seulement des réponses connues', () => {
+    const form = new FormData();
+    form.set('gender', 'FEMALE');
+    form.set('ageRange', '');
+    expect(toApplication(form, [], 'fr', null)).toMatchObject({ gender: 'FEMALE', ageRange: undefined });
+  });
+
   it('remplit les champs vides sans toucher à ce que le candidat a saisi', () => {
     const fields: Record<string, { value: string; dataset: DOMStringMap }> = {
       firstName: { value: '', dataset: {} },

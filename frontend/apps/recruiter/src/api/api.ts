@@ -30,6 +30,7 @@ import type {
   CvCorrection,
   Dashboard,
   DashboardQuery,
+  EquityReport,
   Decision,
   DecisionOutcome,
   DuplicateProfile,
@@ -184,6 +185,10 @@ export const api = createApi({
     }),
     dashboard: build.query<Dashboard, DashboardQuery>({
       query: (params) => ({ url: '/dashboard', params }),
+      providesTags: ['Dashboard'],
+    }),
+    equity: build.query<EquityReport, { offerId?: string }>({
+      query: (params) => ({ url: '/equity', params }),
       providesTags: ['Dashboard'],
     }),
     expenses: build.query<Expense[], { from: string; to: string; offerId?: string }>({
@@ -1043,6 +1048,7 @@ export const {
   useConnectCalendarMutation,
   useDisconnectCalendarMutation,
   useDashboardQuery,
+  useEquityQuery,
   useExpensesQuery,
   useCreateExpenseMutation,
   useDeleteExpenseMutation,

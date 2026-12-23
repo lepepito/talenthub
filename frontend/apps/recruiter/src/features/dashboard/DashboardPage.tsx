@@ -2,6 +2,8 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
@@ -14,6 +16,7 @@ import { formatDate } from '../../i18n/format';
 import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
 import { ActivityChart } from './ActivityChart';
+import { EquityView } from './EquityView';
 import { Expenses } from './Expenses';
 import { Kpis } from './Kpis';
 import { PERIODS, periodRange } from './period';
@@ -27,11 +30,13 @@ export function DashboardPage() {
   const [params, setParams] = useSearchParams();
   const period = PERIODS.find((p) => p === params.get('periode')) ?? '90';
   const offerId = params.get('offre') ?? undefined;
+  const admin = useAppSelector((s) => s.auth.user?.role === 'COMPANY_ADMIN');
+  const equity = admin && params.get('vue') === 'equite';
 
   const { data: offers } = useOffersQuery({ page: 0, size: 100 });
   const { data, isFetching, error } = useDashboardQuery(
     { ...periodRange(period, timeZone), ...(offerId && { offerId }) },
-    { refetchOnMountOrArgChange: true },
+    { refetchOnMountOrArgChange: true, skip: equity },
   );
 
   const update = (name: string, value: string) =>
@@ -49,22 +54,35 @@ export function DashboardPage() {
       <PageHeader
         title={t('dashboard.title')}
         description={
-          data &&
-          t(manager ? 'dashboard.introManager' : 'dashboard.intro', {
-            from: formatDate(data.from, i18n.language),
-            to: formatDate(data.to, i18n.language),
-          })
+          data && !equity
+            ? t(manager ? 'dashboard.introManager' : 'dashboard.intro', {
+                from: formatDate(data.from, i18n.language),
+                to: formatDate(data.to, i18n.language),
+              })
+            : undefined
         }
       />
+      {admin && (
+        <Tabs
+          value={equity ? 'equity' : 'activity'}
+          onChange={(_, value: string) => update('vue', value === 'equity' ? 'equite' : '')}
+          aria-label={t('dashboard.views.label')}
+          sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+        >
+          <Tab value="activity" label={t('dashboard.views.activity')} />
+          <Tab value="equity" label={t('dashboard.views.equity')} />
+        </Tabs>
+      )}
       {/* Une seule rangée de filtres, qui porte sur toute la page. */}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center', mb: 2 }}>
         <ToggleButtonGroup
           exclusive
           size="small"
           value={period}
+          // Le contrôle d'équité porte sur toutes les candidatures, pour ne pas découper de petits groupes.
+          sx={{ display: equity ? 'none' : undefined, bgcolor: 'background.paper' }}
           onChange={(_, value: string | null) => value && update('periode', value === '90' ? '' : value)}
           aria-label={t('dashboard.period')}
-          sx={{ bgcolor: 'background.paper' }}
         >
           {PERIODS.map((p) => (
             <ToggleButton key={p} value={p} sx={{ px: 2, textTransform: 'none' }}>
@@ -88,10 +106,14 @@ export function DashboardPage() {
           ))}
         </TextField>
       </Box>
-      <Box sx={{ height: 4, mb: 1 }}>{isFetching && <LinearProgress aria-label={t('common.loading')} />}</Box>
-      {error && <Alert severity="error">{errorMessage(error, t)}</Alert>}
+      {equity ? (
+        <EquityView offerId={offers?.items.some((o) => o.id === offerId) ? offerId : undefined} />
+      ) : (
+        <Box sx={{ height: 4, mb: 1 }}>{isFetching && <LinearProgress aria-label={t('common.loading')} />}</Box>
+      )}
+      {!equity && error && <Alert severity="error">{errorMessage(error, t)}</Alert>}
 
-      {data && !error && (
+      {data && !error && !equity && (
         <Box sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 150ms' }}>
           <Box sx={{ mb: 3 }}>
             <Kpis kpis={data.kpis} previous={data.previous} costs={!manager} />

@@ -25,6 +25,7 @@ venir dans « Entreprise » et peut la lancer à la main.
 | Détail du score, adresse réseau du consentement | |
 | Notes d'équipe et pièces jointes, étiquettes, viviers, relances | |
 | Réponses aux tests, commentaires de correction | Les tests passés : dates, état, note chiffrée |
+| Réponses au questionnaire d'équité | |
 
 Les statistiques ne changent pas : un test rejoue la purge à une date simulée et compare les
 compteurs avant et après (`PrivacyIT`).

@@ -40,7 +40,8 @@ class CompanyController {
             @Size(max = 190) @Pattern(regexp = "^$|^(?=.{4,190}$)([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,}$") String careerDomain,
             @Size(max = 2000) String careerIntro, @Min(1) @Max(60) int retentionMonths,
             @Size(max = 3) List<@Pattern(regexp = "fr|ar|en") String> careerLocales,
-            @Size(max = 3) Map<@Pattern(regexp = "fr|ar|en") String, @Size(max = 2000) String> careerTranslations) {
+            @Size(max = 3) Map<@Pattern(regexp = "fr|ar|en") String, @Size(max = 2000) String> careerTranslations,
+            Boolean equityQuestionnaire) {
     }
 
     record Site(String url) {
@@ -75,7 +76,8 @@ class CompanyController {
     CompanyView update(@Valid @RequestBody UpdateCompanyRequest request) {
         return companies.update(new CompanyService.UpdateCompany(request.name(), request.defaultLocale(),
                 request.timezone(), request.brandColor(), request.careerDomain(), request.careerIntro(),
-                request.retentionMonths(), request.careerLocales(), request.careerTranslations()));
+                request.retentionMonths(), request.careerLocales(), request.careerTranslations(),
+                request.equityQuestionnaire()));
     }
 
     @PutMapping(path = "/company/logo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

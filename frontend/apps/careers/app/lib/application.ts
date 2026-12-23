@@ -1,8 +1,10 @@
-import type { Availability, CvPreview, Locale, Question } from './types';
+import type { AgeRange, Availability, CvPreview, Gender, Locale, Question } from './types';
 
 export const MAX_CV_BYTES = 10 * 1024 * 1024;
 
 export const AVAILABILITIES: Availability[] = ['IMMEDIATE', 'ONE_MONTH', 'THREE_MONTHS', 'LATER'];
+export const GENDERS: Gender[] = ['FEMALE', 'MALE'];
+export const AGE_RANGES: AgeRange[] = ['UNDER_25', 'FROM_25', 'FROM_35', 'FROM_45'];
 
 const PREFILLED = ['firstName', 'lastName', 'email', 'phone', 'city'] as const;
 
@@ -51,6 +53,8 @@ export function toApplication(form: FormData, questions: Pick<Question, 'id'>[],
     city: text('city'),
     expectedSalary: salary && Number(salary) >= 0 ? Math.round(Number(salary)) : undefined,
     availability: AVAILABILITIES.find((value) => value === text('availability')),
+    gender: GENDERS.find((value) => value === text('gender')),
+    ageRange: AGE_RANGES.find((value) => value === text('ageRange')),
     coverLetter: text('coverLetter'),
     answers,
     consent: form.get('consent') === 'on',

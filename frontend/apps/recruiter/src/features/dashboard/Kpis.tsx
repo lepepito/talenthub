@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DashboardKpis } from '../../api/types';
-import { formatDelta, formatMoney, formatNumber } from '../../i18n/format';
+import { formatDelta, formatMoney, formatNumber, formatPercent } from '../../i18n/format';
 import { Highlight } from '../../ui/Highlight';
 import { percent, TARGET_DAYS, TARGET_TOP_THIRD } from './period';
 
@@ -50,7 +50,7 @@ export function Kpis({ kpis, previous, costs }: { kpis: DashboardKpis; previous:
       />
       <Tile
         label={t('dashboard.kpis.topThird')}
-        value={topThird == null ? '—' : `${topThird} %`}
+        value={topThird == null ? '—' : formatPercent(topThird / 100, i18n.language)}
         note={
           topThird == null
             ? t('dashboard.kpis.topThirdNone')

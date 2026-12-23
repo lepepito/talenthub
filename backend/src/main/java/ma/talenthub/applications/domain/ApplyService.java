@@ -19,6 +19,7 @@ import ma.talenthub.candidates.DocumentKind;
 import ma.talenthub.candidates.DocumentView;
 import ma.talenthub.compliance.ConsentPurpose;
 import ma.talenthub.compliance.Consents;
+import ma.talenthub.compliance.SelfDeclarations;
 import ma.talenthub.identity.CompanyView;
 import ma.talenthub.identity.IntegrationClient;
 import ma.talenthub.messaging.Messaging;
@@ -42,6 +43,7 @@ public class ApplyService {
     private final OfferCatalog offers;
     private final Candidates candidates;
     private final Consents consents;
+    private final SelfDeclarations declarations;
     private final PipelineService pipeline;
     private final JobApplicationRepository applications;
     private final ApplicationEventRepository events;
@@ -51,12 +53,14 @@ public class ApplyService {
     private final Quotas quotas;
     private final Clock clock;
 
-    ApplyService(OfferCatalog offers, Candidates candidates, Consents consents, PipelineService pipeline,
+    ApplyService(OfferCatalog offers, Candidates candidates, Consents consents, SelfDeclarations declarations,
+            PipelineService pipeline,
             JobApplicationRepository applications, ApplicationEventRepository events, ApplicationNotifier notifier,
             ApplicationEventPublisher publisher, AuditTrail audit, Quotas quotas, Clock clock) {
         this.offers = offers;
         this.candidates = candidates;
         this.consents = consents;
+        this.declarations = declarations;
         this.pipeline = pipeline;
         this.applications = applications;
         this.events = events;
@@ -138,6 +142,10 @@ public class ApplyService {
         consents.grant(candidate.id(), application.getId(), ConsentPurpose.APPLICATION, locale);
         if (request.talentPool() && origin.byCandidate()) {
             consents.grant(candidate.id(), application.getId(), ConsentPurpose.TALENT_POOL, locale);
+        }
+        if (company.equityQuestionnaire() && origin.byCandidate()) {
+            declarations.record(application.getId(),
+                    new SelfDeclarations.Declaration(request.gender(), request.ageRange()));
         }
         notifier.notify(Messaging.APPLICATION_RECEIVED, application, candidate, offer, null, null);
         advanceAutomatically(application, candidate, offer, stages);

@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
 class ScoringModel {
 
     /** À incrémenter à chaque changement de règle ou de poids : chaque score garde sa version. */
-    static final int VERSION = 2;
+    static final int VERSION = 3;
 
     private static final int EXPERIENCE_WEIGHT = 4;
     private static final int EDUCATION_WEIGHT = 3;

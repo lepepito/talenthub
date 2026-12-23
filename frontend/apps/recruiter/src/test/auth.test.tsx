@@ -31,6 +31,7 @@ const session: Session = {
     careerLocales: [],
     careerTranslations: {},
     logoType: null,
+    equityQuestionnaire: false,
     version: 0,
   },
 };

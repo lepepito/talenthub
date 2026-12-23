@@ -26,7 +26,7 @@ public class CompanyService implements CompanyDirectory {
 
     public record UpdateCompany(String name, String defaultLocale, String timezone, String brandColor,
             String careerDomain, String careerIntro, int retentionMonths, List<String> careerLocales,
-            Map<String, String> careerTranslations) {
+            Map<String, String> careerTranslations, Boolean equityQuestionnaire) {
     }
 
     private final CompanyRepository companies;
@@ -132,10 +132,14 @@ public class CompanyService implements CompanyDirectory {
             });
         }
         company.update(command.name().strip(), command.defaultLocale(), command.timezone(), command.brandColor(),
-                domain, command.careerIntro(), command.retentionMonths(), locales, translations);
+                domain, command.careerIntro(), command.retentionMonths(), locales, translations,
+                command.equityQuestionnaire() == null
+                        ? company.toView().equityQuestionnaire()
+                        : command.equityQuestionnaire());
         companies.flush();
         audit.record("company.updated", "company", company.getId(),
-                Map.of("retentionMonths", command.retentionMonths()));
+                Map.of("retentionMonths", command.retentionMonths(),
+                        "equityQuestionnaire", company.toView().equityQuestionnaire()));
         return company.toView();
     }
 }

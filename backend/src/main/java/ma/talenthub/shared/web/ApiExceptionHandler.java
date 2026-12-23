@@ -39,7 +39,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ProblemDetail> handleApi(ApiException exception) {
-        return problem(exception.status(), exception.code(), exception.getMessage());
+        ResponseEntity<ProblemDetail> response = problem(exception.status(), exception.code(), exception.getMessage());
+        if (!exception.params().isEmpty()) {
+            response.getBody().setProperty("params", exception.params());
+        }
+        return response;
     }
 
     @Override

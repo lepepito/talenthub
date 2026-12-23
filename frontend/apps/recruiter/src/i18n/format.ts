@@ -45,6 +45,11 @@ export function formatNumber(value: number, language: string): string {
   return new Intl.NumberFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', { maximumFractionDigits: 1 }).format(value);
 }
 
+/** « 63 % » en français, « 63% » en arabe et en anglais ; la part est entre 0 et 1. */
+export function formatPercent(share: number, language: string): string {
+  return new Intl.NumberFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', { style: 'percent' }).format(share);
+}
+
 /** « janv. 2024 » à partir de « 2024-01 ». */
 export function formatMonth(value: string, language: string): string {
   return new Intl.DateTimeFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', {

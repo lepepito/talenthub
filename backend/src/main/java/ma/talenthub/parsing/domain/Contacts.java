@@ -9,6 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import ma.talenthub.parsing.Cities;
+import ma.talenthub.parsing.Gendered;
 import ma.talenthub.parsing.Referential;
 import ma.talenthub.parsing.TextFolding;
 
@@ -57,7 +58,10 @@ final class Contacts {
                 .filter(l -> l.kind() == Sections.Kind.HEADER || l.kind() == Sections.Kind.OTHER)
                 .toList());
         preferred.addAll(lines.stream().limit(25).toList());
-        return preferred.stream().map(l -> Cities.find(l.folded())).flatMap(Optional::stream).findFirst();
+        return preferred.stream()
+                .map(l -> Cities.find(CivilStatus.withoutBirthPlace(l.folded())))
+                .flatMap(Optional::stream)
+                .findFirst();
     }
 
     /**
@@ -105,7 +109,7 @@ final class Contacts {
             return Optional.empty();
         }
         String folded = TextFolding.fold(line);
-        if (NOT_A_NAME.matcher(folded).find() || Cities.isCity(folded)) {
+        if (NOT_A_NAME.matcher(Gendered.neutral(folded)).find() || Cities.isCity(folded)) {
             return Optional.empty();
         }
         String[] words = line.split("\\s+");

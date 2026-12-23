@@ -31,7 +31,8 @@ import org.springframework.web.bind.annotation.RestController;
 class PublicCareersController {
 
     record PublicCompany(String name, String slug, String brandColor, String intro, String defaultLocale,
-            List<String> locales, String logoUrl, String careerDomain, int retentionMonths) {
+            List<String> locales, String logoUrl, String careerDomain, int retentionMonths,
+            boolean equityQuestionnaire) {
     }
 
     private final CompanyDirectory companies;
@@ -103,7 +104,8 @@ class PublicCareersController {
                 ? "/api/v1/public/companies/" + company.slug() + "/logo?v=" + company.version()
                 : null;
         return new PublicCompany(company.name(), company.slug(), company.brandColor(), intro, company.defaultLocale(),
-                List.copyOf(locales), logoUrl, company.careerDomain(), company.retentionMonths());
+                List.copyOf(locales), logoUrl, company.careerDomain(), company.retentionMonths(),
+                company.equityQuestionnaire());
     }
 
     private static List<String> offerLanguages(OfferView offer) {

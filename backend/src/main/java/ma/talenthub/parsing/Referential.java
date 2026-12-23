@@ -82,7 +82,9 @@ public class Referential {
                     s.exclude().stream().map(e -> words(List.of(e), false)).toList());
         }).toList();
         roles = load(json, "referential/jobs.json", new TypeReference<List<Role>>() {
-        }).stream().map(r -> new CompiledRole(r, words(r.synonyms(), false))).toList();
+        }).stream().map(r -> new CompiledRole(r, words(r.synonyms().stream()
+                .map(s -> Gendered.neutral(TextFolding.fold(s)))
+                .toList(), false))).toList();
     }
 
     public List<Skill> skills() {
@@ -143,7 +145,7 @@ public class Referential {
 
     /** Métier désigné par un intitulé : le synonyme le plus long l'emporte. */
     public Optional<Role> role(String title) {
-        String folded = TextFolding.fold(title);
+        String folded = Gendered.neutral(TextFolding.fold(title));
         Role best = null;
         int length = 0;
         for (CompiledRole entry : roles) {
@@ -160,7 +162,7 @@ public class Referential {
 
     /** Tous les métiers cités dans un texte (les rubriques d'expérience d'un CV). */
     public Set<String> rolesIn(String text) {
-        String folded = TextFolding.fold(text);
+        String folded = Gendered.neutral(TextFolding.fold(text));
         return roles.stream()
                 .filter(r -> r.pattern().matcher(folded).find())
                 .map(r -> r.role().id())

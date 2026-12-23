@@ -1,4 +1,4 @@
-import type { Availability, ContractType, EducationLevel, Locale, PublicStatus, WorkMode } from './types';
+import type { AgeRange, Availability, ContractType, EducationLevel, Gender, Locale, PublicStatus, WorkMode } from './types';
 
 const arMonths = (months: number) =>
   months === 1 ? 'شهرا واحدا' : months === 2 ? 'شهرين' : months <= 10 ? `${months} أشهر` : `${months} شهرا`;
@@ -88,6 +88,21 @@ const fr = {
   consent: (company: string, months: number) =>
     `J'accepte que ${company} utilise ces informations pour étudier ma candidature. Elles sont conservées ${months} mois au plus.`,
   talentPool: 'Gardez mon profil pour de futurs postes.',
+  equity: {
+    title: 'Questionnaire d’équité',
+    intro: (company: string) =>
+      `Ces réponses servent à vérifier que chacun est traité équitablement chez ${company}. L'équipe de recrutement ne les voit pas sur votre candidature, elles ne comptent pas dans le score et ne sont présentées qu'en statistiques de groupe.`,
+    gender: 'Genre',
+    genders: { FEMALE: 'Femme', MALE: 'Homme' } as Record<Gender, string>,
+    ageRange: 'Tranche d’âge',
+    ageRanges: {
+      UNDER_25: 'Moins de 25 ans',
+      FROM_25: '25 à 34 ans',
+      FROM_35: '35 à 44 ans',
+      FROM_45: '45 ans et plus',
+    } as Record<AgeRange, string>,
+    noAnswer: 'Je préfère ne pas répondre',
+  },
   send: 'Envoyer ma candidature',
   sending: 'Envoi en cours…',
   sentTitle: 'Candidature envoyée',
@@ -437,6 +452,16 @@ const en: Messages = {
   consent: (company, months) =>
     `I agree that ${company} may use this information to assess my application. It is kept for ${months} months at most.`,
   talentPool: 'Keep my profile for future roles.',
+  equity: {
+    title: 'Fairness questionnaire',
+    intro: (company) =>
+      `These answers help check that ${company}'s selection treats everyone fairly. Recruiters don't see them on your application, they don't affect your score, and they only appear as group statistics.`,
+    gender: 'Gender',
+    genders: { FEMALE: 'Woman', MALE: 'Man' },
+    ageRange: 'Age range',
+    ageRanges: { UNDER_25: 'Under 25', FROM_25: '25 to 34', FROM_35: '35 to 44', FROM_45: '45 and over' },
+    noAnswer: 'I prefer not to say',
+  },
   send: 'Send my application',
   sending: 'Sending…',
   sentTitle: 'Application sent',
@@ -791,6 +816,21 @@ const ar: Messages = {
   consent: (company, months) =>
     `أوافق على أن تستعمل ${company} هذه المعلومات لدراسة ترشيحي. تحفظ لمدة لا تتجاوز ${arMonths(months)}.`,
   talentPool: 'احتفظوا بملفي لوظائف مقبلة.',
+  equity: {
+    title: 'استبيان تكافؤ الفرص',
+    intro: (company) =>
+      `تساعد هذه الإجابات على التحقق من أن انتقاء ${company} يعامل الجميع بإنصاف. لا يطّلع عليها فريق التوظيف في ملف ترشيحك، ولا تدخل في حساب النقطة، ولا تظهر إلا في إحصائيات جماعية.`,
+    gender: 'الجنس',
+    genders: { FEMALE: 'امرأة', MALE: 'رجل' },
+    ageRange: 'الفئة العمرية',
+    ageRanges: {
+      UNDER_25: 'أقل من 25 سنة',
+      FROM_25: 'من 25 إلى 34 سنة',
+      FROM_35: 'من 35 إلى 44 سنة',
+      FROM_45: '45 سنة فأكثر',
+    },
+    noAnswer: 'أفضّل عدم الإجابة',
+  },
   send: 'إرسال الترشيح',
   sending: 'جار الإرسال…',
   sentTitle: 'تم إرسال ترشيحك',

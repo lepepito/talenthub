@@ -100,7 +100,7 @@ function CircuitEditor({ rules }: { rules: ApprovalRule[] }) {
                 select
                 label={t('approvals.approver')}
                 size="small"
-                value={row.approverId}
+                value={users.some((user) => user.id === row.approverId) ? row.approverId : ''}
                 onChange={(e) => patch(row.key, { approverId: e.target.value })}
                 error={inactive}
                 helperText={inactive ? t('approvals.inactiveApprover') : undefined}

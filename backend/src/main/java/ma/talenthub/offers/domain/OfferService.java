@@ -291,6 +291,7 @@ public class OfferService implements OfferCatalog {
         Set<String> names = new HashSet<>();
         for (Skill skill : Objects.requireNonNullElse(data.skills(), List.<Skill>of())) {
             String name = skill.name().strip().replaceAll("\\s+", " ");
+            rejectSensitive(name);
             if (names.add(name.toLowerCase(Locale.ROOT))) {
                 skills.add(new Skill(name, skill.weight(), skill.required()));
             }
@@ -321,6 +322,8 @@ public class OfferService implements OfferCatalog {
                 throw ApiException.badRequest("offer.question_options",
                         "Une question à choix a au moins deux options");
             }
+            rejectSensitive(question.label());
+            options.forEach(OfferService::rejectSensitive);
             boolean eliminatory = question.eliminatory() && question.type() != QuestionType.TEXT;
             List<String> accepted = List.of();
             if (eliminatory && question.type() != QuestionType.NUMBER) {
@@ -344,6 +347,15 @@ public class OfferService implements OfferCatalog {
                     eliminatory && question.type() == QuestionType.NUMBER ? question.minimum() : null));
         }
         return result;
+    }
+
+    /** Ni le score ni le tri éliminatoire ne portent sur un critère sensible (C6). */
+    private static void rejectSensitive(String criterion) {
+        SensitiveCriteria.find(criterion).ifPresent(category -> {
+            throw ApiException.badRequest("offer.sensitive_" + category.name().toLowerCase(Locale.ROOT),
+                    "Ce critère porte sur une information personnelle sensible : il ne peut pas servir à sélectionner")
+                    .with("item", criterion.strip());
+        });
     }
 
     private void requireActiveMember(UUID userId) {

@@ -8,6 +8,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
+import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState, type FormEvent } from 'react';
@@ -77,6 +78,7 @@ function CompanyForm({ company }: { company: Company }) {
     careerIntro: company.careerIntro ?? '',
     retentionMonths: String(company.retentionMonths),
   });
+  const [questionnaire, setQuestionnaire] = useState(company.equityQuestionnaire);
   const [languages, setLanguages] = useState<Locale[]>(company.careerLocales);
   const [translations, setTranslations] = useState(company.careerTranslations);
   const defaultLocale = form.defaultLocale as Locale;
@@ -98,6 +100,7 @@ function CompanyForm({ company }: { company: Company }) {
       careerDomain: form.careerDomain || null,
       careerIntro: form.careerIntro || null,
       retentionMonths: Number(form.retentionMonths),
+      equityQuestionnaire: questionnaire,
       careerLocales: selected,
       careerTranslations: Object.fromEntries(
         Object.entries(translations).filter(([code, text]) => code !== defaultLocale && text?.trim()),
@@ -235,6 +238,16 @@ function CompanyForm({ company }: { company: Company }) {
             slotProps={{ htmlInput: { min: 1, max: 60 } }}
             sx={{ maxWidth: 320 }}
           />
+          <Box>
+            <FormControlLabel
+              control={<Switch checked={questionnaire} onChange={(e) => setQuestionnaire(e.target.checked)} />}
+              disabled={!isAdmin}
+              label={t('company.equity')}
+            />
+            <Typography variant="body2" color="textSecondary">
+              {t('company.equityHint')}
+            </Typography>
+          </Box>
         </Section>
 
         {isAdmin && (

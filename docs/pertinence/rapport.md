@@ -1,21 +1,21 @@
 # Rapport de pertinence du classement
 
-Jeu synthétique de 500 CV (graine 2026), classé le 2026-12-23 pour l'offre « Développeur Java Spring Boot » (modèle de score version 2). Les étiquettes viennent du parcours qui a servi à rédiger chaque CV, selon la grille d'un recruteur décrite dans `CvCorpus.judge`, jamais du score.
+Jeu synthétique de 500 CV (graine 2026), classé le 2026-12-23 pour l'offre « Développeur Java Spring Boot » (modèle de score version 3). Les étiquettes viennent du parcours qui a servi à rédiger chaque CV, selon la grille d'un recruteur décrite dans `CvCorpus.judge`, jamais du score.
 
 ## Résultats
 
 | Mesure | Résultat | Exigence |
 |---|---|---|
 | Profils à retenir dans le premier tiers (167 premiers) | 100,0 % (81 sur 81) | au moins 80 % |
-| Temps total : réception, lecture et classement | 1 min 17 s | moins de 10 min |
-| Dont envoi en rafale des 470 derniers | 0 min 56 s |  |
-| Analyse d'un CV seul, médiane / maximum | 0,2 s / 1,8 s | moins de 10 s |
-| Précision sur les 81 premiers | 66,7 % |  |
-| Précision moyenne (AP) | 0,733 |  |
+| Temps total : réception, lecture et classement | 1 min 38 s | moins de 10 min |
+| Dont envoi en rafale des 470 derniers | 1 min 2 s |  |
+| Analyse d'un CV seul, médiane / maximum | 0,3 s / 1,8 s | moins de 10 s |
+| Précision sur les 81 premiers | 67,9 % |  |
+| Précision moyenne (AP) | 0,734 |  |
 | nDCG | 0,934 |  |
 | Traitements en échec | 0 |  |
 | Profils à retenir signalés « À vérifier » | 3 | jamais refusés automatiquement |
-| Profils à écarter parmi les 81 premiers, dont signalés « À vérifier » | 27, dont 7 |  |
+| Profils à écarter parmi les 81 premiers, dont signalés « À vérifier » | 26, dont 7 |  |
 
 Un classement au hasard placerait environ 33 % des profils à retenir dans le premier tiers. Les profils à retenir ne sont que 16 % du jeu : la précision sur les premiers rangs est donc une mesure plus exigeante que le seuil demandé. Les profils à écarter qui s'y glissent manquent un critère que le score compte en partie seulement : un peu moins d'expérience que demandé, un français un cran sous le niveau exigé ou des prétentions au-dessus du budget. Le détail du score le montre au recruteur, et seuls les critères éliminatoires de l'offre signalent la candidature.
 
@@ -27,9 +27,9 @@ Un classement au hasard placerait environ 33 % des profils à retenir dans le pr
 
 | CV | Nombre | À retenir | Dans le premier tiers | Analyse seule (médiane) |
 |---|---|---|---|---|
-| PDF | 286 | 46 | 100,0 % | 0,2 s |
+| PDF | 286 | 46 | 100,0 % | 0,3 s |
 | DOCX | 154 | 30 | 100,0 % | 0,2 s |
-| PNG | 60 | 5 | 100,0 % | 1,2 s |
+| PNG | 60 | 5 | 100,0 % | 1,3 s |
 | Français | 311 | 49 | 100,0 % |  |
 | Anglais | 101 | 11 | 100,0 % |  |
 | Arabe | 88 | 21 | 100,0 % |  |
@@ -41,10 +41,10 @@ Un classement au hasard placerait environ 33 % des profils à retenir dans le pr
 |---|---|---|---|---|
 | JAVA_BACKEND | 90 | 50 | 86 | 88 |
 | FULLSTACK_JAVA | 40 | 23 | 81 | 39 |
-| JAVA_EE | 20 | 7 | 62 | 9 |
+| JAVA_EE | 20 | 7 | 63 | 9 |
 | KOTLIN | 15 | 1 | 70 | 8 |
 | PHP | 40 | 0 | 52 | 0 |
-| DOTNET | 35 | 0 | 53 | 4 |
+| DOTNET | 35 | 0 | 54 | 4 |
 | PYTHON_DATA | 40 | 0 | 49 | 0 |
 | NODE | 30 | 0 | 52 | 3 |
 | FRONTEND | 50 | 0 | 42 | 0 |

@@ -115,6 +115,8 @@ export interface Company {
   careerLocales: Locale[];
   careerTranslations: Partial<Record<Locale, string>>;
   logoType: string | null;
+  /** Le formulaire de candidature propose le questionnaire d'équité. */
+  equityQuestionnaire: boolean;
   version: number;
 }
 
@@ -186,6 +188,7 @@ export type UpdateCompanyRequest = Pick<
   | 'retentionMonths'
   | 'careerLocales'
   | 'careerTranslations'
+  | 'equityQuestionnaire'
 >;
 
 export type OfferStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED' | 'ARCHIVED';
@@ -1065,6 +1068,38 @@ export interface Dashboard {
   bucket: 'WEEK' | 'MONTH';
   activity: ActivityPoint[];
   recruiters: RecruiterLoad[] | null;
+}
+
+export type EquityDimensionKey = 'GENDER' | 'AGE' | 'LANGUAGE' | 'CITY' | 'SOURCE';
+
+export interface EquityGroup {
+  /** `null` : non renseigné. */
+  value: string | null;
+  count: number;
+  meanScore: number;
+  medianScore: number;
+  low: number;
+  medium: number;
+  high: number;
+  interviewed: number;
+  highRatio: number | null;
+  interviewRatio: number | null;
+}
+
+export interface EquityDimension {
+  key: EquityDimensionKey;
+  groups: EquityGroup[];
+  /** Candidatures de groupes trop petits pour être détaillés. */
+  hidden: number;
+}
+
+export interface EquityReport {
+  offerId: string | null;
+  candidates: number;
+  declared: number;
+  questionnaireEnabled: boolean;
+  minimumGroup: number;
+  dimensions: EquityDimension[];
 }
 
 export interface DashboardQuery {

@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next';
 interface Problem {
   code?: string;
   detail?: string;
+  params?: Record<string, string>;
   errors?: { field: string; code: string; message: string }[];
 }
 
@@ -20,7 +21,7 @@ export function errorMessage(error: unknown, t: TFunction): string {
   }
   const problem = asProblem(error);
   if (problem?.code) {
-    return t(`errors.${problem.code}`, { defaultValue: problem.detail ?? t('errors.generic') });
+    return t(`errors.${problem.code}`, { ...problem.params, defaultValue: problem.detail ?? t('errors.generic') });
   }
   return t('errors.generic');
 }

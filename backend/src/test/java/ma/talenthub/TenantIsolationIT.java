@@ -558,6 +558,8 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack(evaluation + "/requests", "{\"userIds\":[\"%s\"]}".formatted(victim.adminId()), 404));
         attacks.put("GET /api/v1/evaluations/pending", new Attack("/api/v1/evaluations/pending", null, 200));
         attacks.put("GET /api/v1/dashboard", new Attack("/api/v1/dashboard?offerId=" + candidature.offer(), null, 404));
+        attacks.put("GET /api/v1/equity",
+                new Attack("/api/v1/equity?offerId=" + candidature.offer(), null, 404));
         attacks.put("GET /api/v1/expenses", new Attack("/api/v1/expenses?from=2000-01-01&to=2100-01-01", null, 200));
         attacks.put("POST /api/v1/expenses", new Attack("/api/v1/expenses", """
                 {"label":"Intrus","amount":1,"offerId":"%s","spentOn":"2026-01-01"}""".formatted(candidature.offer()),

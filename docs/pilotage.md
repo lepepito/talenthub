@@ -1,7 +1,8 @@
 # Tableaux de bord
 
 L'écran « Tableaux de bord » suit le recrutement sur 30 jours, 90 jours ou 12 mois, toutes offres
-confondues ou offre par offre, et compare à la période précédente de même durée.
+confondues ou offre par offre, et compare à la période précédente de même durée. La vue « Équité »,
+réservée à l'administrateur, est décrite dans [equite.md](equite.md).
 
 ## Indicateurs
 
