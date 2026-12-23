@@ -1,4 +1,5 @@
 import type { Locale } from '../../api/types';
+import { comma } from '../../i18n/format';
 
 const INTL_LOCALES: Record<Locale, string> = { fr: 'fr-FR', ar: 'ar-MA', en: 'en-GB' };
 
@@ -19,9 +20,6 @@ export function formatTime(value: string, language: string, timeZone?: string): 
     new Date(value),
   );
 }
-
-/** La virgule de la langue : « ، » en arabe. */
-export const comma = (language: string) => (language === 'ar' ? '، ' : ', ');
 
 /** « mardi 29 décembre, 14:00 – 15:00 ». */
 export function formatSlot(start: string, end: string, language: string, timeZone?: string): string {

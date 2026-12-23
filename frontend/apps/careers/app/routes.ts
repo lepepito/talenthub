@@ -5,6 +5,8 @@ export default [
   index('routes/company.tsx', { id: 'company-on-domain' }),
   route('offres/:offer', 'routes/offer.tsx', { id: 'offer-on-domain' }),
   route('sitemap.xml', 'routes/sitemap.ts', { id: 'sitemap-on-domain' }),
+  route('flux.xml', 'routes/feed.ts', { id: 'feed-xml-on-domain' }),
+  route('flux.json', 'routes/feed.ts', { id: 'feed-json-on-domain' }),
   route('lire-cv', 'routes/cv-preview.ts', { id: 'cv-preview-on-domain' }),
   route('espace', 'routes/space.tsx', { id: 'space-on-domain' }),
   route('espace/connexion/:token', 'routes/space-login.tsx', { id: 'space-login-on-domain' }),
@@ -22,5 +24,7 @@ export default [
   route(':company/espace/connexion/:token', 'routes/space-login.tsx', { id: 'space-login' }),
   route(':company/espace/cv', 'routes/space-cv.ts', { id: 'space-cv' }),
   route(':company/sitemap.xml', 'routes/sitemap.ts', { id: 'sitemap' }),
+  route(':company/flux.xml', 'routes/feed.ts', { id: 'feed-xml' }),
+  route(':company/flux.json', 'routes/feed.ts', { id: 'feed-json' }),
   route('*', 'routes/not-found.tsx'),
 ] satisfies RouteConfig;

@@ -22,6 +22,7 @@ import { Section } from '../../ui/Section';
 import { useToast } from '../../ui/Toast';
 import { DefaultPipeline } from '../pipeline/OfferPipeline';
 import { RetentionStatus } from '../privacy/RetentionStatus';
+import { Distribution } from './Distribution';
 import { LogoField } from './LogoField';
 
 export function CompanyPage() {
@@ -42,6 +43,9 @@ export function CompanyPage() {
           </Section>
         </Box>
       )}
+      <Box sx={{ maxWidth: 760, mt: 4 }}>
+        <Distribution />
+      </Box>
       <Box sx={{ maxWidth: 760, mt: 4 }}>
         <Section title={t('pipeline.defaults')} hint={t('pipeline.defaultsHint')}>
           <DefaultPipeline readOnly={!isAdmin} />

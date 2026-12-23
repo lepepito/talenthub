@@ -13,6 +13,19 @@ export interface User {
   lastLoginAt: string | null;
 }
 
+export type PartnerChannel = 'JOB_BOARD' | 'SOCIAL_NETWORK' | 'REFERRAL' | 'AGENCY';
+
+/** Clé d'un partenaire qui envoie des candidatures ; {@code hint} en montre les derniers caractères. */
+export interface ApiKey {
+  id: string;
+  name: string;
+  channel: PartnerChannel;
+  hint: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
 export interface Company {
   id: string;
   name: string;

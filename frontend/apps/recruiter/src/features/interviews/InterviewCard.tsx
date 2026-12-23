@@ -20,7 +20,8 @@ import type { Interview, InterviewParticipant, InterviewSlot } from '../../api/t
 import { useAppSelector } from '../../app/store';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { useToast } from '../../ui/Toast';
-import { comma, formatSlot } from './format';
+import { comma } from '../../i18n/format';
+import { formatSlot } from './format';
 import { ScheduleDialog } from './ScheduleDialog';
 
 interface Props {

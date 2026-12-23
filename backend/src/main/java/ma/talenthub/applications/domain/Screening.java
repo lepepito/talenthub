@@ -17,13 +17,17 @@ final class Screening {
     private Screening() {
     }
 
-    static List<Answer> answers(List<ScreeningQuestion> questions, Map<UUID, String> given) {
+    /**
+     * @param requireAll faux pour l'envoi d'un partenaire, qui n'a pas toujours posé les questions : la
+     *                   réponse manquante à une question éliminatoire met alors la candidature à vérifier
+     */
+    static List<Answer> answers(List<ScreeningQuestion> questions, Map<UUID, String> given, boolean requireAll) {
         List<Answer> answers = new ArrayList<>();
         for (ScreeningQuestion question : questions) {
             String value = given == null ? null : given.get(question.id());
             value = value == null ? "" : value.strip();
             if (value.isEmpty()) {
-                if (question.required()) {
+                if (question.required() && requireAll) {
                     throw ApiException.badRequest("application.answer_required",
                             "Réponse manquante : " + question.label());
                 }

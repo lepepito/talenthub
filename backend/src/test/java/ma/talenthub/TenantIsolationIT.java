@@ -49,6 +49,7 @@ class TenantIsolationIT extends IntegrationTest {
     /** Site carrière, public par nature : ce qu'il montre est vérifié par {@link #careerSiteShowsOnlyPublishedOffers}. */
     private static final Set<String> CAREER_SITE = Set.of(
             "GET /api/v1/public/companies/{company}", "GET /api/v1/public/companies/by-domain",
+            "GET /api/v1/public/companies/{company}/feed.json", "GET /api/v1/public/companies/{company}/feed.xml",
             "GET /api/v1/public/companies/{company}/offers",
             "GET /api/v1/public/companies/{company}/offers/{offer}",
             "GET /api/v1/public/companies/{company}/logo");
@@ -113,7 +114,7 @@ class TenantIsolationIT extends IntegrationTest {
     /** La candidature de B que A va viser, avec son entretien. */
     private record Victim(String application, String stage, String document, String email, String interview,
             String slot, String candidate, String offer, String expense, String note, String attachment, String pool,
-            String reminder) {
+            String reminder, String apiKey) {
     }
 
     private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
@@ -267,11 +268,13 @@ class TenantIsolationIT extends IntegrationTest {
         String reminder = send(tenant, request(HttpMethod.POST, "/api/v1/candidates/" + candidate + "/reminders"),
                 "{\"dueOn\":\"%s\",\"note\":\"Relance Secrete\"}".formatted(LocalDate.now().plusDays(7)), 201)
                 .path("id").asString();
+        String apiKey = send(tenant, request(HttpMethod.POST, "/api/v1/api-keys"),
+                "{\"name\":\"Partenaire Secrete\",\"channel\":\"JOB_BOARD\"}", 201).path("key").path("id").asString();
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
                 detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
                 interview.path("slots").path(0).path("id").asString(), candidate, offer.path("id").asString(), expense,
                 written.path("id").asString(), written.path("attachments").path(0).path("id").asString(), pool,
-                reminder);
+                reminder, apiKey);
     }
 
     /** Une grille et un avis, dont les textes ne doivent jamais sortir de l'entreprise. */
@@ -554,6 +557,14 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack("/api/v1/reminders/" + candidature.reminder() + "/done", null, 404));
         attacks.put("DELETE /api/v1/reminders/{reminderId}",
                 new Attack("/api/v1/reminders/" + candidature.reminder(), null, 404));
+        attacks.put("GET /api/v1/api-keys", new Attack("/api/v1/api-keys", null, 200));
+        attacks.put("POST /api/v1/api-keys",
+                new Attack("/api/v1/api-keys", "{\"name\":\"Intrus\",\"channel\":\"AGENCY\"}", 201));
+        attacks.put("DELETE /api/v1/api-keys/{id}", new Attack("/api/v1/api-keys/" + candidature.apiKey(), null, 404));
+        // Les routes des partenaires n'acceptent que leurs clés : le jeton d'un administrateur est refusé.
+        attacks.put("GET /api/v1/integrations/me", new Attack("/api/v1/integrations/me", null, 401));
+        attacks.put("POST /api/v1/integrations/offers/{offer}/applications",
+                new Attack("/api/v1/integrations/offers/offre-secrete/applications", "{}", 401, "application"));
         return attacks;
     }
 

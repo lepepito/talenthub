@@ -1,4 +1,5 @@
 import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded';
+import ShareRounded from '@mui/icons-material/ShareRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -20,6 +21,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { useToast } from '../../ui/Toast';
 import { OfferEditor } from './OfferEditor';
 import { toForm } from './offerForm';
+import { ShareDialog } from './ShareDialog';
 import { StatusLabel } from './StatusLabel';
 
 type TabName = 'candidatures' | 'annonce' | 'etapes';
@@ -47,6 +49,7 @@ function OfferDetails({ offer }: { offer: Offer }) {
   const [offerAction, { isLoading: acting }] = useOfferActionMutation();
   const [deleteOffer] = useDeleteOfferMutation();
   const [confirm, setConfirm] = useState<'close' | 'delete' | null>(null);
+  const [sharing, setSharing] = useState(false);
   const canWrite = role !== 'HIRING_MANAGER';
   const [params, setParams] = useSearchParams();
   // Un brouillon s'ouvre sur l'annonce ; ensuite, ce sont les candidatures qui comptent.
@@ -97,6 +100,11 @@ function OfferDetails({ offer }: { offer: Offer }) {
               <Button startIcon={<ContentCopyRounded />} disabled={acting} onClick={() => void run('duplicate')}>
                 {t('offers.duplicate')}
               </Button>
+              {status === 'PUBLISHED' && (
+                <Button startIcon={<ShareRounded />} onClick={() => setSharing(true)}>
+                  {t('offers.share')}
+                </Button>
+              )}
               {status === 'PUBLISHED' && (
                 <Button color="warning" onClick={() => setConfirm('close')}>
                   {t('offers.close')}
@@ -153,6 +161,7 @@ function OfferDetails({ offer }: { offer: Offer }) {
         />
       </Box>
 
+      {sharing && <ShareDialog slug={offer.slug} onClose={() => setSharing(false)} />}
       {confirm === 'close' && (
         <ConfirmDialog
           title={t('offers.confirmClose.title')}

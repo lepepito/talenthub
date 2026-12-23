@@ -12,7 +12,7 @@ import type { StageEvaluations } from '../../api/types';
 import { useAppSelector } from '../../app/store';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { useToast } from '../../ui/Toast';
-import { comma } from '../interviews/format';
+import { comma } from '../../i18n/format';
 import { Comparison } from './Comparison';
 import { EvaluationDialog } from './EvaluationDialog';
 import { RequestDialog } from './RequestDialog';

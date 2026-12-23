@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApplicationEvaluationsQuery } from '../../api/api';
 import { errorMessage } from '../../api/errors';
-import { comma } from '../interviews/format';
+import { comma } from '../../i18n/format';
 import { StageView } from './StageView';
 
 /** L'onglet « Avis » de la fiche : l'étape actuelle d'abord, les autres au choix. */

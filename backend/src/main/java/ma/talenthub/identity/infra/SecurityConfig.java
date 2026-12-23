@@ -6,6 +6,8 @@ import java.security.SecureRandom;
 import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import ma.talenthub.identity.IntegrationClient;
+import ma.talenthub.identity.domain.ApiKeyService;
 import ma.talenthub.identity.domain.SecurityProperties;
 import ma.talenthub.shared.audit.AuditTrail;
 import ma.talenthub.shared.ratelimit.RateLimitFilter;
@@ -13,11 +15,13 @@ import ma.talenthub.shared.ratelimit.RateLimitProperties;
 import ma.talenthub.shared.ratelimit.RateLimiter;
 import ma.talenthub.shared.security.CurrentUser;
 import ma.talenthub.shared.tenant.TenantBindingFilter;
+import ma.talenthub.shared.tenant.TenantScope;
 import ma.talenthub.shared.web.ProblemWriter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -38,6 +42,7 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -49,7 +54,23 @@ class SecurityConfig {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
+    /** Les partenaires s'authentifient par clé, sur leurs seules routes. */
     @Bean
+    @Order(1)
+    SecurityFilterChain integrationSecurity(HttpSecurity http, ProblemWriter problems, RateLimiter limiter,
+            ApiKeyService keys, TenantScope tenantScope) throws Exception {
+        http.securityMatcher("/api/v1/integrations/**")
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.anyRequest().hasRole(IntegrationClient.ROLE))
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(problems).accessDeniedHandler(problems))
+                .addFilterBefore(new IntegrationAuthFilter(keys, tenantScope, limiter, problems),
+                        AuthorizationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain apiSecurity(HttpSecurity http, ProblemWriter problems, RateLimiter limiter,
             RateLimitProperties limits, AuditTrail audit) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable) // API sans session : le jeton est envoyé explicitement

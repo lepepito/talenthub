@@ -79,3 +79,6 @@ export function formatDelta(value: number, language: string, currency?: string):
     ...(currency && { style: 'currency', currency }),
   }).format(value);
 }
+
+/** La virgule de la langue : « ، » en arabe. */
+export const comma = (language: string) => (language === 'ar' ? '، ' : ', ');

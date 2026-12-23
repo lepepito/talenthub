@@ -29,7 +29,8 @@ import { errorMessage } from '../../api/errors';
 import type { Interview, InterviewMode, Member } from '../../api/types';
 import { useAppSelector } from '../../app/store';
 import { useToast } from '../../ui/Toast';
-import { comma, zoneCity } from './format';
+import { comma } from '../../i18n/format';
+import { zoneCity } from './format';
 import { SlotPicker } from './SlotPicker';
 
 const DURATIONS = [30, 45, 60, 90];

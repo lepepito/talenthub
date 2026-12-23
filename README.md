@@ -39,6 +39,12 @@ Zimbra, Fastmail…). Google Agenda et Microsoft 365 exigent OAuth et ne sont pa
 Le Maroc est revenu à l'heure UTC+0 le 20 septembre 2026 : la machine qui exécute l'application
 doit avoir la base des fuseaux horaires 2026c ou plus récente (JDK 25.0.5 ou mise à jour `tzdata`).
 
+## Diffusion des offres
+
+Les offres ouvertes sont publiées en flux XML et JSON pour les sites d'emploi, chaque canal est reconnu
+par sa source, et des partenaires envoient des candidatures avec une clé d'API :
+[docs/diffusion.md](docs/diffusion.md).
+
 ## Espace candidat
 
 Sur le site carrière, « Mon espace » : connexion par un lien envoyé par e-mail (aucun mot de passe),
@@ -119,7 +125,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
-| `docs/` | Abonnements, conservation des données, recherche, évaluations, tableaux de bord, pertinence |
+| `docs/` | Abonnements, conservation, diffusion, évaluations, recherche, tableaux de bord, pertinence |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises

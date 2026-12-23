@@ -19,6 +19,7 @@ import ma.talenthub.candidates.DocumentView;
 import ma.talenthub.compliance.ConsentPurpose;
 import ma.talenthub.compliance.Consents;
 import ma.talenthub.identity.CompanyView;
+import ma.talenthub.identity.IntegrationClient;
 import ma.talenthub.messaging.Messaging;
 import ma.talenthub.offers.OfferCatalog;
 import ma.talenthub.offers.OfferView;
@@ -74,6 +75,32 @@ public class ApplyService {
      */
     public void apply(CompanyView company, String offerSlug, ApplicationRequest request, Uploads.Upload cv,
             UUID signedIn) {
+        receive(company, offerSlug, request, cv, signedIn,
+                new Origin(sourceOf(request.source()), blankToNull(request.source()), true), Map.of());
+    }
+
+    /**
+     * Candidature envoyée par l'API d'un partenaire : sa source est celle de sa clé (A4). L'accord pour
+     * le vivier n'est pas pris par son intermédiaire ; il se demande ensuite au candidat.
+     */
+    public void applyFromPartner(CompanyView company, String offerSlug, ApplicationRequest request, Uploads.Upload cv,
+            IntegrationClient partner) {
+        receive(company, offerSlug, request, cv, null,
+                new Origin(ApplicationSource.valueOf(partner.channel()), partner.name(), false),
+                Map.of("partner", partner.name()));
+    }
+
+    /**
+     * D'où vient la candidature.
+     *
+     * @param byCandidate le candidat a rempli le formulaire lui-même : les questions obligatoires sont
+     *                    exigées et son accord pour le vivier est enregistré
+     */
+    private record Origin(ApplicationSource source, String detail, boolean byCandidate) {
+    }
+
+    private void receive(CompanyView company, String offerSlug, ApplicationRequest request, Uploads.Upload cv,
+            UUID signedIn, Origin origin, Map<String, Object> auditDetails) {
         OfferView offer = offers.findOpen(offerSlug)
                 .orElseThrow(() -> ApiException.notFound("offer.not_found", "Offre introuvable ou clôturée"));
         if (!quotas.acceptingApplications()) {
@@ -83,7 +110,7 @@ public class ApplyService {
             throw ApiException.badRequest("application.consent_required",
                     "Votre accord est nécessaire pour traiter la candidature");
         }
-        List<Answer> answers = Screening.answers(offer.questions(), request.answers());
+        List<Answer> answers = Screening.answers(offer.questions(), request.answers(), origin.byCandidate());
         String locale = request.locale() == null ? company.defaultLocale() : request.locale();
         CandidateView candidate = candidates.register(new CandidateContact(request.firstName(), request.lastName(),
                 request.email(), request.phone(), request.city(), locale));
@@ -100,7 +127,7 @@ public class ApplyService {
                 ? candidates.addDocument(candidate.id(), DocumentKind.CV, cv).id()
                 : savedCv(candidate.id(), signedIn);
         JobApplication application = new JobApplication(offer.id(), candidate.id(), stages.getFirst().getId(),
-                sourceOf(request.source()), blankToNull(request.source()), document,
+                origin.source(), origin.detail(), document,
                 blankToNull(request.coverLetter()), answers, Screening.failures(offer.questions(), answers), locale,
                 clock.instant());
         application.preferences(request.expectedSalary(), request.availability());
@@ -108,12 +135,12 @@ public class ApplyService {
         record(application, ApplicationEvent.Type.RECEIVED, Map.of());
 
         consents.grant(candidate.id(), application.getId(), ConsentPurpose.APPLICATION, locale);
-        if (request.talentPool()) {
+        if (request.talentPool() && origin.byCandidate()) {
             consents.grant(candidate.id(), application.getId(), ConsentPurpose.TALENT_POOL, locale);
         }
         notifier.notify(Messaging.APPLICATION_RECEIVED, application, candidate, offer, null, null);
         advanceAutomatically(application, candidate, offer, stages);
-        audit.record("application.received", "application", application.getId());
+        audit.record("application.received", "application", application.getId(), auditDetails);
         publisher.publishEvent(new ApplicationReceived(application.getId(), candidate.id(), offer.id(), document));
     }
 
