@@ -73,7 +73,7 @@ export function ErrorBoundary() {
   return (
     <main id="contenu" className="container state">
       <h1>{missing ? t.title : status === 429 ? t.busy : t.down}</h1>
-      {missing && <p>{pathname.startsWith('/suivi/') ? t.link : t.offer}</p>}
+      {missing && <p>{pathname.startsWith('/suivi/') ? t.link : pathname.startsWith('/mes-donnees/') ? t.dataLink : t.offer}</p>}
     </main>
   );
 }

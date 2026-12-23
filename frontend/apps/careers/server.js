@@ -23,7 +23,7 @@ app.use(express.static(client, { maxAge: '1h' }));
 app.use((request, response, next) => {
   const nonce = randomBytes(16).toString('base64');
   response.locals.nonce = nonce;
-  const tracking = request.path.startsWith('/suivi/');
+  const personal = request.path.startsWith('/suivi/') || request.path.startsWith('/mes-donnees/');
   response.set({
     'Content-Security-Policy': [
       "default-src 'self'",
@@ -37,9 +37,9 @@ app.use((request, response, next) => {
       "base-uri 'self'",
     ].join('; '),
     'X-Content-Type-Options': 'nosniff',
-    // Le lien de suivi est personnel : son adresse ne doit partir nulle part.
-    'Referrer-Policy': tracking ? 'no-referrer' : 'strict-origin-when-cross-origin',
-    ...(tracking ? { 'Cache-Control': 'no-store' } : {}),
+    // Les liens de suivi et de données sont personnels : leur adresse ne doit partir nulle part.
+    'Referrer-Policy': personal ? 'no-referrer' : 'strict-origin-when-cross-origin',
+    ...(personal ? { 'Cache-Control': 'no-store' } : {}),
   });
   if (request.method === 'POST') {
     const length = Number(request.headers['content-length']);

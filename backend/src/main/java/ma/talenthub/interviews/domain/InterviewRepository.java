@@ -28,4 +28,6 @@ interface InterviewRepository extends JpaRepository<Interview, UUID> {
     List<UUID> findToCheck(Instant now, Instant before);
 
     List<Interview> findByIdIn(Collection<UUID> ids);
+
+    List<Interview> findByApplicationIdInOrderByCreatedAt(Collection<UUID> applicationIds);
 }

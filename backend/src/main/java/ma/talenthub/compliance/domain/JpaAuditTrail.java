@@ -35,8 +35,11 @@ class JpaAuditTrail implements AuditTrail {
     private void save(UUID actorId, String action, String entityType, UUID entityId, Map<String, Object> details) {
         HttpServletRequest request = currentRequest();
         String actorType = actorId != null ? "USER" : request != null ? "ANONYMOUS" : "SYSTEM";
+        // L'adresse réseau d'un candidat (anonyme) n'est pas gardée : le journal ne s'efface pas. Elle
+        // l'est pour les connexions, où elle sert à repérer une intrusion.
+        boolean keepAddress = request != null && (actorId != null || action.startsWith("auth."));
         events.save(new AuditEvent(actorId, actorType, action, entityType, entityId,
-                request != null ? request.getRemoteAddr() : null, details));
+                keepAddress ? request.getRemoteAddr() : null, details));
     }
 
     private static HttpServletRequest currentRequest() {

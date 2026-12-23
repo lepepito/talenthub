@@ -42,6 +42,30 @@ public class Consent extends TenantOwnedEntity {
         this.candidateId = candidate;
     }
 
+    void withdraw(Instant at) {
+        if (withdrawnAt == null) {
+            withdrawnAt = at;
+        }
+    }
+
+    /** À l'effacement des données : la preuve du consentement reste, sans l'adresse réseau. */
+    void eraseProof(Instant at) {
+        this.ip = null;
+        withdraw(at);
+    }
+
+    ConsentPurpose purpose() {
+        return purpose;
+    }
+
+    boolean active() {
+        return withdrawnAt == null;
+    }
+
+    String ip() {
+        return ip;
+    }
+
     ConsentView toView() {
         return new ConsentView(getId(), purpose, applicationId, textVersion, locale, grantedAt, withdrawnAt);
     }

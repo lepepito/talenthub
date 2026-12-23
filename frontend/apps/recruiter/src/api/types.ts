@@ -241,6 +241,15 @@ export interface Board {
   offerStatus: OfferStatus;
   stages: Stage[];
   applications: ApplicationCard[];
+  /** Candidatures anonymisées, comptées mais plus affichées. */
+  anonymized: number;
+}
+
+export interface Retention {
+  months: number;
+  /** Échéances du mois qui vient ; les dates sont au format « AAAA-MM-JJ ». */
+  expiringSoon: { candidateId: string; firstName: string; lastName: string; lastActivity: string; expiresOn: string }[];
+  erased: number;
 }
 
 export interface OfferCounts {
@@ -260,6 +269,8 @@ export interface Candidate {
   locale: Locale | null;
   createdAt: string;
   lastActivityAt: string;
+  /** Données personnelles effacées : la candidature reste, sans identité. */
+  anonymized: boolean;
 }
 
 export interface CandidateDocument {

@@ -1,0 +1,9 @@
+Vos données chez {{company.name}}
+
+Bonjour {{candidate.firstName}},
+
+Voici le lien pour télécharger une copie des données que {{company.name}} détient sur vous. Il est valable 24 heures.
+
+{{dataUrl}}
+
+Si vous n'avez rien demandé, ignorez ce message : sans ce lien, personne n'accède à vos données.

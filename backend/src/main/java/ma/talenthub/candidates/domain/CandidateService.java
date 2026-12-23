@@ -148,6 +148,8 @@ public class CandidateService implements Candidates {
         if (keptId.equals(absorbedId) || kept.getMergedInto() != null || absorbed.getMergedInto() != null) {
             throw ApiException.conflict("candidate.already_merged", "Ces profils sont déjà réunis");
         }
+        requireIdentified(kept);
+        requireIdentified(absorbed);
         Instant now = clock.instant();
         // Un seul saut : les profils déjà absorbés par celui qui disparaît suivent le même chemin.
         candidates.findByMergedInto(absorbedId).forEach(c -> c.redirectTo(keptId, now));
@@ -165,6 +167,18 @@ public class CandidateService implements Candidates {
 
     @Override
     @Transactional(readOnly = true)
+    public List<UUID> inactiveSince(Instant cutoff) {
+        return candidates.findInactive(cutoff);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long anonymizedCount() {
+        return candidates.countByAnonymizedAtIsNotNullAndMergedIntoIsNull();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<CandidateView> mergedInto(UUID candidateId) {
         return candidates.findByMergedInto(candidateId).stream().map(Candidate::toView).toList();
     }
@@ -173,6 +187,7 @@ public class CandidateService implements Candidates {
     public void completeFromCv(UUID documentId, String phone, String city) {
         documents.findById(documentId)
                 .flatMap(d -> candidates.findById(d.candidateId()))
+                .filter(c -> !c.isAnonymized())
                 .ifPresent(c -> c.completeContact(phone, city));
     }
 
@@ -180,11 +195,15 @@ public class CandidateService implements Candidates {
         return candidates.findById(id).orElseThrow(CandidateService::candidateNotFound);
     }
 
+    private static void requireIdentified(Candidate candidate) {
+        if (candidate.isAnonymized()) {
+            throw ApiException.conflict("candidate.anonymized", "Les données de ce candidat ont été effacées");
+        }
+    }
+
     @Override
     public DocumentView addDocument(UUID candidateId, DocumentKind kind, Uploads.Upload upload) {
-        if (!candidates.existsById(candidateId)) {
-            throw candidateNotFound();
-        }
+        requireIdentified(require(candidateId));
         CandidateDocument document = new CandidateDocument(candidateId, kind, upload.filename(),
                 upload.type().mimeType(), upload.content().length, sha256(upload.content()));
         storage.put(document.storageKey(), upload.content());

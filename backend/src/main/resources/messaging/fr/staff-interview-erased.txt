@@ -1,0 +1,5 @@
+Entretien annulé le {{interview.date}}
+
+L'entretien prévu le {{interview.date}} pour le poste « {{offer.title}} » est annulé : les données personnelles du candidat ont été effacées.
+
+Il n'y a rien à faire de votre côté.

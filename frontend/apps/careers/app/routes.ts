@@ -9,6 +9,8 @@ export default [
   route('robots.txt', 'routes/robots.ts'),
   route('suivi/:token', 'routes/tracking.tsx'),
   route('suivi/:token/entretiens/:meeting/agenda.ics', 'routes/interview-ics.ts'),
+  route('mes-donnees/:token', 'routes/my-data.tsx'),
+  route('mes-donnees/:token/donnees.zip', 'routes/my-data-file.ts'),
   route('logo/:company', 'routes/logo.ts'),
   route(':company', 'routes/company.tsx', { id: 'company' }),
   route(':company/offres/:offer', 'routes/offer.tsx', { id: 'offer' }),

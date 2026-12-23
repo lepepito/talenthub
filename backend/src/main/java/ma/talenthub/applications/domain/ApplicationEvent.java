@@ -55,6 +55,19 @@ public class ApplicationEvent extends TenantOwnedEntity {
         this.details = new LinkedHashMap<>(details);
     }
 
+    /** Le seul détail en texte libre est l'objet d'un message ; les autres sont des identifiants. */
+    void eraseFreeText() {
+        if (details.containsKey("subject")) {
+            Map<String, String> kept = new LinkedHashMap<>(details);
+            kept.remove("subject");
+            this.details = kept;
+        }
+    }
+
+    UUID applicationId() {
+        return applicationId;
+    }
+
     public Type getType() {
         return type;
     }

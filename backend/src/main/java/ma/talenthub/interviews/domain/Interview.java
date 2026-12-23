@@ -99,6 +99,14 @@ class Interview extends TenantOwnedEntity {
         this.sequence++;
     }
 
+    /** Retire les textes écrits par le candidat ou sur lui. L'horaire et le format restent. */
+    void eraseText() {
+        this.note = null;
+        this.candidateMessage = null;
+        this.candidateTimeZone = null;
+        this.attention = null;
+    }
+
     void flag(Attention reason) {
         this.attention = reason;
     }

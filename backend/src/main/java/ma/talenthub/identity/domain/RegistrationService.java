@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
 public class RegistrationService {
 
     private static final Set<String> RESERVED_SLUGS = Set.of("api", "admin", "app", "www", "platform", "carrieres",
-            "careers", "jobs", "suivi", "portal");
+            "careers", "jobs", "suivi", "mes-donnees", "logo", "offres", "lire-cv", "portal");
 
     public record RegisterCommand(String companyName, CompanyType companyType, String fullName, String email,
             String password, String locale, String timezone) {

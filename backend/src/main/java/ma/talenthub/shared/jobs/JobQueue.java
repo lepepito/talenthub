@@ -3,6 +3,7 @@ package ma.talenthub.shared.jobs;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 import ma.talenthub.shared.Ids;
@@ -71,6 +72,26 @@ public class JobQueue {
             });
         }
         return id;
+    }
+
+    /**
+     * Retire les messages d'erreur de ces tâches : ils peuvent citer une adresse (refus SMTP par
+     * exemple), à effacer avec le reste des données d'une personne.
+     */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void forgetErrors(String type, String payloadKey, Collection<UUID> values) {
+        if (values.isEmpty()) {
+            return;
+        }
+        jdbc.sql("""
+                update background_job set last_error = null
+                where tenant_id = :tenant and type = :type and payload ->> cast(:key as text) in (:values)
+                """)
+                .param("tenant", TenantContext.require())
+                .param("type", type)
+                .param("key", payloadKey)
+                .param("values", values.stream().map(UUID::toString).toList())
+                .update();
     }
 
     void push(UUID id) {

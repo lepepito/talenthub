@@ -245,7 +245,12 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
   return (
     <Box>
       {all.length === 0 ? (
-        <EmptyBoard offer={offer} canWrite={canWrite} onAdd={() => setDialog({ type: 'add' })} />
+        <EmptyBoard
+          offer={offer}
+          canWrite={canWrite}
+          anonymized={board.anonymized}
+          onAdd={() => setDialog({ type: 'add' })}
+        />
       ) : (
         <>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', mb: 2 }}>
@@ -369,6 +374,11 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
           ) : (
             <ListView {...viewProps} onToggleAll={toggleAll} />
           )}
+          {board.anonymized > 0 && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+              {t('applications.anonymizedNote', { count: board.anonymized })}
+            </Typography>
+          )}
 
           {selection.length > 0 && (
             <Paper
@@ -458,7 +468,17 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
   );
 }
 
-function EmptyBoard({ offer, canWrite, onAdd }: { offer: Offer; canWrite: boolean; onAdd: () => void }) {
+function EmptyBoard({
+  offer,
+  canWrite,
+  anonymized,
+  onAdd,
+}: {
+  offer: Offer;
+  canWrite: boolean;
+  anonymized: number;
+  onAdd: () => void;
+}) {
   const { t } = useTranslation();
   const toast = useToast();
   const { data: site } = useCompanySiteQuery();
@@ -474,7 +494,9 @@ function EmptyBoard({ offer, canWrite, onAdd }: { offer: Offer; canWrite: boolea
   return (
     <Box sx={{ borderTop: 1, borderColor: 'divider', py: 6, textAlign: 'center', display: 'grid', gap: 2, justifyItems: 'center' }}>
       <Typography color="text.secondary">
-        {t(published ? 'applications.emptyPublished' : 'applications.emptyOther')}
+        {anonymized > 0
+          ? t('applications.anonymizedNote', { count: anonymized })
+          : t(published ? 'applications.emptyPublished' : 'applications.emptyOther')}
       </Typography>
       {published && url && (
         <Typography sx={{ overflowWrap: 'anywhere' }}>

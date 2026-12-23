@@ -74,6 +74,21 @@ export interface Tracking {
   updatedAt: string;
   canWithdraw: boolean;
   locale: Locale;
+  /** A accepté que son profil soit gardé pour d'autres postes. */
+  talentPool: boolean;
+  retentionMonths: number;
+}
+
+/** La demande ouverte par le lien reçu à l'adresse du candidat. */
+export interface DataRequest {
+  companyName: string;
+  companySlug: string;
+  brandColor: string;
+  firstName: string | null;
+  request: 'EXPORT' | 'ERASURE';
+  expiresAt: string;
+  done: boolean;
+  locale: Locale;
 }
 
 export interface Meeting {

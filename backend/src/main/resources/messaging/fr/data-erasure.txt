@@ -1,0 +1,9 @@
+Confirmez la suppression de vos données
+
+Bonjour {{candidate.firstName}},
+
+Vous avez demandé la suppression de vos données chez {{company.name}}. Confirmez-la avec ce lien, valable 24 heures :
+
+{{dataUrl}}
+
+La suppression est définitive : vos candidatures en cours seront retirées et vos entretiens annulés. Si vous n'avez rien demandé, ignorez ce message : rien ne sera supprimé.

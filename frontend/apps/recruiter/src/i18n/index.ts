@@ -32,6 +32,12 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false }, // React échappe déjà le texte.
 });
 
+// « {{name, de}} » : élision devant une voyelle (« d’Imane », « de Karim »). Pas devant « h », le plus
+// souvent aspiré dans les noms d’ici (« de Hamza »).
+i18n.services.formatter?.add('de', (value) =>
+  /^[aeiouàâäéèêëîïôöùûü]/i.test(String(value)) ? `d’${value}` : `de ${value}`,
+);
+
 export function setLanguage(language: Locale) {
   try {
     window.localStorage.setItem(STORAGE_KEY, language);

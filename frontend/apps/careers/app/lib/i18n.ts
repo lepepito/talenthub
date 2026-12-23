@@ -1,5 +1,8 @@
 import type { Availability, ContractType, EducationLevel, Locale, PublicStatus, WorkMode } from './types';
 
+const arMonths = (months: number) =>
+  months === 1 ? 'شهرا واحدا' : months === 2 ? 'شهرين' : months <= 10 ? `${months} أشهر` : `${months} شهرا`;
+
 const fr = {
   languageName: 'Français',
   languages: 'Langues',
@@ -137,6 +140,23 @@ const fr = {
     withdrawQuestion: 'Retirer définitivement votre candidature ?',
     withdrawConfirm: 'Oui, la retirer',
     withdrawFailed: "Le retrait n'a pas pu être enregistré. Rechargez la page.",
+    data: {
+      title: 'Vos données',
+      retention: (company: string, months: number) =>
+        `${company} garde vos informations ${months} mois après la dernière activité sur votre candidature, puis les supprime.`,
+      pool: 'Vous avez accepté que votre profil soit gardé pour de futurs postes.',
+      leavePool: 'Retirer cet accord',
+      leftPool: 'Accord retiré : votre profil ne sera plus proposé pour d’autres postes.',
+      copy: 'Recevoir une copie',
+      erase: 'Demander la suppression',
+      byEmail: 'Par sécurité, nous envoyons un lien à votre adresse e-mail.',
+      sentCopy: 'Le lien de téléchargement part à votre adresse e-mail. Il reste valable 24 heures.',
+      sentErasure: 'Un e-mail vient de partir. Ouvrez-le pour confirmer la suppression.',
+      errors: {
+        'rate_limit.exceeded': 'Trop de demandes. Réessayez dans une heure.',
+        generic: 'La demande a échoué. Réessayez dans un instant.',
+      } as Record<string, string>,
+    },
     interview: {
       chooseTitle: 'Choisissez votre créneau d’entretien',
       title: 'Votre entretien',
@@ -163,8 +183,25 @@ const fr = {
       } as Record<string, string>,
     },
   },
+  myData: {
+    exportTitle: 'Une copie de vos données',
+    exportIntro: (company: string) =>
+      `Cette archive réunit ce que ${company} détient sur vous : coordonnées, candidatures, documents, entretiens et messages.`,
+    download: 'Télécharger l’archive',
+    expires: (date: string) => `Ce lien fonctionne jusqu'au ${date}.`,
+    eraseTitle: 'Supprimer vos données',
+    eraseIntro: (company: string) => `Si vous confirmez, ${company} supprime pour de bon :`,
+    erased: ['votre CV, vos documents et leur analyse', 'vos coordonnées et vos réponses au formulaire', 'les messages échangés'],
+    eraseRunning: 'Vos candidatures en cours sont retirées et les entretiens prévus sont annulés.',
+    eraseStats: 'Il ne reste que des chiffres sans nom, comme le nombre de candidatures par poste.',
+    confirm: 'Supprimer définitivement',
+    failed: 'La suppression a échoué. Réessayez dans un instant.',
+    doneTitle: 'Vos données sont supprimées',
+    doneBody: (company: string) => `${company} n'a plus vos informations personnelles.`,
+  },
   notFound: {
     title: 'Page introuvable',
+    dataLink: 'Ce lien n’est plus valable. Demandez-en un nouveau depuis votre page de suivi.',
     offer: "Cette offre n'existe pas ou n'est plus ouverte.",
     link: "Ce lien n'est plus valable.",
     busy: 'Trop de demandes en peu de temps. Patientez une minute.',
@@ -311,6 +348,23 @@ const en: Messages = {
     withdrawQuestion: 'Withdraw your application for good?',
     withdrawConfirm: 'Yes, withdraw it',
     withdrawFailed: 'The withdrawal could not be saved. Reload the page.',
+    data: {
+      title: 'Your data',
+      retention: (company, months) =>
+        `${company} keeps your information for ${months} months after the last activity on your application, then deletes it.`,
+      pool: 'You agreed that your profile may be kept for future roles.',
+      leavePool: 'Withdraw this agreement',
+      leftPool: 'Agreement withdrawn: your profile will not be considered for other roles.',
+      copy: 'Get a copy',
+      erase: 'Ask for deletion',
+      byEmail: 'For your safety, we send a link to your email address.',
+      sentCopy: 'A download link is on its way to your email address. It works for 24 hours.',
+      sentErasure: 'An email is on its way. Open it to confirm the deletion.',
+      errors: {
+        'rate_limit.exceeded': 'Too many requests. Try again in an hour.',
+        generic: 'The request failed. Try again in a moment.',
+      },
+    },
     interview: {
       chooseTitle: 'Choose your interview time',
       title: 'Your interview',
@@ -337,8 +391,25 @@ const en: Messages = {
       },
     },
   },
+  myData: {
+    exportTitle: 'A copy of your data',
+    exportIntro: (company) =>
+      `This archive holds what ${company} has about you: contact details, applications, documents, interviews and messages.`,
+    download: 'Download the archive',
+    expires: (date) => `This link works until ${date}.`,
+    eraseTitle: 'Delete your data',
+    eraseIntro: (company) => `If you confirm, ${company} permanently deletes:`,
+    erased: ['your CV, your documents and their analysis', 'your contact details and your answers to the form', 'the messages exchanged'],
+    eraseRunning: 'Your open applications are withdrawn and planned interviews are cancelled.',
+    eraseStats: 'Only figures without names remain, such as the number of applications per role.',
+    confirm: 'Delete permanently',
+    failed: 'The deletion failed. Try again in a moment.',
+    doneTitle: 'Your data is deleted',
+    doneBody: (company) => `${company} no longer has your personal information.`,
+  },
   notFound: {
     title: 'Page not found',
+    dataLink: 'This link is no longer valid. Ask for a new one from your tracking page.',
     offer: 'This role does not exist or is no longer open.',
     link: 'This link is no longer valid.',
     busy: 'Too many requests in a short time. Wait a minute.',
@@ -432,9 +503,7 @@ const ar: Messages = {
   addMessage: 'إضافة رسالة',
   coverLetter: 'رسالتك',
   consent: (company, months) =>
-    `أوافق على أن تستعمل ${company} هذه المعلومات لدراسة ترشيحي. تحفظ لمدة لا تتجاوز ${
-      months === 1 ? 'شهرا واحدا' : months === 2 ? 'شهرين' : months <= 10 ? `${months} أشهر` : `${months} شهرا`
-    }.`,
+    `أوافق على أن تستعمل ${company} هذه المعلومات لدراسة ترشيحي. تحفظ لمدة لا تتجاوز ${arMonths(months)}.`,
   talentPool: 'احتفظوا بملفي لوظائف مقبلة.',
   send: 'إرسال الترشيح',
   sending: 'جار الإرسال…',
@@ -492,6 +561,23 @@ const ar: Messages = {
     withdrawQuestion: 'هل تريد سحب ترشيحك نهائيا؟',
     withdrawConfirm: 'نعم، اسحبه',
     withdrawFailed: 'تعذر تسجيل السحب. أعد تحميل الصفحة.',
+    data: {
+      title: 'معطياتك',
+      retention: (company, months) =>
+        `تحتفظ ${company} بمعلوماتك لمدة ${arMonths(months)} بعد آخر نشاط على ترشيحك، ثم تحذفها.`,
+      pool: 'وافقت على الاحتفاظ بملفك لوظائف مقبلة.',
+      leavePool: 'سحب هذه الموافقة',
+      leftPool: 'سُحبت الموافقة: لن يُقترح ملفك لوظائف أخرى.',
+      copy: 'الحصول على نسخة',
+      erase: 'طلب الحذف',
+      byEmail: 'حفاظا على أمانك، نرسل رابطا إلى بريدك الإلكتروني.',
+      sentCopy: 'سيصلك رابط التنزيل على بريدك الإلكتروني. صلاحيته 24 ساعة.',
+      sentErasure: 'أرسلنا إليك رسالة إلكترونية. افتحها لتأكيد الحذف.',
+      errors: {
+        'rate_limit.exceeded': 'طلبات كثيرة. أعد المحاولة بعد ساعة.',
+        generic: 'فشل الطلب. أعد المحاولة بعد لحظات.',
+      },
+    },
     interview: {
       chooseTitle: 'اختر موعد مقابلتك',
       title: 'مقابلتك',
@@ -518,8 +604,25 @@ const ar: Messages = {
       },
     },
   },
+  myData: {
+    exportTitle: 'نسخة من معطياتك',
+    exportIntro: (company) =>
+      `يجمع هذا الأرشيف ما تتوفر عليه ${company} عنك: بيانات الاتصال والترشيحات والوثائق والمقابلات والرسائل.`,
+    download: 'تنزيل الأرشيف',
+    expires: (date) => `هذا الرابط صالح إلى غاية ${date}.`,
+    eraseTitle: 'حذف معطياتك',
+    eraseIntro: (company) => `إذا أكدت، تحذف ${company} نهائيا:`,
+    erased: ['سيرتك الذاتية ووثائقك وتحليلها', 'بيانات الاتصال وأجوبتك على الاستمارة', 'الرسائل المتبادلة'],
+    eraseRunning: 'تُسحب ترشيحاتك الجارية وتُلغى المقابلات المبرمجة.',
+    eraseStats: 'لا يبقى سوى أرقام دون أسماء، مثل عدد الترشيحات لكل وظيفة.',
+    confirm: 'حذف نهائي',
+    failed: 'تعذر الحذف. أعد المحاولة بعد لحظات.',
+    doneTitle: 'تم حذف معطياتك',
+    doneBody: (company) => `لم تعد ${company} تتوفر على معلوماتك الشخصية.`,
+  },
   notFound: {
     title: 'الصفحة غير موجودة',
+    dataLink: 'هذا الرابط لم يعد صالحا. اطلب رابطا جديدا من صفحة التتبع.',
     offer: 'هذه الوظيفة غير موجودة أو لم تعد متاحة.',
     link: 'هذا الرابط لم يعد صالحا.',
     busy: 'طلبات كثيرة في وقت قصير. انتظر دقيقة.',

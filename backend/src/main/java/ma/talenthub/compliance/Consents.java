@@ -13,6 +13,9 @@ public interface Consents {
 
     List<ConsentView> of(UUID candidateId);
 
+    /** Retrait d'un consentement : la preuve reste, datée de son retrait. */
+    void withdraw(UUID candidateId, ConsentPurpose purpose);
+
     /** Fusion de profils : les consentements suivent le profil conservé, preuves comprises. */
     void reassign(UUID fromCandidateId, UUID toCandidateId);
 }

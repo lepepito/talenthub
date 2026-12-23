@@ -15,6 +15,9 @@ import ma.talenthub.applications.CandidateLinks;
 import ma.talenthub.applications.StageKind;
 import ma.talenthub.candidates.CandidateView;
 import ma.talenthub.candidates.Candidates;
+import ma.talenthub.compliance.ConsentPurpose;
+import ma.talenthub.compliance.Consents;
+import ma.talenthub.compliance.DataRights;
 import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.identity.CompanyView;
 import ma.talenthub.messaging.Messaging;
@@ -46,9 +49,14 @@ public class TrackingService implements CandidateLinks {
         WITHDRAWN
     }
 
+    /**
+     * @param talentPool      a accepté que son profil soit gardé pour d'autres postes
+     * @param retentionMonths durée de conservation des données annoncée au candidat
+     */
     public record TrackingView(String companyName, String companySlug, String brandColor, String offerTitle,
             String offerSlug, boolean offerOpen, String firstName, PublicStatus status, List<PublicStatus> steps,
-            Instant appliedAt, Instant updatedAt, boolean canWithdraw, String locale) {
+            Instant appliedAt, Instant updatedAt, boolean canWithdraw, String locale, boolean talentPool,
+            int retentionMonths) {
     }
 
     private final JobApplicationRepository applications;
@@ -62,10 +70,13 @@ public class TrackingService implements CandidateLinks {
     private final Clock clock;
     private final TrackingLinks links;
     private final ApplicationEventPublisher publisher;
+    private final Consents consents;
+    private final DataRights dataRights;
 
     TrackingService(JobApplicationRepository applications, ApplicationEventRepository events, PipelineService pipeline,
             OfferCatalog offers, Candidates candidates, CompanyDirectory companies, ApplicationNotifier notifier,
-            AuditTrail audit, Clock clock, TrackingLinks links, ApplicationEventPublisher publisher) {
+            AuditTrail audit, Clock clock, TrackingLinks links, ApplicationEventPublisher publisher,
+            Consents consents, DataRights dataRights) {
         this.applications = applications;
         this.events = events;
         this.pipeline = pipeline;
@@ -77,6 +88,8 @@ public class TrackingService implements CandidateLinks {
         this.clock = clock;
         this.links = links;
         this.publisher = publisher;
+        this.consents = consents;
+        this.dataRights = dataRights;
     }
 
     @Override
@@ -105,7 +118,8 @@ public class TrackingService implements CandidateLinks {
         return new TrackingView(company.name(), company.slug(), company.brandColor(),
                 translation == null ? offer.title() : translation.title(), offer.slug(), open, candidate.firstName(),
                 statusOf(application, stages), steps(stages), application.getAppliedAt(), application.getUpdatedAt(),
-                application.getStatus() == ApplicationStatus.ACTIVE, application.getLocale());
+                application.getStatus() == ApplicationStatus.ACTIVE, application.getLocale(), inTalentPool(candidate),
+                company.retentionMonths());
     }
 
     public void withdraw(TrackingLinks.Reference link) {
@@ -119,6 +133,21 @@ public class TrackingService implements CandidateLinks {
                 offers.get(application.getOfferId()), null, null);
         audit.record("application.withdrawn", "application", application.getId());
         publisher.publishEvent(new ApplicationClosed(application.getId(), ApplicationStatus.WITHDRAWN));
+    }
+
+    /** Envoie à l'adresse du candidat le lien pour récupérer ou effacer ses données. */
+    public void requestData(TrackingLinks.Reference link, DataRights.Request request) {
+        JobApplication application = current(require(link));
+        dataRights.sendLink(application.getCandidateId(), request, application.getLocale());
+    }
+
+    public void leaveTalentPool(TrackingLinks.Reference link) {
+        consents.withdraw(current(require(link)).getCandidateId(), ConsentPurpose.TALENT_POOL);
+    }
+
+    private boolean inTalentPool(CandidateView candidate) {
+        return consents.of(candidate.id()).stream()
+                .anyMatch(c -> c.purpose() == ConsentPurpose.TALENT_POOL && c.withdrawnAt() == null);
     }
 
     /** Après une fusion, le lien reçu par le candidat mène à la candidature gardée. */

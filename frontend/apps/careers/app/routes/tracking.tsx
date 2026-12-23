@@ -1,4 +1,4 @@
-import { data, Form, Link } from 'react-router';
+import { data, Form, Link, useNavigation } from 'react-router';
 import { MeetingCard } from '../components/MeetingCard';
 import { SiteHeader } from '../components/SiteHeader';
 import { callApi, getJson } from '../lib/api.server';
@@ -40,6 +40,21 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     const response = await callApi(`${tracking}/withdraw`, context, { method: 'POST' });
     return { failed: !response.ok };
   }
+  if (intent === 'export' || intent === 'erasure' || intent === 'leave-pool') {
+    const response =
+      intent === 'leave-pool'
+        ? await callApi(`${tracking}/talent-pool/withdraw`, context, { method: 'POST' })
+        : await callApi(`${tracking}/data-link`, context, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ request: intent.toUpperCase() }),
+          });
+    if (!response.ok) {
+      const problem = (await response.json().catch(() => ({}))) as { code?: string };
+      return { privacy: intent, error: problem.code ?? 'generic' };
+    }
+    return { privacy: intent };
+  }
 
   const meeting = String(form.get('meeting') ?? '');
   if (!ID.test(meeting) || (intent !== 'choose' && intent !== 'decline')) {
@@ -71,6 +86,11 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
   const { tracking, meetings, token, company, locale, base } = loaderData;
   const t = messages(locale).tracking;
   const current = tracking.steps.indexOf(tracking.status);
+  const busy = useNavigation().state !== 'idle';
+  const privacy =
+    actionData && 'privacy' in actionData
+      ? (actionData as { privacy: 'export' | 'erasure' | 'leave-pool'; error?: string })
+      : null;
   const closed = tracking.status === 'NOT_SELECTED' || tracking.status === 'WITHDRAWN';
 
   return (
@@ -126,6 +146,39 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
             {t.withdrawFailed}
           </p>
         )}
+        <section className="sheet privacy" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">{t.data.title}</h2>
+          <p>{t.data.retention(tracking.companyName, tracking.retentionMonths)}</p>
+          {tracking.talentPool && (
+            <Form method="post" className="privacy__pool">
+              <input type="hidden" name="intent" value="leave-pool" />
+              <span>{t.data.pool}</span>
+              <button type="submit" className="button button--quiet" disabled={busy}>
+                {t.data.leavePool}
+              </button>
+            </Form>
+          )}
+          <Form method="post" className="privacy__actions">
+            <button type="submit" name="intent" value="export" className="button button--quiet" disabled={busy}>
+              {t.data.copy}
+            </button>
+            <button type="submit" name="intent" value="erasure" className="button button--quiet" disabled={busy}>
+              {t.data.erase}
+            </button>
+          </Form>
+          <p className="muted privacy__hint">{t.data.byEmail}</p>
+          {privacy && (
+            <p className={privacy.error ? 'alert' : 'notice'} role={privacy.error ? 'alert' : 'status'}>
+              {privacy.error
+                ? (t.data.errors[privacy.error] ?? t.data.errors.generic)
+                : privacy.privacy === 'export'
+                  ? t.data.sentCopy
+                  : privacy.privacy === 'erasure'
+                    ? t.data.sentErasure
+                    : t.data.leftPool}
+            </p>
+          )}
+        </section>
         {tracking.canWithdraw && (
           <details className="withdraw">
             <summary>{t.withdraw}</summary>

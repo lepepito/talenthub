@@ -1,6 +1,7 @@
 package ma.talenthub.candidates;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,12 @@ public interface Candidates {
      * second est conservé et redirige vers lui. Les autres modules déplacent leurs données avant.
      */
     void merge(UUID keptId, UUID absorbedId);
+
+    /** Profils à identité connue sans activité depuis cette date (profils absorbés exclus). */
+    List<UUID> inactiveSince(Instant cutoff);
+
+    /** Nombre de personnes dont l'identité a été effacée. */
+    long anonymizedCount();
 
     /** Profils absorbés par celui-ci. */
     List<CandidateView> mergedInto(UUID candidateId);

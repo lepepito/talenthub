@@ -1,0 +1,9 @@
+Confirm the deletion of your data
+
+Hello {{candidate.firstName}},
+
+You asked {{company.name}} to delete your data. Confirm with this link, valid for 24 hours:
+
+{{dataUrl}}
+
+Deletion is permanent: your ongoing applications will be withdrawn and your interviews cancelled. If you didn't ask for it, ignore this message: nothing will be deleted.

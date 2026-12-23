@@ -1,0 +1,5 @@
+An event to delete from your calendar
+
+Your calendar still holds the {{interview.date}} interview for “{{offer.title}}”, with the name of a candidate whose data has been erased.
+
+The platform could not remove it: please delete it.

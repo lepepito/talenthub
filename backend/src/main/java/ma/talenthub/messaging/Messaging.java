@@ -18,10 +18,17 @@ public interface Messaging {
     String INTERVIEW_REMINDER = "interview-reminder";
     String INTERVIEW_CANCELLED = "interview-cancelled";
 
+    /** Liens « mes données » : fournis par la plateforme, pour que le lien ne disparaisse jamais. */
+    String DATA_EXPORT = "data-export";
+    String DATA_ERASURE = "data-erasure";
+
     /** Messages à l'équipe : fournis par la plateforme, non listés dans les modèles modifiables. */
     String STAFF_INTERVIEW_CONFIRMED = "staff-interview-confirmed";
     String STAFF_INTERVIEW_CANCELLED = "staff-interview-cancelled";
     String STAFF_INTERVIEW_ATTENTION = "staff-interview-attention";
+    /** Entretien annulé à l'effacement des données d'un candidat, qui n'est pas nommé. */
+    String STAFF_INTERVIEW_ERASED = "staff-interview-erased";
+    String STAFF_CALENDAR_CLEANUP = "staff-calendar-cleanup";
 
     /**
      * Destinataire et valeurs des variables d'un message.

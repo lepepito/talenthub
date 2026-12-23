@@ -61,8 +61,9 @@ public class ApplicationService implements Applications {
             Availability availability, boolean possibleDuplicate) {
     }
 
+    /** @param anonymized candidatures dont les données ont été effacées, absentes du tableau */
     public record Board(UUID offerId, String offerTitle, OfferStatus offerStatus,
-            List<PipelineService.StageView> stages, List<Card> applications) {
+            List<PipelineService.StageView> stages, List<Card> applications, int anonymized) {
     }
 
     public record EventView(UUID id, ApplicationEvent.Type type, String actorName, Map<String, String> details,
@@ -151,8 +152,12 @@ public class ApplicationService implements Applications {
     @Override
     @Transactional(readOnly = true)
     public List<ApplicationRef> byOffer(UUID offerId) {
-        return applications.findByOfferIdOrderByAppliedAtDesc(offerId).stream()
+        List<JobApplication> list = applications.findByOfferIdOrderByAppliedAtDesc(offerId).stream()
                 .filter(a -> a.getStatus() != ApplicationStatus.MERGED)
+                .toList();
+        Set<UUID> erased = anonymized(list);
+        return list.stream()
+                .filter(a -> !erased.contains(a.getCandidateId()))
                 .map(ApplicationService::ref)
                 .toList();
     }
@@ -196,14 +201,15 @@ public class ApplicationService implements Applications {
         List<UUID> ids = list.stream().map(JobApplication::getCandidateId).toList();
         Map<UUID, CandidateView> people = candidates.byIds(ids);
         Set<UUID> flagged = user.role() == Role.HIRING_MANAGER ? Set.of() : candidates.withPossibleDuplicates(ids);
-        List<Card> cards = list.stream().map(a -> {
+        List<Card> cards = list.stream().filter(a -> !people.get(a.getCandidateId()).anonymized()).map(a -> {
             CandidateView candidate = people.get(a.getCandidateId());
             return new Card(a.getId(), a.getCandidateId(), candidate.firstName(), candidate.lastName(),
                     candidate.email(), candidate.city(), a.getStageId(), a.getStatus(), a.getSource(),
                     a.getKnockoutStatus(), a.getRejectionReason(), a.getAppliedAt(), a.getStageChangedAt(),
                     a.getScore(), a.getAvailability(), flagged.contains(a.getCandidateId()));
         }).toList();
-        return new Board(offer.id(), offer.title(), offer.status(), pipeline.pipeline(offerId), cards);
+        return new Board(offer.id(), offer.title(), offer.status(), pipeline.pipeline(offerId), cards,
+                list.size() - cards.size());
     }
 
     public Detail detail(UUID id, CurrentUser user) {
@@ -253,9 +259,11 @@ public class ApplicationService implements Applications {
         OfferView offer = offers.get(target.getOfferId());
         Map<UUID, String> names = stages.findByOfferIdOrderByPosition(target.getOfferId()).stream()
                 .collect(Collectors.toMap(Stage::getId, Stage::getName));
+        Set<UUID> erased = anonymized(selection);
         int updated = 0;
         for (JobApplication application : selection) {
-            if (!application.isOpen() || application.getStageId().equals(stageId)) {
+            if (!application.isOpen() || application.getStageId().equals(stageId)
+                    || erased.contains(application.getCandidateId())) {
                 continue;
             }
             String from = names.get(application.getStageId());
@@ -278,9 +286,10 @@ public class ApplicationService implements Applications {
             CurrentUser user) {
         List<JobApplication> selection = requireAll(ids);
         Map<UUID, OfferView> byId = offers.byIds(selection.stream().map(JobApplication::getOfferId).toList());
+        Set<UUID> erased = anonymized(selection);
         int updated = 0;
         for (JobApplication application : selection) {
-            if (application.getStatus() != ApplicationStatus.ACTIVE) {
+            if (application.getStatus() != ApplicationStatus.ACTIVE || erased.contains(application.getCandidateId())) {
                 continue;
             }
             application.reject(reason, blankToNull(comment), clock.instant());
@@ -300,6 +309,7 @@ public class ApplicationService implements Applications {
 
     public void reopen(UUID id, CurrentUser user) {
         JobApplication application = require(id);
+        requireIdentified(application);
         if (application.getStatus() != ApplicationStatus.REJECTED) {
             throw ApiException.conflict("application.not_rejected", "Seule une candidature refusée peut être rouverte");
         }
@@ -352,6 +362,7 @@ public class ApplicationService implements Applications {
         if (application.getStatus() == ApplicationStatus.MERGED) {
             throw ApiException.conflict("application.merged", "Cette candidature a été fusionnée avec une autre");
         }
+        requireIdentified(application);
         return application;
     }
 
@@ -423,6 +434,22 @@ public class ApplicationService implements Applications {
 
     private JobApplication require(UUID id) {
         return applications.findById(id).orElseThrow(ApplicationService::notFound);
+    }
+
+    /** On n'agit plus sur une candidature dont les données ont été effacées. */
+    private void requireIdentified(JobApplication application) {
+        if (candidates.get(application.getCandidateId()).anonymized()) {
+            throw ApiException.conflict("candidate.anonymized", "Les données de ce candidat ont été effacées");
+        }
+    }
+
+    /** Parmi ces candidatures, les personnes dont l'identité a été effacée. */
+    private Set<UUID> anonymized(List<JobApplication> list) {
+        return candidates.byIds(list.stream().map(JobApplication::getCandidateId).distinct().toList()).values()
+                .stream()
+                .filter(CandidateView::anonymized)
+                .map(CandidateView::id)
+                .collect(Collectors.toSet());
     }
 
     private List<JobApplication> requireAll(List<UUID> ids) {

@@ -77,6 +77,14 @@ final class Wording {
         };
     }
 
+    static String erasedSubject(String locale) {
+        return switch (language(locale)) {
+            case "ar" -> "مقابلة ملغاة";
+            case "en" -> "Cancelled interview";
+            default -> "Entretien annulé";
+        };
+    }
+
     private static String format(ZonedDateTime time, String pattern, Locale locale) {
         return DateTimeFormatter.ofPattern(pattern, locale).format(time);
     }

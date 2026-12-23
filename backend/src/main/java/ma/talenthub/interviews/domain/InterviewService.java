@@ -302,15 +302,7 @@ public class InterviewService {
         }
         boolean wasConfirmed = interview.status() == InterviewStatus.CONFIRMED;
         Instant previous = wasConfirmed ? interview.startsAt() : null;
-        List<InterviewParticipant> team = participants.findByInterviewId(interview.getId());
-        team.forEach(InterviewParticipant::release);
-        interview.cancel(clock.instant());
-        slots.findByInterviewIdOrderByStartsAt(interview.getId()).stream()
-                .filter(s -> s.status() == SlotStatus.OFFERED)
-                .forEach(s -> s.status(SlotStatus.DISCARDED));
-        applications.recordActivity(interview.applicationId(), Activity.INTERVIEW_CANCELLED, actorId,
-                Map.of("interviewId", interview.getId().toString()));
-        audit.record("interview.cancelled", "interview", interview.getId());
+        List<InterviewParticipant> team = close(interview, actorId);
         InterviewNotifier.Context context = notifier.context(interview);
         if (notifyCandidate) {
             notifier.cancelled(context, previous, actorId);
@@ -324,6 +316,43 @@ public class InterviewService {
             notifier.staffCancelled(context, InterviewNotifier.distinct(interview.createdBy(), withoutCalendar)
                     .stream().filter(u -> !u.equals(actorId)).toList(), withoutCalendar, previous);
         }
+    }
+
+    /**
+     * Annulation à l'effacement des données du candidat : il ne reçoit rien, et l'équipe d'un
+     * rendez-vous confirmé est prévenue sans qu'il soit nommé. Dans la transaction en cours.
+     */
+    void cancelForErasure(Interview interview, UUID actorId) {
+        if (interview.status() == InterviewStatus.CANCELLED) {
+            return;
+        }
+        boolean wasConfirmed = interview.status() == InterviewStatus.CONFIRMED;
+        Instant previous = interview.startsAt();
+        List<InterviewParticipant> team = close(interview, actorId);
+        if (wasConfirmed) {
+            jobs.enqueue(CalendarPublishJob.TYPE, Map.of("interviewId", interview.getId().toString()));
+            List<UUID> members = team.stream().map(InterviewParticipant::userId).toList();
+            Map<UUID, Agenda> calendars = agendas.byUser(members);
+            List<UUID> withoutCalendar = members.stream()
+                    .filter(u -> calendars.get(u) == null || !calendars.get(u).connected())
+                    .toList();
+            notifier.staffErased(notifier.context(interview), InterviewNotifier.distinct(interview.createdBy(), members)
+                    .stream().filter(u -> !u.equals(actorId)).toList(), withoutCalendar, previous);
+        }
+    }
+
+    /** Libère les intervenants et les créneaux, et note l'annulation. */
+    private List<InterviewParticipant> close(Interview interview, UUID actorId) {
+        List<InterviewParticipant> team = participants.findByInterviewId(interview.getId());
+        team.forEach(InterviewParticipant::release);
+        interview.cancel(clock.instant());
+        slots.findByInterviewIdOrderByStartsAt(interview.getId()).stream()
+                .filter(s -> s.status() == SlotStatus.OFFERED)
+                .forEach(s -> s.status(SlotStatus.DISCARDED));
+        applications.recordActivity(interview.applicationId(), Activity.INTERVIEW_CANCELLED, actorId,
+                Map.of("interviewId", interview.getId().toString()));
+        audit.record("interview.cancelled", "interview", interview.getId());
+        return team;
     }
 
     /** Suit le nouvel horaire choisi par un intervenant dans son agenda, si tout le monde est libre. */

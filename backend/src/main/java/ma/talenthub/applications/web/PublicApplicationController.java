@@ -3,11 +3,13 @@ package ma.talenthub.applications.web;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import ma.talenthub.applications.domain.ApplicationRequest;
 import ma.talenthub.applications.domain.ApplyService;
 import ma.talenthub.applications.domain.TrackingLinks;
 import ma.talenthub.applications.domain.TrackingService;
+import ma.talenthub.compliance.DataRights;
 import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.identity.CompanyView;
 import ma.talenthub.shared.ratelimit.RateLimitProperties;
@@ -22,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -84,6 +87,26 @@ class PublicApplicationController {
     void withdraw(@PathVariable String token) {
         TrackingLinks.Reference reference = require(token);
         tenantScope.run(reference.tenantId(), () -> tracking.withdraw(reference));
+    }
+
+    record DataLinkRequest(@NotNull DataRights.Request request) {
+    }
+
+    /** Le lien de suivi ne suffit pas : la copie et la suppression se confirment par e-mail. */
+    @PostMapping("/api/v1/public/tracking/{token}/data-link")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    void dataLink(@PathVariable String token, @Valid @RequestBody DataLinkRequest body, HttpServletRequest http) {
+        TrackingLinks.Reference reference = require(token);
+        limiter.require("data-link:ip:" + http.getRemoteAddr(), 10, Duration.ofHours(1));
+        limiter.require("data-link:application:" + reference.applicationId(), 3, Duration.ofHours(1));
+        tenantScope.run(reference.tenantId(), () -> tracking.requestData(reference, body.request()));
+    }
+
+    @PostMapping("/api/v1/public/tracking/{token}/talent-pool/withdraw")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void leaveTalentPool(@PathVariable String token) {
+        TrackingLinks.Reference reference = require(token);
+        tenantScope.run(reference.tenantId(), () -> tracking.leaveTalentPool(reference));
     }
 
     private TrackingLinks.Reference require(String token) {

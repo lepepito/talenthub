@@ -22,9 +22,10 @@ final class DefaultTemplates {
             Messaging.INTERVIEW_PROPOSED, Messaging.INTERVIEW_CONFIRMED, Messaging.INTERVIEW_REMINDER,
             Messaging.INTERVIEW_CANCELLED);
 
-    /** Messages à l'équipe, utilisés tels quels. */
-    private static final List<String> STAFF_KEYS = List.of(Messaging.STAFF_INTERVIEW_CONFIRMED,
-            Messaging.STAFF_INTERVIEW_CANCELLED, Messaging.STAFF_INTERVIEW_ATTENTION);
+    /** Messages utilisés tels quels : droits sur les données et notifications à l'équipe. */
+    private static final List<String> FIXED_KEYS = List.of(Messaging.DATA_EXPORT, Messaging.DATA_ERASURE,Messaging.STAFF_INTERVIEW_CONFIRMED,
+            Messaging.STAFF_INTERVIEW_CANCELLED, Messaging.STAFF_INTERVIEW_ATTENTION,
+            Messaging.STAFF_INTERVIEW_ERASED, Messaging.STAFF_CALENDAR_CLEANUP);
 
     static final List<String> LOCALES = List.of("fr", "ar", "en");
 
@@ -54,7 +55,7 @@ final class DefaultTemplates {
     }
 
     static Optional<Template> find(String key, String locale) {
-        if (!KEYS.contains(key) && !STAFF_KEYS.contains(key)) {
+        if (!KEYS.contains(key) && !FIXED_KEYS.contains(key)) {
             return Optional.empty();
         }
         String language = LOCALES.contains(locale) ? locale : "fr";

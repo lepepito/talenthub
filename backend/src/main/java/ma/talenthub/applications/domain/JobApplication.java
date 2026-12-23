@@ -138,6 +138,23 @@ public class JobApplication extends TenantOwnedEntity {
         }
     }
 
+    /**
+     * Retire ce que le candidat a écrit ou ce qui a été écrit sur lui. Restent l'offre, les étapes, le
+     * statut, la source, le score et les dates, pour les statistiques. Les liens de suivi cessent de
+     * fonctionner.
+     */
+    void erase() {
+        this.sourceDetail = null;
+        this.cvDocumentId = null;
+        this.coverLetter = null;
+        this.answers = new ArrayList<>();
+        this.knockoutReasons = new ArrayList<>();
+        this.rejectionComment = null;
+        this.expectedSalary = null;
+        this.availability = null;
+        this.trackingVersion++;
+    }
+
     public Integer getScore() {
         return score;
     }

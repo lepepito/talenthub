@@ -21,7 +21,7 @@ final class TemplateRenderer {
     static final Set<String> VARIABLES = Set.of("candidate.firstName", "candidate.lastName", "offer.title",
             "company.name", "stage.name", "trackingUrl", "sender.name", "interview.date", "interview.duration",
             "interview.mode", "interview.place", "interview.slots", "interview.note", "interview.reason",
-            "recruiterUrl");
+            "recruiterUrl", "dataUrl");
 
     /** Ne lit que des dictionnaires : aucune méthode d'un objet Java ne peut être appelée. */
     private static final Mustache.Compiler COMPILER = Mustache.compiler()

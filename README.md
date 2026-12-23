@@ -39,6 +39,10 @@ Zimbra, Fastmail…). Google Agenda et Microsoft 365 exigent OAuth et ne sont pa
 Le Maroc est revenu à l'heure UTC+0 le 20 septembre 2026 : la machine qui exécute l'application
 doit avoir la base des fuseaux horaires 2026c ou plus récente (JDK 25.0.5 ou mise à jour `tzdata`).
 
+## Données personnelles
+
+Durée de conservation, purge, export et droits des candidats : [docs/conservation.md](docs/conservation.md).
+
 ## Développer
 
 Prérequis : JDK 25, Maven 3.9, Node 22, Docker, et Tesseract avec le français, l'anglais et

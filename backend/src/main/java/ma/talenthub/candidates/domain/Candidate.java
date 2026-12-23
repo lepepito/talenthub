@@ -24,6 +24,7 @@ public class Candidate extends TenantOwnedEntity {
     private Instant lastActivityAt;
     private UUID mergedInto;
     private Instant mergedAt;
+    private Instant anonymizedAt;
 
     protected Candidate() {
     }
@@ -98,6 +99,30 @@ public class Candidate extends TenantOwnedEntity {
         updatedAt = now;
     }
 
+    /**
+     * Efface l'identité. La fiche reste, sans nom ni coordonnées, pour que les candidatures comptent
+     * toujours dans les statistiques.
+     */
+    void anonymize(Instant now) {
+        firstName = "Candidat";
+        lastName = "anonymisé";
+        email = null;
+        emailNormalized = null;
+        phone = null;
+        phoneNormalized = null;
+        city = null;
+        anonymizedAt = anonymizedAt == null ? now : anonymizedAt;
+        updatedAt = now;
+    }
+
+    boolean isAnonymized() {
+        return anonymizedAt != null;
+    }
+
+    Instant lastActivityAt() {
+        return lastActivityAt;
+    }
+
     CandidateContact contact() {
         return new CandidateContact(firstName, lastName, email, phone, city, locale);
     }
@@ -108,7 +133,7 @@ public class Candidate extends TenantOwnedEntity {
 
     CandidateView toView() {
         return new CandidateView(getId(), firstName, lastName, email, phone, city, locale, getCreatedAt(),
-                lastActivityAt);
+                lastActivityAt, isAnonymized());
     }
 
     private static String text(String value) {

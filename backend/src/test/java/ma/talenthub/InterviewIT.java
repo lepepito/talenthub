@@ -24,8 +24,6 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import ma.talenthub.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.GenericContainer;
@@ -96,7 +94,7 @@ class InterviewIT extends IntegrationTest {
         assertThat(interview.path("location").asString()).startsWith("https://meet.jit.si/talenthub-");
 
         // Le candidat choisit avec son lien personnel, sans compte.
-        String token = trackingToken(candidate, "Choisissez votre créneau");
+        String token = linkToken(candidate, "Choisissez votre créneau", "/suivi/");
         var meetings = send(null, get("/api/v1/public/tracking/" + token + "/interviews"), null, 200);
         var offered = meetings.path("interviews").path(0);
         assertThat(offered.path("slots")).hasSize(2);
@@ -202,7 +200,7 @@ class InterviewIT extends IntegrationTest {
 
         // L'agenda se remplit après la proposition : la confirmation est refusée.
         addEvent(admin, "occupe-" + UUID.randomUUID(), at(monday, 8, 30), at(monday, 9, 30));
-        String token = trackingToken(candidate, "Choisissez votre créneau");
+        String token = linkToken(candidate, "Choisissez votre créneau", "/suivi/");
         var meetings = send(null, get("/api/v1/public/tracking/" + token + "/interviews"), null, 200);
         assertThat(meetings.path("interviews").path(0).path("slots")).as("créneau occupé masqué").isEmpty();
         String slot = send(company, get("/api/v1/interviews/" + id), null, 200).path("slots").path(0).path("id")
@@ -360,41 +358,5 @@ class InterviewIT extends IntegrationTest {
             request.header("Content-Type", type + "; charset=utf-8");
         }
         return HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
-    }
-
-    // --- E-mails reçus (Mailpit) ---
-
-    private List<String> subjects(String to) throws Exception {
-        List<String> subjects = new ArrayList<>();
-        read(mailpit("/api/v1/search?query=to:" + to)).path("messages")
-                .forEach(m -> subjects.add(m.path("Subject").asString()));
-        return subjects;
-    }
-
-    /** Attend l'e-mail dont le sujet commence ainsi, et le rend en entier. */
-    private JsonNode message(String to, String subject) throws Exception {
-        List<String> found = new ArrayList<>();
-        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
-            found.clear();
-            read(mailpit("/api/v1/search?query=to:" + to)).path("messages").forEach(m -> {
-                if (m.path("Subject").asString().startsWith(subject)) {
-                    found.add(m.path("ID").asString());
-                }
-            });
-            assertThat(found).isNotEmpty();
-        });
-        return read(mailpit("/api/v1/message/" + found.getFirst()));
-    }
-
-    private String trackingToken(String to, String subject) throws Exception {
-        Matcher matcher = Pattern.compile("/suivi/([A-Za-z0-9._~-]+)").matcher(message(to, subject).path("Text")
-                .asString());
-        assertThat(matcher.find()).isTrue();
-        return matcher.group(1);
-    }
-
-    private static String mailpit(String path) throws Exception {
-        URI uri = URI.create("http://" + MAILPIT.getHost() + ":" + MAILPIT.getMappedPort(8025) + path);
-        return HTTP.send(HttpRequest.newBuilder(uri).build(), HttpResponse.BodyHandlers.ofString()).body();
     }
 }

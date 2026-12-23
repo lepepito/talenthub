@@ -1,5 +1,6 @@
 package ma.talenthub.candidates.domain;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -13,15 +14,24 @@ interface CandidateRepository extends JpaRepository<Candidate, UUID> {
 
     Optional<Candidate> findByEmailNormalized(String emailNormalized);
 
+    @Query("""
+            select c.id from Candidate c
+            where c.anonymizedAt is null and c.mergedInto is null and c.lastActivityAt < :cutoff
+            order by c.lastActivityAt""")
+    List<UUID> findInactive(Instant cutoff);
+
+    long countByAnonymizedAtIsNotNullAndMergedIntoIsNull();
+
     List<Candidate> findByMergedInto(UUID mergedInto);
 
     /** Une adresse ou un nom d'un profil absorbé mène au profil conservé. */
     @Query("""
             select coalesce(c.mergedInto, c.id) from Candidate c
-            where lower(concat(c.firstName, ' ', c.lastName)) like :pattern
+            where c.anonymizedAt is null and (
+                  lower(concat(c.firstName, ' ', c.lastName)) like :pattern
                or lower(concat(c.lastName, ' ', c.firstName)) like :pattern
                or c.emailNormalized like :pattern
-               or c.phoneNormalized like :phonePattern
+               or c.phoneNormalized like :phonePattern)
             """)
     List<UUID> matching(String pattern, String phonePattern);
 
@@ -59,8 +69,10 @@ interface CandidateRepository extends JpaRepository<Candidate, UUID> {
             )
             SELECT m.candidate AS candidate, m.other AS other, m.reason AS reason
             FROM matches m
-            JOIN candidate c ON c.tenant_id = current_tenant() AND c.id = m.candidate AND c.merged_into IS NULL
-            JOIN candidate d ON d.tenant_id = current_tenant() AND d.id = m.other AND d.merged_into IS NULL
+            JOIN candidate c ON c.tenant_id = current_tenant() AND c.id = m.candidate
+                AND c.merged_into IS NULL AND c.anonymized_at IS NULL
+            JOIN candidate d ON d.tenant_id = current_tenant() AND d.id = m.other
+                AND d.merged_into IS NULL AND d.anonymized_at IS NULL
             WHERE m.candidate <> m.other AND NOT EXISTS (
                 SELECT 1 FROM duplicate_dismissal z
                 WHERE z.tenant_id = current_tenant()

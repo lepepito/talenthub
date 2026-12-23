@@ -21,6 +21,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { Section } from '../../ui/Section';
 import { useToast } from '../../ui/Toast';
 import { DefaultPipeline } from '../pipeline/OfferPipeline';
+import { RetentionStatus } from '../privacy/RetentionStatus';
 import { LogoField } from './LogoField';
 
 export function CompanyPage() {
@@ -34,6 +35,13 @@ export function CompanyPage() {
       {isLoading && <LinearProgress aria-label={t('common.loading')} />}
       {error && <Alert severity="error">{errorMessage(error, t)}</Alert>}
       {company && <CompanyForm key={company.id} company={company} />}
+      {company && isAdmin && (
+        <Box sx={{ maxWidth: 760, mt: 4 }}>
+          <Section title={t('privacy.retention.title')} hint={t('privacy.retention.hint')}>
+            <RetentionStatus />
+          </Section>
+        </Box>
+      )}
       <Box sx={{ maxWidth: 760, mt: 4 }}>
         <Section title={t('pipeline.defaults')} hint={t('pipeline.defaultsHint')}>
           <DefaultPipeline readOnly={!isAdmin} />

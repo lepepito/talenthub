@@ -1,12 +1,22 @@
 package ma.talenthub.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -167,5 +177,44 @@ public abstract class IntegrationTest {
         form.put("consent", true);
         form.put("answers", Map.of(offer.path("questions").path(0).path("id").asString(), answer));
         return form;
+    }
+
+    // --- E-mails reçus (Mailpit) ---
+
+    private static final HttpClient HTTP = HttpClient.newHttpClient();
+
+    protected List<String> subjects(String to) throws Exception {
+        List<String> subjects = new ArrayList<>();
+        read(mailpit("/api/v1/search?query=to:" + to)).path("messages")
+                .forEach(m -> subjects.add(m.path("Subject").asString()));
+        return subjects;
+    }
+
+    /** Attend l'e-mail dont le sujet commence ainsi, et le rend en entier. */
+    protected JsonNode message(String to, String subject) throws Exception {
+        List<String> found = new ArrayList<>();
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
+            found.clear();
+            read(mailpit("/api/v1/search?query=to:" + to)).path("messages").forEach(m -> {
+                if (m.path("Subject").asString().startsWith(subject)) {
+                    found.add(m.path("ID").asString());
+                }
+            });
+            assertThat(found).isNotEmpty();
+        });
+        return read(mailpit("/api/v1/message/" + found.getFirst()));
+    }
+
+    /** La partie d'un lien qui suit {@code path}, lue dans l'e-mail attendu. */
+    protected String linkToken(String to, String subject, String path) throws Exception {
+        Matcher matcher = Pattern.compile(Pattern.quote(path) + "([A-Za-z0-9._~-]+)")
+                .matcher(message(to, subject).path("Text").asString());
+        assertThat(matcher.find()).isTrue();
+        return matcher.group(1);
+    }
+
+    private static String mailpit(String path) throws Exception {
+        URI uri = URI.create("http://" + MAILPIT.getHost() + ":" + MAILPIT.getMappedPort(8025) + path);
+        return HTTP.send(HttpRequest.newBuilder(uri).build(), HttpResponse.BodyHandlers.ofString()).body();
     }
 }

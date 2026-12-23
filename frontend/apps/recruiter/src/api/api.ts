@@ -27,6 +27,7 @@ import type {
   Page,
   RegisterRequest,
   RejectionReason,
+  Retention,
   ScheduleRequest,
   Session,
   SkillOption,
@@ -51,6 +52,9 @@ function rescored(offerId: string, id: string) {
   return [...changed(offerId, [id]), { type: 'Score' as const, id }, 'Audit' as const];
 }
 
+/** Un effacement touche toutes les vues d'un candidat. */
+const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Retention', 'Audit'] as const;
+
 /** Après une action sur des candidatures : le tableau de l'offre et leurs fiches sont relus. */
 function changed(offerId: string, ids: string[]) {
   return [{ type: 'Board' as const, id: offerId }, ...ids.map((id) => ({ type: 'Application' as const, id }))];
@@ -59,7 +63,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -105,7 +109,7 @@ export const api = createApi({
     }),
     updateCompany: build.mutation<Company, UpdateCompanyRequest>({
       query: (body) => ({ url: '/company', method: 'PUT', body }),
-      invalidatesTags: ['Company', 'Audit'],
+      invalidatesTags: ['Company', 'Audit', 'Retention'],
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         const result = await queryFulfilled.catch(() => null);
         if (result) dispatch(companyChanged(result.data));
@@ -234,6 +238,34 @@ export const api = createApi({
     documentLink: build.mutation<{ url: string }, { applicationId: string; documentId: string }>({
       query: ({ applicationId, documentId }) => `/applications/${applicationId}/documents/${documentId}/link`,
       invalidatesTags: ['Audit'],
+    }),
+
+    // L'archive passe par une adresse locale au navigateur : le jeton reste dans l'en-tête.
+    exportCandidate: build.mutation<{ url: string; filename: string }, string>({
+      query: (candidateId) => ({
+        url: `/candidates/${candidateId}/export`,
+        responseHandler: async (response) => {
+          if (!response.ok) return response.json();
+          const name = /filename\*=UTF-8''([^;]+)/.exec(response.headers.get('content-disposition') ?? '')?.[1];
+          return {
+            url: URL.createObjectURL(await response.blob()),
+            filename: name ? decodeURIComponent(name) : 'donnees.zip',
+          };
+        },
+      }),
+      invalidatesTags: ['Audit'],
+    }),
+    eraseCandidate: build.mutation<void, string>({
+      query: (candidateId) => ({ url: `/candidates/${candidateId}/personal-data`, method: 'DELETE' }),
+      invalidatesTags: [...ERASED],
+    }),
+    retention: build.query<Retention, void>({
+      query: () => '/compliance/retention',
+      providesTags: ['Retention'],
+    }),
+    runRetention: build.mutation<{ erased: number }, void>({
+      query: () => ({ url: '/compliance/retention/run', method: 'POST' }),
+      invalidatesTags: [...ERASED],
     }),
 
     pipeline: build.query<Stage[], string>({
@@ -413,6 +445,10 @@ export const {
   useMergeDuplicateMutation,
   useDismissDuplicateMutation,
   useDocumentLinkMutation,
+  useExportCandidateMutation,
+  useEraseCandidateMutation,
+  useRetentionQuery,
+  useRunRetentionMutation,
   usePipelineQuery,
   useSavePipelineMutation,
   usePipelineTemplateQuery,

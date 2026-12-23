@@ -1,0 +1,9 @@
+Your data at {{company.name}}
+
+Hello {{candidate.firstName}},
+
+Here is the link to download a copy of the data {{company.name}} holds about you. It is valid for 24 hours.
+
+{{dataUrl}}
+
+If you didn't ask for it, ignore this message: without this link, nobody gets your data.

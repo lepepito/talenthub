@@ -105,6 +105,11 @@ public class Message extends TenantOwnedEntity {
         return sentBy;
     }
 
+    /** Envoyé à l'équipe à propos du candidat, et non au candidat. */
+    boolean isToStaff() {
+        return templateKey != null && templateKey.startsWith("staff-");
+    }
+
     MessageView toView() {
         return new MessageView(getId(), templateKey, toEmail, subject, body, status, getCreatedAt(), sentAt, sentBy);
     }

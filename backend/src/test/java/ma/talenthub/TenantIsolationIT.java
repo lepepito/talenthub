@@ -60,7 +60,11 @@ class TenantIsolationIT extends IntegrationTest {
             "POST /api/v1/public/tracking/{token}/interviews/{id}/choose",
             "POST /api/v1/public/tracking/{token}/interviews/{id}/decline",
             "GET /api/v1/public/tracking/{token}/interviews/{id}/calendar.ics",
-            "GET /api/v1/public/files/{token}");
+            "GET /api/v1/public/files/{token}",
+            "POST /api/v1/public/tracking/{token}/data-link",
+            "POST /api/v1/public/tracking/{token}/talent-pool/withdraw",
+            "GET /api/v1/public/data/{token}", "GET /api/v1/public/data/{token}/file",
+            "POST /api/v1/public/data/{token}/erasure");
 
     /** Listes communes à toutes les entreprises, sans donnée de l'une d'elles. */
     private static final Set<String> SHARED = Set.of("GET /api/v1/referential/skills");
@@ -78,7 +82,7 @@ class TenantIsolationIT extends IntegrationTest {
 
     /** La candidature de B que A va viser, avec son entretien. */
     private record Victim(String application, String stage, String document, String email, String interview,
-            String slot) {
+            String slot, String candidate) {
     }
 
     private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
@@ -150,6 +154,7 @@ class TenantIsolationIT extends IntegrationTest {
         var application = send(b, request(HttpMethod.GET, "/api/v1/applications/" + victim.application()), null, 200);
         assertThat(application.path("status").asString()).isEqualTo("ACTIVE");
         assertThat(application.path("stageId").asString()).isEqualTo(victim.stage());
+        assertThat(application.path("candidate").path("anonymized").asBoolean()).isFalse();
         var interview = send(b, request(HttpMethod.GET, "/api/v1/interviews/" + victim.interview()), null, 200);
         assertThat(interview.path("status").asString()).isEqualTo("PROPOSED");
         assertThat(interview.path("slots")).hasSize(1);
@@ -170,7 +175,7 @@ class TenantIsolationIT extends IntegrationTest {
                 interviewRequest(tenant.adminId().toString()), 201);
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
                 detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
-                interview.path("slots").path(0).path("id").asString());
+                interview.path("slots").path(0).path("id").asString(), card.path("candidateId").asString());
     }
 
     @Test
@@ -240,6 +245,14 @@ class TenantIsolationIT extends IntegrationTest {
                  "password":"motdepasse-123"}""", 201));
         attacks.put("PATCH /api/v1/users/{id}",
                 new Attack("/api/v1/users/" + victim.adminId(), "{\"active\":false}", 404));
+        attacks.put("GET /api/v1/candidates/{candidateId}/export",
+                new Attack("/api/v1/candidates/" + candidature.candidate() + "/export", null, 404));
+        attacks.put("DELETE /api/v1/candidates/{candidateId}/personal-data",
+                new Attack("/api/v1/candidates/" + candidature.candidate() + "/personal-data", null, 404));
+        attacks.put("GET /api/v1/compliance/retention", new Attack("/api/v1/compliance/retention", null, 200));
+        // La purge ne porte que sur sa propre entreprise.
+        attacks.put("POST /api/v1/compliance/retention/run",
+                new Attack("/api/v1/compliance/retention/run", null, 200));
         attacks.put("GET /api/v1/audit-events",
                 new Attack("/api/v1/audit-events?entityId=" + victim.companyId(), null, 200));
         attacks.put("GET /api/v1/message-templates", new Attack("/api/v1/message-templates", null, 200));

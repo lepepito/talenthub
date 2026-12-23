@@ -118,7 +118,7 @@ class InterviewNotifier {
             UserView user = people.get(id);
             if (user != null) {
                 Map<String, String> variables = staffVariables(context, user, context.interview().startsAt());
-                toStaff(user, Messaging.STAFF_INTERVIEW_CONFIRMED, variables,
+                toStaff(context, user, Messaging.STAFF_INTERVIEW_CONFIRMED, variables,
                         withoutCalendar.contains(id) ? staffInvitation(context, false, context.interview().startsAt())
                                 : null);
             }
@@ -130,10 +130,44 @@ class InterviewNotifier {
         recipients.forEach(id -> {
             UserView user = people.get(id);
             if (user != null) {
-                toStaff(user, Messaging.STAFF_INTERVIEW_CANCELLED, staffVariables(context, user, at),
+                toStaff(context, user, Messaging.STAFF_INTERVIEW_CANCELLED, staffVariables(context, user, at),
                         at != null && withoutCalendar.contains(id) ? staffInvitation(context, true, at) : null);
             }
         });
+    }
+
+    /**
+     * Entretien annulé parce que les données du candidat sont effacées : le message ne le nomme pas, et
+     * l'invitation jointe, anonyme, retire l'événement des agendas non reliés.
+     */
+    void staffErased(Context context, List<UUID> recipients, List<UUID> withoutCalendar, Instant at) {
+        Interview interview = context.interview();
+        users.byIds(recipients).values().forEach(user -> {
+            Messaging.Invitation invitation = null;
+            if (withoutCalendar.contains(user.id())) {
+                ICalendars.Entry entry = new ICalendars.Entry(interview.uid(), interview.sequence(), at,
+                        at.plusSeconds(interview.durationMinutes() * 60L), Wording.erasedSubject(user.locale()), null,
+                        null, null, true);
+                invitation = new Messaging.Invitation("CANCEL", ICalendars.write(entry, "CANCEL", clock.instant()));
+            }
+            anonymously(context, user, Messaging.STAFF_INTERVIEW_ERASED, at, invitation);
+        });
+    }
+
+    /** L'événement d'un candidat effacé n'a pas pu être retiré d'un agenda : à faire à la main. */
+    void staffCalendarCleanup(Context context, List<UUID> recipients, Instant at) {
+        users.byIds(recipients).values()
+                .forEach(user -> anonymously(context, user, Messaging.STAFF_CALENDAR_CLEANUP, at, null));
+    }
+
+    private void anonymously(Context context, UserView user, String template, Instant at,
+            Messaging.Invitation invitation) {
+        Map<String, String> variables = new HashMap<>();
+        variables.put("offer.title", offerTitle(context, user.locale()));
+        variables.put("interview.date",
+                at == null ? "" : Wording.date(at, ZoneId.of(context.company().timezone()), user.locale()));
+        messaging.sendTemplate(template, new Messaging.Envelope(user.email(), user.fullName(),
+                Wording.language(user.locale()), null, null, variables, null), invitation);
     }
 
     void staffAttention(Context context, UUID recipient, String reasonFr, String reasonAr, String reasonEn) {
@@ -147,7 +181,7 @@ class InterviewNotifier {
             case "en" -> reasonEn;
             default -> reasonFr;
         });
-        toStaff(user, Messaging.STAFF_INTERVIEW_ATTENTION, variables, null);
+        toStaff(context, user, Messaging.STAFF_INTERVIEW_ATTENTION, variables, null);
     }
 
     /** Événement écrit dans l'agenda d'un intervenant. */
@@ -238,11 +272,14 @@ class InterviewNotifier {
                 invitation);
     }
 
-    /** Les messages à l'équipe ne sont pas rangés dans l'historique du candidat. */
-    private void toStaff(UserView user, String template, Map<String, String> variables,
+    /**
+     * Les messages à l'équipe ne sont pas rangés dans l'historique de la candidature. Ils restent liés au
+     * candidat, qu'ils nomment, pour être effacés avec ses données.
+     */
+    private void toStaff(Context context, UserView user, String template, Map<String, String> variables,
             Messaging.Invitation invitation) {
         messaging.sendTemplate(template, new Messaging.Envelope(user.email(), user.fullName(),
-                Wording.language(user.locale()), null, null, variables, null), invitation);
+                Wording.language(user.locale()), null, context.candidate().id(), variables, null), invitation);
     }
 
     static List<UUID> distinct(UUID first, List<UUID> others) {

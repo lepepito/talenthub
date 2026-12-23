@@ -1,0 +1,5 @@
+Un événement à supprimer de votre agenda
+
+Votre agenda contient encore l'entretien du {{interview.date}} pour « {{offer.title}} », avec le nom d'un candidat dont les données ont été effacées.
+
+La plateforme n'a pas pu le retirer : supprimez-le, s'il vous plaît.

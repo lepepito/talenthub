@@ -46,6 +46,7 @@ import { formatPay, levelName } from '../matching/format';
 import { ScoreMark } from '../matching/ScoreMark';
 import { ScorePanel } from '../matching/ScorePanel';
 import { languageName } from '../offers/labels';
+import { CandidateData } from '../privacy/CandidateData';
 import { ApplicationStatusChip, DuplicateChip } from './badges';
 import { DuplicatesPanel } from './DuplicatesPanel';
 
@@ -113,9 +114,14 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
   const { currentData: interviews = [] } = useApplicationInterviewsQuery(application.id);
   const pendingDecision = interviews.some((interview) => interview.attention && interview.status !== 'CANCELLED');
   const { candidate, status } = application;
+  // Une fiche anonymisée ne garde que sa trace : plus d'action possible, seulement l'historique.
+  const erased = candidate.anonymized;
+  const shownTab: PanelTab = erased ? 'followUp' : tab;
   const open = status === 'ACTIVE' || status === 'HIRED';
   // Comparer des profils montre des candidatures d'autres offres : réservé à qui peut écrire.
-  const { currentData: duplicates = [] } = useDuplicatesQuery(application.id, { skip: !canWrite || status === 'MERGED' });
+  const { currentData: duplicates = [] } = useDuplicatesQuery(application.id, {
+    skip: !canWrite || erased || status === 'MERGED',
+  });
   const dateTime = (value: string) => formatDateTime(value, i18n.language, timeZone);
 
   const run = async (action: 'keep' | 'reopen') => {
@@ -130,9 +136,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography id="candidate-name" variant="h2">
-              <bdi>
-                {candidate.firstName} {candidate.lastName}
-              </bdi>
+              <bdi>{erased ? t('privacy.anonymizedName') : `${candidate.firstName} ${candidate.lastName}`}</bdi>
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mt: 0.75, color: 'text.secondary' }}>
               <ApplicationStatusChip status={status} />
@@ -142,13 +146,13 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
               </Typography>
             </Box>
           </Box>
-          {application.score !== null && (
+          {application.score !== null && !erased && (
             <ButtonBase onClick={() => onTab('match')} sx={{ borderRadius: 1, p: 0.25 }}>
               <ScoreMark score={application.score} large />
             </ButtonBase>
           )}
         </Box>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2, alignItems: 'center' }}>
+        <Box sx={{ display: erased ? 'none' : 'flex', flexWrap: 'wrap', gap: 1, mt: 2, alignItems: 'center' }}>
           {canWrite && open && (
             <TextField
               select
@@ -187,6 +191,11 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
         </Box>
       </Box>
 
+      {erased ? (
+        <Alert severity="info" sx={{ mx: 3 }}>
+          {t('privacy.anonymizedNotice')}
+        </Alert>
+      ) : (
       <Tabs
         value={tab}
         onChange={(_, value: PanelTab) => onTab(value)}
@@ -204,8 +213,12 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
           />
         ))}
       </Tabs>
+      )}
 
-      <Box sx={{ px: 3, pb: 4 }} role="tabpanel" id="panel-content" aria-labelledby={`panel-tab-${tab}`}>
+      <Box
+        sx={{ px: 3, pb: 4 }}
+        {...(!erased && { role: 'tabpanel', id: 'panel-content', 'aria-labelledby': `panel-tab-${tab}` })}
+      >
         {application.mergedInto && (
           <Alert severity="info" sx={{ mt: 2 }}>
             {t('duplicates.mergedInto')}
@@ -216,7 +229,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             </Box>
           </Alert>
         )}
-        {pendingDecision && tab !== 'interviews' && (
+        {pendingDecision && shownTab !== 'interviews' && !erased && (
           <Alert
             severity="warning"
             sx={{ mt: 2 }}
@@ -229,10 +242,10 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             {t('interviews.needsDecision')}
           </Alert>
         )}
-        {tab === 'file' && duplicates.length > 0 && (
+        {shownTab === 'file' && duplicates.length > 0 && (
           <DuplicatesPanel application={application} duplicates={duplicates} onOpen={onOpen} />
         )}
-        {application.knockoutStatus === 'TO_REVIEW' && status === 'ACTIVE' && (
+        {application.knockoutStatus === 'TO_REVIEW' && status === 'ACTIVE' && !erased && (
           <Alert severity="warning" sx={{ mt: 2 }}>
             <Typography variant="subtitle2">{t('applications.panel.knockoutTitle')}</Typography>
             {application.knockoutReasons.map((reason) => (
@@ -269,7 +282,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
           </Alert>
         )}
 
-        {tab === 'file' && (
+        {shownTab === 'file' && (
           <>
             <Box sx={{ mt: 2 }}>
               <Facts
@@ -350,20 +363,23 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                 ))}
               </Part>
             )}
+
+            {canWrite && <CandidateData candidate={candidate} />}
           </>
         )}
 
-        {tab === 'match' && (
+        {shownTab === 'match' && (
           <>
             <ScorePanel application={application} offer={offer} canWrite={canWrite} />
             <CvPanel application={application} offer={offer} canWrite={canWrite} />
           </>
         )}
 
-        {tab === 'interviews' && <ApplicationInterviews applicationId={application.id} canWrite={canWrite} />}
+        {shownTab === 'interviews' && <ApplicationInterviews applicationId={application.id} canWrite={canWrite} />}
 
-        {tab === 'followUp' && (
+        {shownTab === 'followUp' && (
           <>
+            {!erased && (
             <Part title={t('applications.panel.messages')}>
               {application.messages.length === 0 && (
                 <Typography variant="body2" color="text.secondary">
@@ -386,6 +402,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                 </Box>
               ))}
             </Part>
+            )}
 
             <Part title={t('applications.panel.history')}>
               <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.25 }}>
@@ -534,6 +551,8 @@ function eventText(
         from: details.from,
         to: details.to,
       });
+    case 'WITHDRAWN':
+      return t(details.cause === 'ERASURE' ? 'applications.events.WITHDRAWN_ERASED' : 'applications.events.WITHDRAWN');
     case 'REJECTED':
       return t('applications.events.REJECTED', { reason: t(`applications.reasons.${details.reason}`) });
     case 'DUPLICATE_MERGED':
@@ -543,7 +562,9 @@ function eventText(
       });
     case 'MESSAGE_SENT': {
       const template = templates.find((item) => item.key === details.template && item.locale === language);
-      return t('applications.events.MESSAGE_SENT', { subject: details.subject ?? template?.name ?? details.template });
+      const subject = details.subject ?? template?.name ?? details.template;
+      // Après un effacement, le sujet d'un message libre n'existe plus.
+      return subject ? t('applications.events.MESSAGE_SENT', { subject }) : t('applications.events.MESSAGE_SENT_PLAIN');
     }
     default:
       return t(`applications.events.${event.type}`);
