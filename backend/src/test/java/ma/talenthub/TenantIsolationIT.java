@@ -2,6 +2,7 @@ package ma.talenthub;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -31,6 +32,12 @@ class TenantIsolationIT extends IntegrationTest {
             "POST /api/v1/auth/register", "POST /api/v1/auth/login", "POST /api/v1/auth/refresh",
             "POST /api/v1/auth/logout");
 
+    /** Site carrière, public par nature : ce qu'il montre est vérifié par {@link #careerSiteShowsOnlyPublishedOffers}. */
+    private static final Set<String> CAREER_SITE = Set.of(
+            "GET /api/v1/public/companies/{company}", "GET /api/v1/public/companies/by-domain",
+            "GET /api/v1/public/companies/{company}/offers",
+            "GET /api/v1/public/companies/{company}/offers/{offer}");
+
     /** Réservées à l'éditeur du service : un client doit recevoir 403. */
     private static final Set<String> PLATFORM_ONLY = Set.of("GET /api/v1/platform/companies");
 
@@ -47,11 +54,14 @@ class TenantIsolationIT extends IntegrationTest {
         Tenant a = registerCompany("Entreprise A");
         Tenant b = registerCompany("Entreprise B Secrete");
         String victimTemplate = createCustomTemplate(b, "Modèle Secrete");
-        List<String> secrets = List.of(b.companyId().toString(), b.adminId().toString(), b.email(), "Secrete");
+        String victimOffer = createOffer(b, "Offre Secrete");
+        List<String> secrets = List.of(b.companyId().toString(), b.adminId().toString(), b.email(), victimOffer,
+                "Secrete");
 
-        Map<String, Attack> attacks = attacksAgainst(b, victimTemplate);
+        Map<String, Attack> attacks = attacksAgainst(b, victimTemplate, victimOffer);
         Set<String> declared = new TreeSet<>(attacks.keySet());
         declared.addAll(ANONYMOUS);
+        declared.addAll(CAREER_SITE);
         declared.addAll(PLATFORM_ONLY);
         assertThat(apiRoutes()).as("toute route de l'API doit avoir un scénario d'isolation")
                 .isSubsetOf(declared);
@@ -84,7 +94,50 @@ class TenantIsolationIT extends IntegrationTest {
                 .isEqualTo("Entreprise B Secrete");
     }
 
-    private Map<String, Attack> attacksAgainst(Tenant victim, String victimTemplate) {
+    @Test
+    void careerSiteShowsOnlyPublishedOffers() throws Exception {
+        Tenant a = registerCompany("Carriere A");
+        Tenant b = registerCompany("Carriere B");
+        createOffer(b, "Brouillon confidentiel");
+        String published = createOffer(b, "Poste ouvert");
+        mvc.perform(as(b, request(HttpMethod.POST, "/api/v1/offers/" + published + "/publish")))
+                .andExpect(status().isOk());
+
+        var list = mvc.perform(request(HttpMethod.GET, "/api/v1/public/companies/" + b.slug() + "/offers"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(list).contains("Poste ouvert").doesNotContain("Brouillon");
+        var detail = mvc.perform(request(HttpMethod.GET,
+                        "/api/v1/public/companies/" + b.slug() + "/offers/poste-ouvert"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(detail).contains("Poste ouvert").doesNotContain("eliminatory", "acceptedAnswers", "weight",
+                "recruiterId", published);
+        mvc.perform(request(HttpMethod.GET, "/api/v1/public/companies/" + b.slug() + "/offers/brouillon-confidentiel"))
+                .andExpect(status().isNotFound());
+        // L'offre d'une entreprise n'est pas lisible sous le nom d'une autre.
+        mvc.perform(request(HttpMethod.GET, "/api/v1/public/companies/" + a.slug() + "/offers/poste-ouvert"))
+                .andExpect(status().isNotFound());
+    }
+
+    private String createOffer(Tenant tenant, String title) throws Exception {
+        String response = mvc.perform(as(tenant, request(HttpMethod.POST, "/api/v1/offers"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(offerJson(title, null)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return read(response).path("id").asString();
+    }
+
+    private static String offerJson(String title, String managerId) {
+        return """
+                {"title":"%s","description":"Description Secrete","language":"fr","city":"Safi",
+                 "workMode":"ONSITE","contractType":"CDI",
+                 "skills":[{"name":"Java","weight":5,"required":true}],
+                 "questions":[{"label":"Permis de travail ?","type":"YES_NO","eliminatory":true,
+                               "acceptedAnswers":["yes"]}]%s}""".formatted(title,
+                managerId == null ? "" : ",\"managerId\":\"" + managerId + "\"");
+    }
+
+    private Map<String, Attack> attacksAgainst(Tenant victim, String victimTemplate, String victimOffer) {
         Map<String, Attack> attacks = new LinkedHashMap<>();
         attacks.put("GET /api/v1/me", new Attack("/api/v1/me", null, 200));
         attacks.put("GET /api/v1/company", new Attack("/api/v1/company", null, 200));
@@ -109,6 +162,18 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack("/api/v1/message-templates/" + victimTemplate + "/fr", null, 404));
         attacks.put("POST /api/v1/message-templates/preview", new Attack("/api/v1/message-templates/preview", """
                 {"subject":"{{company.name}}","body":"Bonjour {{candidate.firstName}}"}""", 200));
+        attacks.put("GET /api/v1/offers", new Attack("/api/v1/offers", null, 200));
+        attacks.put("GET /api/v1/offers/{id}", new Attack("/api/v1/offers/" + victimOffer, null, 404));
+        // Confier une offre à une personne d'une autre entreprise est refusé.
+        attacks.put("POST /api/v1/offers",
+                new Attack("/api/v1/offers", offerJson("Poste", victim.adminId().toString()), 400));
+        attacks.put("PUT /api/v1/offers/{id}",
+                new Attack("/api/v1/offers/" + victimOffer, offerJson("Vol", null), 404));
+        for (String action : List.of("publish", "close", "archive", "duplicate")) {
+            attacks.put("POST /api/v1/offers/{id}/" + action,
+                    new Attack("/api/v1/offers/" + victimOffer + "/" + action, null, 404));
+        }
+        attacks.put("DELETE /api/v1/offers/{id}", new Attack("/api/v1/offers/" + victimOffer, null, 404));
         return attacks;
     }
 

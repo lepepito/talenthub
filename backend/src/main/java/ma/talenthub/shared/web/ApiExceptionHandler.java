@@ -10,6 +10,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -49,6 +50,14 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         body.setProperty("errors", ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> new FieldIssue(error.getField(), error.getCode(), error.getDefaultMessage()))
                 .toList());
+        return handleExceptionInternal(ex, body, headers, status, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(status, "Requête illisible : vérifiez le format envoyé");
+        body.setProperty("code", "request.unreadable");
         return handleExceptionInternal(ex, body, headers, status, request);
     }
 

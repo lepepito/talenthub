@@ -42,6 +42,11 @@ public abstract class TenantOwnedEntity {
         return createdAt;
     }
 
+    /** Version pour le verrouillage optimiste : change à chaque modification enregistrée. */
+    public long getVersion() {
+        return version == null ? 0 : version;
+    }
+
     @Override
     public boolean equals(Object other) {
         return this == other || (other instanceof TenantOwnedEntity entity && id.equals(entity.id));

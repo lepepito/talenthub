@@ -3,6 +3,10 @@ spring:
     name: talenthub
   profiles:
     default: api,worker
+  jackson:
+    deserialization:
+      # Une case ou un nombre facultatif absent vaut faux ou zéro, puis la validation s'applique.
+      fail-on-null-for-primitives: false
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:talenthub}
     username: ${DB_APP_USER:talenthub_app}
