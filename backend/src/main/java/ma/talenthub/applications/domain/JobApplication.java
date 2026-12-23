@@ -15,11 +15,14 @@ import ma.talenthub.applications.KnockoutStatus;
 import ma.talenthub.applications.RejectionReason;
 import ma.talenthub.applications.StageKind;
 import ma.talenthub.shared.persistence.TenantOwnedEntity;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OptimisticLock;
 import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "job_application")
+@DynamicUpdate
 public class JobApplication extends TenantOwnedEntity {
 
     private UUID offerId;
@@ -46,6 +49,12 @@ public class JobApplication extends TenantOwnedEntity {
     @Enumerated(EnumType.STRING)
     private RejectionReason rejectionReason;
     private String rejectionComment;
+    /**
+     * Recalculé en arrière-plan : un nouveau score ne change pas la version, pour ne pas faire échouer
+     * l'action d'un recruteur au même moment. {@code @DynamicUpdate} évite que cette action réécrive
+     * l'ancien score.
+     */
+    @OptimisticLock(excluded = true)
     private Integer score;
     private UUID mergedInto;
     private Integer expectedSalary;

@@ -13,11 +13,23 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import ma.talenthub.applications.Applications;
+import ma.talenthub.applications.domain.ApplicationService;
+import ma.talenthub.applications.domain.JobApplication;
+import ma.talenthub.shared.security.CurrentUser;
+import ma.talenthub.shared.security.Role;
+import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 
 /** Parcours de candidature : dépôt, suivi, doublons, critères éliminatoires, pipeline. */
@@ -73,6 +85,43 @@ class ApplicationIT extends IntegrationTest {
         assertThat(send(null, get("/api/v1/public/tracking/" + token), null, 200).path("status").asString())
                 .isEqualTo("WITHDRAWN");
         send(null, post("/api/v1/public/tracking/" + token + "/withdraw"), null, 409);
+    }
+
+    @Autowired
+    private Applications applications;
+
+    @Autowired
+    private ApplicationService recruiting;
+
+    @Autowired
+    private TransactionTemplate transaction;
+
+    @PersistenceContext
+    private EntityManager entities;
+
+    @Test
+    void aScoreComputedMeanwhileDoesNotFailTheRecruitersMove() throws Exception {
+        Tenant company = registerCompany("Concurrence");
+        JsonNode offer = publishedOffer(company, "Testeur");
+        apply(company.slug(), offer.path("slug").asString(), form(offer, "Nada", "nada@exemple.ma", "yes"), PDF);
+        UUID id = UUID.fromString(applications(company, offer).getFirst().path("id").asString());
+        UUID next = UUID.fromString(send(company,
+                get("/api/v1/offers/" + offer.path("id").asString() + "/pipeline"), null, 200)
+                .path(1).path("id").asString());
+        CurrentUser admin = new CurrentUser(company.adminId(), company.companyId(), Role.COMPANY_ADMIN, "Admin");
+        TransactionTemplate background = new TransactionTemplate(transaction.getTransactionManager());
+        background.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        TenantContext.run(company.companyId(), () -> transaction.executeWithoutResult(status -> {
+            // Le recruteur a lu la candidature, puis le calcul du score se termine avant qu'il ne valide.
+            entities.find(JobApplication.class, id);
+            background.executeWithoutResult(other -> applications.applyScore(id, 88, List.of()));
+            assertThat(recruiting.move(List.of(id), next, admin).updated()).isEqualTo(1);
+        }));
+
+        JsonNode moved = applications(company, offer).getFirst();
+        assertThat(moved.path("stageId").asString()).isEqualTo(next.toString());
+        assertThat(moved.path("score").asInt()).isEqualTo(88);
     }
 
     @Test
