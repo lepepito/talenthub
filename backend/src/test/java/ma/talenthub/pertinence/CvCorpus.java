@@ -115,6 +115,11 @@ final class CvCorpus {
             {"Chaimae", "شيماء"}, {"Ghita", "غيثة"}, {"Kawtar", "كوثر"}, {"Rim", "ريم"}, {"Safae", "صفاء"},
             {"Loubna", "لبنى"}};
 
+    /** Pour le questionnaire d'équité du jeu de démonstration. */
+    static boolean female(String firstName) {
+        return Arrays.stream(WOMEN).anyMatch(name -> name[0].equals(firstName));
+    }
+
     private static final String[][] LAST = {{"Alami", "العلمي"}, {"Benali", "بنعلي"}, {"El Idrissi", "الإدريسي"},
             {"Berrada", "برادة"}, {"Tazi", "التازي"}, {"Bennani", "بناني"}, {"Chraibi", "الشرايبي"},
             {"Fassi", "الفاسي"}, {"Bouzid", "بوزيد"}, {"Lahlou", "لحلو"}, {"Naciri", "الناصري"},
@@ -134,14 +139,20 @@ final class CvCorpus {
 
     private final Random random;
     private final YearMonth now;
+    private final String emailDomain;
 
-    private CvCorpus(long seed, YearMonth now) {
+    private CvCorpus(long seed, YearMonth now, String emailDomain) {
         this.random = new Random(seed);
         this.now = now;
+        this.emailDomain = emailDomain;
     }
 
     static List<Person> generate(long seed, int count, YearMonth now) {
-        CvCorpus corpus = new CvCorpus(seed, now);
+        return generate(seed, count, now, "exemple.ma");
+    }
+
+    static List<Person> generate(long seed, int count, YearMonth now, String emailDomain) {
+        CvCorpus corpus = new CvCorpus(seed, now, emailDomain);
         List<Track> tracks = corpus.tracks(count);
         List<Person> people = new ArrayList<>();
         for (int i = 0; i < count; i++) {
@@ -169,7 +180,7 @@ final class CvCorpus {
         boolean female = chance(45);
         String[] first = female ? pick(WOMEN) : pick(MEN);
         String[] last = pick(LAST);
-        String email = (first[0] + "." + last[0]).toLowerCase().replace(" ", "") + "." + number + "@exemple.ma";
+        String email = (first[0] + "." + last[0]).toLowerCase().replace(" ", "") + "." + number + "@" + emailDomain;
         String digits = "%08d".formatted(10_000_000 + number * 7919L % 89_000_000);
         String phone = chance(80) ? "06 " + digits.substring(0, 2) + " " + digits.substring(2, 4) + " "
                 + digits.substring(4, 6) + " " + digits.substring(6) : "+212 6" + digits;

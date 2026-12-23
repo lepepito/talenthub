@@ -1,0 +1,233 @@
+{
+  "entreprises": [
+    {
+      "cle": "atlas",
+      "nom": "Atlas Numérique",
+      "type": "EMPLOYER",
+      "admin": { "cle": "yasmine", "nom": "Yasmine Alami", "email": "yasmine.alami@atlas-numerique.example.com" },
+      "equipe": [
+        { "cle": "omar", "nom": "Omar Benali", "email": "omar.benali@atlas-numerique.example.com", "role": "RECRUITER" },
+        { "cle": "karim", "nom": "Karim Tazi", "email": "karim.tazi@atlas-numerique.example.com", "role": "HIRING_MANAGER" },
+        { "cle": "lina", "nom": "Lina Berrada", "email": "lina.berrada@atlas-numerique.example.com", "role": "HIRING_MANAGER" }
+      ],
+      "offres": [
+        {
+          "cle": "java",
+          "title": "Développeur Java Spring Boot (H/F)",
+          "responsable": "karim",
+          "profils": { "JAVA_BACKEND": 99, "FULLSTACK_JAVA": 99, "JAVA_EE": 99, "KOTLIN": 99, "DOTNET": 1 },
+          "parcours": { "OFFER": 1, "INTERVIEW": 3, "TEST": 2, "PHONE": 4, "rejets": 4 },
+          "department": "Ingénierie",
+          "city": "Casablanca",
+          "workMode": "HYBRID",
+          "contractType": "CDI",
+          "minExperienceYears": 2,
+          "educationLevel": "BAC5",
+          "salaryMin": 12000,
+          "salaryMax": 18000,
+          "salaryPublic": true,
+          "summary": "Construire les API de notre plateforme de paiement avec Java et Spring Boot.",
+          "description": "## Vos missions\n- Concevoir et faire évoluer des API REST\n- Écrire des tests et relire le code de vos collègues\n- Suivre vos services en production\n\n## L'équipe\nSix développeurs, des sprints de deux semaines et deux jours de télétravail possibles.",
+          "skills": [
+            { "name": "Java", "weight": 5, "required": true },
+            { "name": "Spring Boot", "weight": 4, "required": true },
+            { "name": "PostgreSQL", "weight": 3, "required": false },
+            { "name": "Docker", "weight": 2, "required": false },
+            { "name": "API REST", "weight": 2, "required": false }
+          ],
+          "languages": [
+            { "code": "fr", "level": "B2", "required": true },
+            { "code": "en", "level": "B1", "required": false }
+          ],
+          "questions": [
+            { "label": "Pouvez-vous venir à Casablanca trois jours par semaine ?", "type": "YES_NO", "eliminatory": true, "acceptedAnswers": ["yes"] },
+            { "label": "Combien d'années d'expérience en développement avez-vous ?", "type": "NUMBER", "eliminatory": true, "minimum": 2 }
+          ]
+        },
+        {
+          "cle": "front",
+          "title": "Développeur front-end React (H/F)",
+          "responsable": "lina",
+          "profils": { "FRONTEND": 99, "NODE": 99 },
+          "parcours": { "HIRED": 1, "INTERVIEW": 1, "PHONE": 2, "rejets": 2 },
+          "department": "Produit",
+          "city": "Casablanca",
+          "workMode": "HYBRID",
+          "contractType": "CDI",
+          "minExperienceYears": 2,
+          "salaryMin": 11000,
+          "salaryMax": 16000,
+          "salaryPublic": true,
+          "summary": "Des interfaces claires et rapides, sur ordinateur comme sur téléphone.",
+          "description": "## Vos missions\n- Développer les écrans de notre espace marchand en React et TypeScript\n- Veiller à l'accessibilité et aux performances\n- Travailler main dans la main avec le design",
+          "skills": [
+            { "name": "React", "weight": 5, "required": true },
+            { "name": "TypeScript", "weight": 4, "required": false },
+            { "name": "JavaScript", "weight": 3, "required": true },
+            { "name": "CSS", "weight": 2, "required": false }
+          ],
+          "languages": [{ "code": "fr", "level": "B1", "required": true }]
+        },
+        {
+          "cle": "data",
+          "title": "Data analyst (H/F)",
+          "responsable": "lina",
+          "profils": { "PYTHON_DATA": 99 },
+          "parcours": { "INTERVIEW": 1, "PHONE": 1 },
+          "department": "Données",
+          "city": "Rabat",
+          "workMode": "HYBRID",
+          "contractType": "CDI",
+          "minExperienceYears": 1,
+          "summary": "Transformer les données de paiement en décisions.",
+          "description": "## Vos missions\n- Construire des tableaux de bord fiables\n- Répondre aux questions des équipes produit et finance\n- Automatiser les rapports récurrents",
+          "skills": [
+            { "name": "SQL", "weight": 5, "required": true },
+            { "name": "Python", "weight": 4, "required": false },
+            { "name": "Power BI", "weight": 3, "required": false },
+            { "name": "Pandas", "weight": 2, "required": false }
+          ]
+        },
+        {
+          "cle": "devops",
+          "title": "Ingénieur DevOps (H/F)",
+          "responsable": "karim",
+          "profils": { "DEVOPS": 99, "QA": 99 },
+          "parcours": { "PHONE": 1, "rejets": 1 },
+          "department": "Ingénierie",
+          "city": "Casablanca",
+          "workMode": "HYBRID",
+          "contractType": "CDI",
+          "minExperienceYears": 3,
+          "description": "## Vos missions\n- Faire tourner la plateforme sur Kubernetes\n- Automatiser les déploiements et la supervision\n- Accompagner les développeurs",
+          "skills": [
+            { "name": "Docker", "weight": 5, "required": true },
+            { "name": "Kubernetes", "weight": 4, "required": false },
+            { "name": "Linux", "weight": 3, "required": true },
+            { "name": "CI/CD", "weight": 3, "required": false },
+            { "name": "AWS", "weight": 2, "required": false }
+          ]
+        },
+        {
+          "cle": "mobile",
+          "title": "Développeur mobile (H/F)",
+          "profils": { "MOBILE": 99 },
+          "department": "Produit",
+          "city": "Casablanca",
+          "workMode": "ONSITE",
+          "contractType": "CDD",
+          "durationMonths": 12,
+          "description": "## Votre mission\nFaire grandir notre application mobile pour les commerçants, sur Android et iOS.",
+          "skills": [
+            { "name": "Flutter", "weight": 4, "required": false },
+            { "name": "Kotlin", "weight": 3, "required": false },
+            { "name": "Android", "weight": 4, "required": true }
+          ]
+        },
+        {
+          "cle": "stage",
+          "title": "Stage PFE développement web",
+          "responsable": "karim",
+          "profils": { "STUDENT": 99 },
+          "parcours": { "TEST": 1 },
+          "department": "Ingénierie",
+          "city": "Safi",
+          "workMode": "HYBRID",
+          "contractType": "INTERNSHIP",
+          "durationMonths": 6,
+          "description": "## Votre stage\nUn vrai sujet livré en production, avec un tuteur : un portail de suivi des réclamations en Java et React.",
+          "skills": [
+            { "name": "Java", "weight": 3, "required": false },
+            { "name": "React", "weight": 3, "required": false },
+            { "name": "Git", "weight": 2, "required": false }
+          ]
+        },
+        {
+          "cle": "rh",
+          "title": "Chargé de recrutement (H/F)",
+          "etat": "close",
+          "department": "Ressources humaines",
+          "city": "Rabat",
+          "workMode": "ONSITE",
+          "contractType": "CDD",
+          "durationMonths": 12,
+          "description": "Recruter nos prochains collègues, du sourcing à l'intégration."
+        },
+        {
+          "cle": "produit",
+          "title": "Responsable produit paiement (H/F)",
+          "etat": "brouillon",
+          "department": "Produit",
+          "city": "Casablanca",
+          "workMode": "HYBRID",
+          "contractType": "CDI",
+          "minExperienceYears": 5,
+          "description": "## Votre rôle\nPorter la feuille de route des paiements, avec les équipes techniques et commerciales."
+        }
+      ]
+    },
+    {
+      "cle": "oasis",
+      "nom": "Oasis Conseil RH",
+      "type": "AGENCY",
+      "admin": { "cle": "nadia", "nom": "Nadia Chraibi", "email": "nadia.chraibi@oasis-conseil.example.com" },
+      "equipe": [
+        { "cle": "soufiane", "nom": "Soufiane Lahlou", "email": "soufiane.lahlou@oasis-conseil.example.com", "role": "RECRUITER" }
+      ],
+      "clients": ["Atlas Numérique"],
+      "offres": [
+        {
+          "cle": "comptable",
+          "title": "Comptable confirmé (H/F)",
+          "client": "Atlas Numérique",
+          "profils": { "NON_IT": 99 },
+          "parcours": { "PHONE": 2 },
+          "city": "Casablanca",
+          "workMode": "ONSITE",
+          "contractType": "CDI",
+          "minExperienceYears": 2,
+          "description": "Pour notre client : tenir la comptabilité générale et préparer les clôtures mensuelles.",
+          "skills": [
+            { "name": "Comptabilité", "weight": 5, "required": true },
+            { "name": "Excel", "weight": 3, "required": true },
+            { "name": "Sage", "weight": 3, "required": false }
+          ]
+        },
+        {
+          "cle": "php",
+          "title": "Développeur PHP Laravel (H/F)",
+          "profils": { "PHP": 99 },
+          "parcours": { "INTERVIEW": 1, "PHONE": 2 },
+          "city": "Rabat",
+          "workMode": "HYBRID",
+          "contractType": "CDI",
+          "minExperienceYears": 2,
+          "description": "Pour un éditeur de logiciels à Rabat : maintenir et moderniser une application Laravel.",
+          "skills": [
+            { "name": "PHP", "weight": 5, "required": true },
+            { "name": "Laravel", "weight": 4, "required": false },
+            { "name": "MySQL", "weight": 3, "required": false }
+          ]
+        },
+        {
+          "cle": "dotnet",
+          "title": "Développeur .NET (H/F)",
+          "client": "Atlas Numérique",
+          "profils": { "DOTNET": 99 },
+          "parcours": { "INTERVIEW": 1 },
+          "partage": 1,
+          "city": "Casablanca",
+          "workMode": "HYBRID",
+          "contractType": "CDI",
+          "minExperienceYears": 1,
+          "description": "Pour notre client Atlas Numérique : reprendre un outil interne écrit en .NET.",
+          "skills": [
+            { "name": "C#", "weight": 5, "required": true },
+            { "name": ".NET", "weight": 4, "required": true },
+            { "name": "SQL Server", "weight": 3, "required": false }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -22,6 +22,9 @@ L'antivirus ClamAV est facultatif (environ 1,5 Go de mémoire) :
 `ANTIVIRUS_MODE=clamav docker compose --profile antivirus up`. Sans lui, un contrôle minimal
 refuse les exécutables et le fichier de test EICAR.
 
+Pour découvrir la plateforme avec des données déjà en place (deux entreprises, onze offres, 56 CV
+classés), chargez le [jeu de démonstration](data/demo/README.md) : `node data/demo/charger.mjs`.
+
 ## Entretiens et agendas
 
 Chaque intervenant relie son agenda dans « Mon agenda ». TalentHub y lit ses disponibilités, y
@@ -170,6 +173,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
 | `e2e/` | Tests de bout en bout et d'accessibilité (Playwright, axe) |
+| `data/demo/` | Jeu de démonstration (offres, CV variés, candidatures) et son chargeur |
 | `docs/` | Abonnements, conservation, diffusion, doublons, embauche, équité, évaluations, partage avec les clients, recherche, tableaux de bord, pertinence |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
