@@ -76,6 +76,26 @@ export interface Tracking {
   locale: Locale;
 }
 
+export interface Meeting {
+  id: string;
+  status: 'PROPOSED' | 'CONFIRMED';
+  mode: 'VIDEO' | 'ONSITE' | 'PHONE';
+  durationMinutes: number;
+  /** Lien ou adresse, communiqués une fois l'horaire confirmé. */
+  location: string | null;
+  note: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  slots: { id: string; start: string; end: string }[];
+  /** Le candidat a déjà répondu qu'il ne pouvait pas : l'équipe revient vers lui. */
+  answered: boolean;
+}
+
+export interface Meetings {
+  timeZone: string;
+  interviews: Meeting[];
+}
+
 export type Availability = 'IMMEDIATE' | 'ONE_MONTH' | 'THREE_MONTHS' | 'LATER';
 
 /** Ce que la lecture du CV propose pour le formulaire. */

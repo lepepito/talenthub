@@ -196,6 +196,21 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent-strong)
 .steps li.current { color: var(--ink); font-weight: 700; }
 .steps li.current::before { border-color: var(--accent); border-width: 4px; }
 .link { display: inline-block; margin-bottom: 1.5rem; }
+/* Entretien : choix du créneau et rappel de l'horaire confirmé. */
+.tracking .meeting { margin-block: 1.5rem; border-top: 4px solid var(--accent); }
+.meeting h2 { margin-top: 0; margin-bottom: 0.4rem; font-size: 1.25rem; }
+.meeting__when { font-size: 1.35rem; font-weight: 700; margin: 0 0 0.35rem; }
+.meeting__note { white-space: pre-wrap; margin: 0.75rem 0 0; }
+.meeting__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+.meeting__actions p { margin: 0; flex-basis: 100%; }
+.meeting__slots { margin-top: 1rem; }
+.meeting__slots fieldset { border: 0; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.meeting__slots .choice { display: flex; padding: 0.7rem 0.9rem; }
+.meeting__decline { margin-top: 1rem; }
+.meeting__decline summary { cursor: pointer; color: var(--muted); text-decoration: underline; }
+.meeting__decline form { display: grid; gap: 0.6rem; margin-top: 0.75rem; justify-items: start; }
+.meeting__decline textarea { width: 100%; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .withdraw summary { cursor: pointer; color: var(--muted); text-decoration: underline; }
 .withdraw[open] { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.25rem; }
 .withdraw[open] summary { margin-bottom: 0.75rem; }

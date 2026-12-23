@@ -8,6 +8,7 @@ export default [
   route('lire-cv', 'routes/cv-preview.ts', { id: 'cv-preview-on-domain' }),
   route('robots.txt', 'routes/robots.ts'),
   route('suivi/:token', 'routes/tracking.tsx'),
+  route('suivi/:token/entretiens/:meeting/agenda.ics', 'routes/interview-ics.ts'),
   route('logo/:company', 'routes/logo.ts'),
   route(':company', 'routes/company.tsx', { id: 'company' }),
   route(':company/offres/:offer', 'routes/offer.tsx', { id: 'offer' }),

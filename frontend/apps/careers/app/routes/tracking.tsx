@@ -1,13 +1,15 @@
 import { data, Form, Link } from 'react-router';
+import { MeetingCard } from '../components/MeetingCard';
 import { SiteHeader } from '../components/SiteHeader';
 import { callApi, getJson } from '../lib/api.server';
 import { formatDate } from '../lib/format';
 import { messages } from '../lib/i18n';
 import { withLang } from '../lib/links';
-import type { Company, Locale, Tracking } from '../lib/types';
+import type { Company, Locale, Meetings, Tracking } from '../lib/types';
 import type { Route } from './+types/tracking';
 
 const TOKEN = /^[A-Za-z0-9._-]{20,300}$/;
+const ID = /^[0-9a-f-]{36}$/;
 
 function requireToken(value: string | undefined) {
   if (!value || !TOKEN.test(value)) {
@@ -17,26 +19,56 @@ function requireToken(value: string | undefined) {
 }
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
-  const tracking = await getJson<Tracking>(`/api/v1/public/tracking/${requireToken(params.token)}`, context);
+  const token = requireToken(params.token);
+  const [tracking, meetings] = await Promise.all([
+    getJson<Tracking>(`/api/v1/public/tracking/${token}`, context),
+    getJson<Meetings>(`/api/v1/public/tracking/${token}/interviews`, context),
+  ]);
   const company = await getJson<Company>(`/api/v1/public/companies/${tracking.companySlug}`, context);
   const url = new URL(request.url);
   const lang = url.searchParams.get('lang') as Locale | null;
   const locale = lang && ['fr', 'en', 'ar'].includes(lang) ? lang : tracking.locale;
   const base = url.hostname === company.careerDomain ? '' : `/${company.slug}`;
-  return { tracking, company, locale, base, brandColor: tracking.brandColor };
+  return { tracking, meetings, token, company, locale, base, brandColor: tracking.brandColor };
 }
 
-export async function action({ params, context }: Route.ActionArgs) {
-  const response = await callApi(`/api/v1/public/tracking/${requireToken(params.token)}/withdraw`, context, {
+export async function action({ request, params, context }: Route.ActionArgs) {
+  const tracking = `/api/v1/public/tracking/${requireToken(params.token)}`;
+  const form = await request.formData();
+  const intent = form.get('intent');
+  if (intent === 'withdraw') {
+    const response = await callApi(`${tracking}/withdraw`, context, { method: 'POST' });
+    return { failed: !response.ok };
+  }
+
+  const meeting = String(form.get('meeting') ?? '');
+  if (!ID.test(meeting) || (intent !== 'choose' && intent !== 'decline')) {
+    throw data(null, { status: 400 });
+  }
+  const slot = form.get('slot');
+  if (intent === 'choose' && !slot) {
+    return { meeting, error: 'choose' };
+  }
+  const body =
+    intent === 'choose'
+      ? { slotId: slot, timeZone: form.get('timeZone') || null }
+      : { message: String(form.get('message') ?? '') };
+  const response = await callApi(`${tracking}/interviews/${meeting}/${intent}`, context, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   });
-  return { failed: !response.ok };
+  if (!response.ok) {
+    const problem = (await response.json().catch(() => ({}))) as { code?: string };
+    return { meeting, error: problem.code ?? 'generic' };
+  }
+  return { meeting };
 }
 
 export const meta = () => [{ name: 'robots', content: 'noindex, nofollow' }, { title: 'TalentHub' }];
 
 export default function TrackingPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { tracking, company, locale, base } = loaderData;
+  const { tracking, meetings, token, company, locale, base } = loaderData;
   const t = messages(locale).tracking;
   const current = tracking.steps.indexOf(tracking.status);
   const closed = tracking.status === 'NOT_SELECTED' || tracking.status === 'WITHDRAWN';
@@ -50,6 +82,17 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
         <p className="tracking__offer" dir="auto">
           {tracking.offerTitle}
         </p>
+
+        {meetings.interviews.map((meeting) => (
+          <MeetingCard
+            key={meeting.id}
+            meeting={meeting}
+            timeZone={meetings.timeZone}
+            locale={locale}
+            token={token}
+            error={actionData && 'meeting' in actionData && actionData.meeting === meeting.id ? actionData.error : undefined}
+          />
+        ))}
 
         <section className="sheet" aria-live="polite">
           <p className="tracking__status">{t.status[tracking.status]}</p>
@@ -78,7 +121,7 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
             {t.seeOffer}
           </Link>
         )}
-        {actionData?.failed && (
+        {actionData && 'failed' in actionData && actionData.failed && (
           <p className="alert" role="alert">
             {t.withdrawFailed}
           </p>
@@ -88,6 +131,7 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
             <summary>{t.withdraw}</summary>
             <p>{t.withdrawQuestion}</p>
             <Form method="post">
+              <input type="hidden" name="intent" value="withdraw" />
               <button type="submit" className="button button--danger">
                 {t.withdrawConfirm}
               </button>

@@ -12,6 +12,23 @@ export function formatDate(value: string, locale: Locale) {
   }).format(date);
 }
 
+/** « mardi 29 décembre, 14:00 – 15:00 » dans le fuseau demandé. */
+export function formatSlot(start: string, end: string, locale: Locale, timeZone: string) {
+  const day = new Intl.DateTimeFormat(intlLocale(locale), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone,
+  }).format(new Date(start));
+  return `${day}${locale === 'ar' ? '،' : ','} ${formatTime(start, locale, timeZone)} – ${formatTime(end, locale, timeZone)}`;
+}
+
+export function formatTime(value: string, locale: Locale, timeZone: string) {
+  return new Intl.DateTimeFormat(intlLocale(locale), { hour: '2-digit', minute: '2-digit', timeZone }).format(
+    new Date(value),
+  );
+}
+
 export function formatSalary(salary: NonNullable<Offer['salary']>, locale: Locale, t: Messages) {
   const money = (value: number) =>
     new Intl.NumberFormat(intlLocale(locale), {
