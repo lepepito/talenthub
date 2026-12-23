@@ -3,7 +3,9 @@ import TuneRounded from '@mui/icons-material/TuneRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
 import Drawer from '@mui/material/Drawer';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import InputAdornment from '@mui/material/InputAdornment';
 import LinearProgress from '@mui/material/LinearProgress';
 import Pagination from '@mui/material/Pagination';
@@ -16,6 +18,7 @@ import { useSearchParams } from 'react-router';
 import { useSearchCandidatesQuery } from '../../api/api';
 import { errorMessage } from '../../api/errors';
 import { PageHeader } from '../../ui/PageHeader';
+import { AddToPoolDialog, TagDialog } from '../talent/BulkDialogs';
 import { NotFoundPage } from '../shell/NotFoundPage';
 import { useAppSelector } from '../../app/store';
 import { cleared, readCriteria, selectedCount, toggle, toParams, type Criteria } from './criteria';
@@ -23,6 +26,7 @@ import { Facets } from './Facets';
 import { ResultRow } from './ResultRow';
 
 const SIZE = 20;
+const NONE: ReadonlySet<string> = new Set();
 
 export function CandidatesPage() {
   const role = useAppSelector((s) => s.auth.user?.role);
@@ -77,6 +81,27 @@ function CandidateSearch() {
   const goTo = (page: number) => {
     update({ ...criteria, page });
     top.current?.scrollIntoView({ block: 'start' });
+  };
+
+  // La sélection vaut pour une recherche : on la garde d'une page à l'autre, pas d'une requête à l'autre.
+  const support = useAppSelector((s) => Boolean(s.auth.support));
+  const search = toParams({ ...criteria, page: 0 }).toString();
+  const [selection, setSelection] = useState({ search, ids: NONE });
+  const selected = selection.search === search ? selection.ids : NONE;
+  const [dialog, setDialog] = useState<'tag' | 'pool' | null>(null);
+  const select = (ids: string[], on: boolean) => {
+    const next = new Set(selected);
+    for (const id of ids) {
+      if (on) next.add(id);
+      else next.delete(id);
+    }
+    setSelection({ search, ids: next });
+  };
+  const pageIds = shown?.results.map((r) => r.candidateId) ?? [];
+  const onPage = pageIds.filter((id) => selected.has(id)).length;
+  const done = () => {
+    setDialog(null);
+    setSelection({ search, ids: NONE });
   };
 
   const facets = shown && (
@@ -139,6 +164,39 @@ function CandidateSearch() {
               )}
             </Box>
 
+            {!support && shown.results.length > 0 && (
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, mb: 1, minHeight: 40 }}>
+                <FormControlLabel
+                  sx={{ marginInlineStart: { xs: 0, sm: 0.25 }, marginInlineEnd: 1 }}
+                  control={
+                    <Checkbox
+                      size="small"
+                      checked={onPage === pageIds.length}
+                      indeterminate={onPage > 0 && onPage < pageIds.length}
+                      onChange={(e) => select(pageIds, e.target.checked)}
+                    />
+                  }
+                  label={<Typography variant="body2">{t('search.selectPage')}</Typography>}
+                />
+                {selected.size > 0 && (
+                  <>
+                    <Typography variant="body2" role="status" sx={{ fontWeight: 650 }}>
+                      {t('search.selected', { count: selected.size })}
+                    </Typography>
+                    <Button size="small" variant="outlined" onClick={() => setDialog('tag')}>
+                      {t('talent.tag')}
+                    </Button>
+                    <Button size="small" variant="outlined" onClick={() => setDialog('pool')}>
+                      {t('talent.addToPool')}
+                    </Button>
+                    <Button size="small" color="secondary" onClick={() => setSelection({ search, ids: NONE })}>
+                      {t('search.unselect')}
+                    </Button>
+                  </>
+                )}
+              </Box>
+            )}
+
             {shown.results.length === 0 ? (
               <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
                 <Typography color="textSecondary">{t(filtered ? 'search.noMatch' : 'search.empty')}</Typography>
@@ -146,7 +204,12 @@ function CandidateSearch() {
             ) : (
               <Paper component="ul" variant="outlined" sx={{ listStyle: 'none', m: 0, p: 0, overflow: 'hidden' }}>
                 {shown.results.map((candidate) => (
-                  <ResultRow key={candidate.candidateId} candidate={candidate} />
+                  <ResultRow
+                    key={candidate.candidateId}
+                    candidate={candidate}
+                    selected={selected.has(candidate.candidateId)}
+                    onSelect={support ? undefined : (on) => select([candidate.candidateId], on)}
+                  />
                 ))}
               </Paper>
             )}
@@ -162,6 +225,9 @@ function CandidateSearch() {
           </Box>
         </Box>
       )}
+
+      {dialog === 'tag' && <TagDialog candidateIds={[...selected]} onClose={() => setDialog(null)} onDone={done} />}
+      {dialog === 'pool' && <AddToPoolDialog candidateIds={[...selected]} onClose={() => setDialog(null)} onDone={done} />}
 
       <Drawer
         anchor="bottom"

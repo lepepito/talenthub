@@ -1,0 +1,5 @@
+{{sender.name}} mentioned you
+
+{{sender.name}} mentioned you in a note on {{candidate.firstName}} {{candidate.lastName}}'s application ({{offer.title}}).
+
+Read the note: {{recruiterUrl}}

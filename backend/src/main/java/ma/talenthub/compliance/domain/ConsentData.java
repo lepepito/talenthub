@@ -2,7 +2,11 @@ package ma.talenthub.compliance.domain;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import ma.talenthub.compliance.ConsentPurpose;
+import ma.talenthub.compliance.ConsentView;
 import ma.talenthub.shared.privacy.DataSubject;
 import ma.talenthub.shared.privacy.Erasure;
 import ma.talenthub.shared.privacy.PersonalData;
@@ -40,6 +44,19 @@ class ConsentData implements PersonalData {
                             view.grantedAt(), view.withdrawnAt(), c.ip());
                 })
                 .toList();
+    }
+
+    /**
+     * Un accord pour le vivier fait repartir la durée de conservation : c'est pour garder le profil plus
+     * longtemps qu'on le demande. Un accord retiré ne compte plus.
+     */
+    @Override
+    public Optional<Instant> lastActivity(DataSubject subject) {
+        return of(subject).stream()
+                .map(Consent::toView)
+                .filter(c -> c.purpose() == ConsentPurpose.TALENT_POOL && c.withdrawnAt() == null)
+                .map(ConsentView::grantedAt)
+                .max(Comparator.naturalOrder());
     }
 
     @Override

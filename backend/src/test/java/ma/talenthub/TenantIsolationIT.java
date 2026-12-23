@@ -66,8 +66,9 @@ class TenantIsolationIT extends IntegrationTest {
             "POST /api/v1/public/tracking/{token}/interviews/{id}/choose",
             "POST /api/v1/public/tracking/{token}/interviews/{id}/decline",
             "GET /api/v1/public/tracking/{token}/interviews/{id}/calendar.ics",
-            "GET /api/v1/public/files/{token}",
+            "GET /api/v1/public/files/{token}", "GET /api/v1/public/attachments/{token}",
             "POST /api/v1/public/tracking/{token}/data-link",
+            "POST /api/v1/public/tracking/{token}/talent-pool/consent",
             "POST /api/v1/public/tracking/{token}/talent-pool/withdraw",
             "GET /api/v1/public/data/{token}", "GET /api/v1/public/data/{token}/file",
             "POST /api/v1/public/data/{token}/erasure",
@@ -81,6 +82,7 @@ class TenantIsolationIT extends IntegrationTest {
             "GET /api/v1/public/companies/{company}/portal/me/cv",
             "GET /api/v1/public/companies/{company}/portal/applications",
             "POST /api/v1/public/companies/{company}/portal/data-link",
+            "POST /api/v1/public/companies/{company}/portal/talent-pool/consent",
             "POST /api/v1/public/companies/{company}/portal/talent-pool/withdraw");
 
     /** Listes communes à toutes les entreprises, sans donnée de l'une d'elles. */
@@ -96,17 +98,22 @@ class TenantIsolationIT extends IntegrationTest {
             "GET /api/v1/platform/plans", "PUT /api/v1/platform/plans/{code}",
             "GET /api/v1/platform/audit-events");
 
-    /** Appel d'une route avec le jeton de A : chemin visant B, corps éventuel, statut attendu. */
-    private record Attack(String path, String body, int expectedStatus, boolean multipart) {
+    /**
+     * Appel d'une route avec le jeton de A : chemin visant B, corps éventuel, statut attendu.
+     *
+     * @param part pour un envoi multipart, nom de la partie qui porte le corps ; sinon {@code null}
+     */
+    private record Attack(String path, String body, int expectedStatus, String part) {
 
         private Attack(String path, String body, int expectedStatus) {
-            this(path, body, expectedStatus, false);
+            this(path, body, expectedStatus, null);
         }
     }
 
     /** La candidature de B que A va viser, avec son entretien. */
     private record Victim(String application, String stage, String document, String email, String interview,
-            String slot, String candidate, String offer, String expense) {
+            String slot, String candidate, String offer, String expense, String note, String attachment, String pool,
+            String reminder) {
     }
 
     private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
@@ -155,10 +162,10 @@ class TenantIsolationIT extends IntegrationTest {
             Attack attack = entry.getValue();
             HttpMethod method = HttpMethod.valueOf(route.substring(0, route.indexOf(' ')));
             RequestBuilder builder;
-            if (attack.multipart()) {
+            if (attack.part() != null) {
                 var upload = multipart(method, attack.path());
                 if (attack.body() != null) {
-                    upload.file(new MockMultipartFile("application", "", MediaType.APPLICATION_JSON_VALUE,
+                    upload.file(new MockMultipartFile(attack.part(), "", MediaType.APPLICATION_JSON_VALUE,
                             attack.body().getBytes(StandardCharsets.UTF_8)));
                 }
                 builder = as(a, upload);
@@ -209,6 +216,14 @@ class TenantIsolationIT extends IntegrationTest {
                 .asInt()).isZero();
         assertThat(send(b, request(HttpMethod.GET, "/api/v1/expenses?from=2000-01-01&to=2100-01-01"), null, 200))
                 .extracting(e -> e.path("id").asString()).containsExactly(victim.expense());
+        assertThat(send(b, request(HttpMethod.GET, "/api/v1/applications/" + victim.application() + "/notes"), null,
+                200).path("notes")).hasSize(1);
+        var talent = send(b, request(HttpMethod.GET, "/api/v1/candidates/" + victim.candidate() + "/talent"), null,
+                200);
+        assertThat(talent.path("tags").toString()).contains("Secrete").doesNotContain("Intrus");
+        assertThat(talent.path("pools").toString()).contains("Vivier Secrete");
+        assertThat(send(b, request(HttpMethod.GET, "/api/v1/reminders?mine=false"), null, 200))
+                .extracting(r -> r.path("id").asString()).containsExactly(victim.reminder());
     }
 
     private void awaitIndexed(Tenant tenant, String email) {
@@ -220,8 +235,9 @@ class TenantIsolationIT extends IntegrationTest {
     private Victim applicationOf(Tenant tenant) throws Exception {
         var offer = publishedOffer(tenant, "Poste Secrete");
         String email = "secrete-" + tenant.companyId().toString().substring(24) + "@exemple.ma";
-        assertThat(apply(tenant.slug(), offer.path("slug").asString(), form(offer, "Secrete", email, "no"), PDF)
-                .getStatus()).isEqualTo(202);
+        var form = form(offer, "Secrete", email, "no");
+        form.put("talentPool", true);
+        assertThat(apply(tenant.slug(), offer.path("slug").asString(), form, PDF).getStatus()).isEqualTo(202);
         var card = send(tenant, request(HttpMethod.GET,
                 "/api/v1/offers/" + offer.path("id").asString() + "/applications"), null, 200)
                 .path("applications").path(0);
@@ -234,10 +250,28 @@ class TenantIsolationIT extends IntegrationTest {
         String expense = send(tenant, request(HttpMethod.POST, "/api/v1/expenses"), """
                 {"label":"Dépense Secrete","amount":900,"offerId":"%s","spentOn":"%s"}"""
                 .formatted(offer.path("id").asString(), LocalDate.now()), 201).path("id").asString();
+        String candidate = card.path("candidateId").asString();
+        var note = mvc.perform(as(tenant, multipart("/api/v1/applications/" + card.path("id").asString() + "/notes")
+                        .file(new MockMultipartFile("note", "", MediaType.APPLICATION_JSON_VALUE,
+                                "{\"body\":\"Note Secrete\"}".getBytes(StandardCharsets.UTF_8)))
+                        .file(new MockMultipartFile("files", "Secrete.pdf", "application/pdf", PDF))))
+                .andReturn().getResponse();
+        assertThat(note.getStatus()).as(note.getContentAsString()).isEqualTo(201);
+        var written = read(note.getContentAsString());
+        send(tenant, request(HttpMethod.PUT, "/api/v1/candidates/" + candidate + "/tags"),
+                "{\"tags\":[\"Secrete\"]}", 200);
+        String pool = send(tenant, request(HttpMethod.POST, "/api/v1/pools"), "{\"name\":\"Vivier Secrete\"}", 201)
+                .path("id").asString();
+        send(tenant, request(HttpMethod.POST, "/api/v1/pools/" + pool + "/members"),
+                "{\"candidateIds\":[\"%s\"]}".formatted(candidate), 200);
+        String reminder = send(tenant, request(HttpMethod.POST, "/api/v1/candidates/" + candidate + "/reminders"),
+                "{\"dueOn\":\"%s\",\"note\":\"Relance Secrete\"}".formatted(LocalDate.now().plusDays(7)), 201)
+                .path("id").asString();
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
                 detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
-                interview.path("slots").path(0).path("id").asString(), card.path("candidateId").asString(),
-                offer.path("id").asString(), expense);
+                interview.path("slots").path(0).path("id").asString(), candidate, offer.path("id").asString(), expense,
+                written.path("id").asString(), written.path("attachments").path(0).path("id").asString(), pool,
+                reminder);
     }
 
     /** Une grille et un avis, dont les textes ne doivent jamais sortir de l'entreprise. */
@@ -328,7 +362,7 @@ class TenantIsolationIT extends IntegrationTest {
                 {"name":"Entreprise A","defaultLocale":"fr","timezone":"Africa/Casablanca",
                  "brandColor":"#112233","retentionMonths":12}""", 200));
         // Le logo déposé est toujours celui de sa propre entreprise.
-        attacks.put("PUT /api/v1/company/logo", new Attack("/api/v1/company/logo", null, 400, true));
+        attacks.put("PUT /api/v1/company/logo", new Attack("/api/v1/company/logo", null, 400, "logo"));
         attacks.put("DELETE /api/v1/company/logo", new Attack("/api/v1/company/logo", null, 200));
         attacks.put("GET /api/v1/users", new Attack("/api/v1/users", null, 200));
         attacks.put("POST /api/v1/users", new Attack("/api/v1/users", """
@@ -376,7 +410,7 @@ class TenantIsolationIT extends IntegrationTest {
         String offerApplications = "/api/v1/offers/" + victimOffer + "/applications";
         attacks.put("GET /api/v1/offers/{offerId}/applications", new Attack(offerApplications, null, 404));
         attacks.put("POST /api/v1/offers/{offerId}/applications", new Attack(offerApplications, """
-                {"firstName":"Intrus","lastName":"Test","source":"MANUAL","sendEmail":false}""", 404, true));
+                {"firstName":"Intrus","lastName":"Test","source":"MANUAL","sendEmail":false}""", 404, "application"));
         attacks.put("GET /api/v1/applications/counts",
                 new Attack("/api/v1/applications/counts?offerIds=" + victimOffer, null, 200));
         String application = "/api/v1/applications/" + candidature.application();
@@ -479,6 +513,47 @@ class TenantIsolationIT extends IntegrationTest {
                 404));
         attacks.put("DELETE /api/v1/expenses/{id}",
                 new Attack("/api/v1/expenses/" + candidature.expense(), null, 404));
+
+        attacks.put("GET /api/v1/applications/{applicationId}/notes",
+                new Attack(application + "/notes", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/notes",
+                new Attack(application + "/notes", "{\"body\":\"Intrus\"}", 404, "note"));
+        attacks.put("POST /api/v1/applications/{applicationId}/notes/read",
+                new Attack(application + "/notes/read", null, 404));
+        attacks.put("DELETE /api/v1/notes/{noteId}",
+                new Attack("/api/v1/notes/" + candidature.note(), null, 404));
+        attacks.put("GET /api/v1/notes/attachments/{attachmentId}/link",
+                new Attack("/api/v1/notes/attachments/" + candidature.attachment() + "/link", null, 404));
+        attacks.put("GET /api/v1/mentions", new Attack("/api/v1/mentions", null, 200));
+
+        String person = "/api/v1/candidates/" + candidature.candidate();
+        attacks.put("GET /api/v1/tags", new Attack("/api/v1/tags", null, 200));
+        attacks.put("PUT /api/v1/candidates/{candidateId}/tags",
+                new Attack(person + "/tags", "{\"tags\":[\"Intrus\"]}", 404));
+        attacks.put("POST /api/v1/candidates/tags", new Attack("/api/v1/candidates/tags",
+                "{\"candidateIds\":[\"%s\"],\"tags\":[\"Intrus\"]}".formatted(candidature.candidate()), 404));
+        attacks.put("GET /api/v1/candidates/{candidateId}/talent", new Attack(person + "/talent", null, 404));
+        attacks.put("POST /api/v1/candidates/{candidateId}/talent-consent-request",
+                new Attack(person + "/talent-consent-request", null, 404));
+        attacks.put("GET /api/v1/pools", new Attack("/api/v1/pools", null, 200));
+        attacks.put("POST /api/v1/pools", new Attack("/api/v1/pools", "{\"name\":\"Intrus\"}", 201));
+        String pool = "/api/v1/pools/" + candidature.pool();
+        attacks.put("GET /api/v1/pools/{poolId}", new Attack(pool, null, 404));
+        attacks.put("PUT /api/v1/pools/{poolId}", new Attack(pool, "{\"name\":\"Vol\"}", 404));
+        attacks.put("DELETE /api/v1/pools/{poolId}", new Attack(pool, null, 404));
+        attacks.put("GET /api/v1/pools/{poolId}/members", new Attack(pool + "/members", null, 404));
+        attacks.put("POST /api/v1/pools/{poolId}/members", new Attack(pool + "/members",
+                "{\"candidateIds\":[\"%s\"]}".formatted(candidature.candidate()), 404));
+        attacks.put("DELETE /api/v1/pools/{poolId}/members/{candidateId}",
+                new Attack(pool + "/members/" + candidature.candidate(), null, 404));
+        attacks.put("GET /api/v1/reminders", new Attack("/api/v1/reminders?mine=false", null, 200));
+        attacks.put("GET /api/v1/candidates/{candidateId}/reminders", new Attack(person + "/reminders", null, 404));
+        attacks.put("POST /api/v1/candidates/{candidateId}/reminders", new Attack(person + "/reminders",
+                "{\"dueOn\":\"2100-01-01\",\"note\":\"Intrus\"}", 404));
+        attacks.put("POST /api/v1/reminders/{reminderId}/done",
+                new Attack("/api/v1/reminders/" + candidature.reminder() + "/done", null, 404));
+        attacks.put("DELETE /api/v1/reminders/{reminderId}",
+                new Attack("/api/v1/reminders/" + candidature.reminder(), null, 404));
         return attacks;
     }
 

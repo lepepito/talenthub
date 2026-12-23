@@ -1,13 +1,18 @@
 package ma.talenthub.compliance.domain;
 
 import java.time.Clock;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import ma.talenthub.compliance.ConsentPurpose;
 import ma.talenthub.compliance.ConsentView;
+import ma.talenthub.compliance.ConsentWithdrawn;
 import ma.talenthub.compliance.Consents;
 import ma.talenthub.shared.audit.AuditTrail;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -19,11 +24,14 @@ class ConsentRegistry implements Consents {
 
     private final ConsentRepository consents;
     private final AuditTrail audit;
+    private final ApplicationEventPublisher publisher;
     private final Clock clock;
 
-    ConsentRegistry(ConsentRepository consents, AuditTrail audit, Clock clock) {
+    ConsentRegistry(ConsentRepository consents, AuditTrail audit, ApplicationEventPublisher publisher,
+            Clock clock) {
         this.consents = consents;
         this.audit = audit;
+        this.publisher = publisher;
         this.clock = clock;
     }
 
@@ -43,6 +51,17 @@ class ConsentRegistry implements Consents {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> consenting(Collection<UUID> candidateIds, ConsentPurpose purpose) {
+        if (candidateIds.isEmpty()) {
+            return Set.of();
+        }
+        return consents.findByCandidateIdInAndPurposeAndWithdrawnAtIsNull(candidateIds, purpose).stream()
+                .map(Consent::candidateId)
+                .collect(Collectors.toSet());
+    }
+
+    @Override
     public void withdraw(UUID candidateId, ConsentPurpose purpose) {
         List<Consent> active = consents.findByCandidateIdOrderByGrantedAtDesc(candidateId).stream()
                 .filter(c -> c.purpose() == purpose && c.active())
@@ -50,6 +69,7 @@ class ConsentRegistry implements Consents {
         if (!active.isEmpty()) {
             active.forEach(c -> c.withdraw(clock.instant()));
             audit.record("consent.withdrawn", "candidate", candidateId, Map.of("purpose", purpose.name()));
+            publisher.publishEvent(new ConsentWithdrawn(candidateId, purpose));
         }
     }
 

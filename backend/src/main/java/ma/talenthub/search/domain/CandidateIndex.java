@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
 class CandidateIndex {
 
     /** À incrémenter quand le schéma change : un nouvel index est alors créé et rempli. */
-    private static final String SCHEMA = "v1";
+    private static final String SCHEMA = "v2";
     private static final String MAPPING = "search/candidates-index.json";
 
     private final ElasticsearchClient client;

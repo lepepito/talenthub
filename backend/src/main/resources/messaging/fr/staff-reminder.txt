@@ -1,0 +1,7 @@
+Relance à faire : {{candidate.firstName}} {{candidate.lastName}}
+
+Une relance vous attend aujourd'hui pour {{candidate.firstName}} {{candidate.lastName}} :
+
+{{reminder.note}}
+
+Voir vos relances : {{recruiterUrl}}

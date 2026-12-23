@@ -18,12 +18,13 @@ import Typography from '@mui/material/Typography';
 import type { TFunction } from 'i18next';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import {
   useApplicationInterviewsQuery,
   useApplicationQuery,
   useDocumentLinkMutation,
   useDuplicatesQuery,
+  useMentionsQuery,
   useMessageTemplatesQuery,
   useOfferQuery,
   useReviewApplicationMutation,
@@ -43,6 +44,7 @@ import { ApplicationInterviews } from '../interviews/ApplicationInterviews';
 import { ScheduleDialog } from '../interviews/ScheduleDialog';
 import { useToast } from '../../ui/Toast';
 import { visuallyHidden } from '../../ui/visuallyHidden';
+import { NotesPanel } from '../collaboration/NotesPanel';
 import { EvaluationsPanel } from '../evaluations/EvaluationsPanel';
 import { CvPanel } from '../matching/CvPanel';
 import { formatPay, levelName } from '../matching/format';
@@ -50,6 +52,7 @@ import { ScoreMark } from '../matching/ScoreMark';
 import { ScorePanel } from '../matching/ScorePanel';
 import { languageName } from '../offers/labels';
 import { CandidateData } from '../privacy/CandidateData';
+import { TalentSection } from '../talent/TalentSection';
 import { ApplicationStatusChip, DuplicateChip, NewMessageChip } from './badges';
 import { Conversation, unread } from './Conversation';
 import { DuplicatesPanel } from './DuplicatesPanel';
@@ -67,8 +70,10 @@ export interface PanelActions {
 export function CandidatePanel({ applicationId, ...actions }: PanelActions & { applicationId: string }) {
   const { t } = useTranslation();
   const { currentData: application, error } = useApplicationQuery(applicationId);
-  // L'onglet reste le même d'un candidat à l'autre : on les compare avec j et k.
-  const [tab, setTab] = useState<PanelTab>('file');
+  // L'onglet reste le même d'un candidat à l'autre : on les compare avec j et k. Un lien peut en
+  // désigner un (« onglet=notes » dans l'e-mail d'une mention).
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<PanelTab>(() => TABS.find((value) => value === params.get('onglet')) ?? 'file');
   const root = useRef<HTMLDivElement>(null);
   // Une autre fiche s'ouvre en haut : son nom et ses alertes se voient d'emblée.
   useEffect(() => {
@@ -93,8 +98,8 @@ export function CandidatePanel({ applicationId, ...actions }: PanelActions & { a
   );
 }
 
-type PanelTab = 'file' | 'match' | 'interviews' | 'evaluations' | 'followUp';
-const TABS: PanelTab[] = ['file', 'match', 'interviews', 'evaluations', 'followUp'];
+type PanelTab = 'file' | 'match' | 'interviews' | 'evaluations' | 'notes' | 'followUp';
+const TABS: PanelTab[] = ['file', 'match', 'interviews', 'evaluations', 'notes', 'followUp'];
 
 type ProfileProps = PanelActions & { application: ApplicationDetail; tab: PanelTab; onTab: (tab: PanelTab) => void };
 
@@ -124,6 +129,9 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
   const shownTab: PanelTab = erased ? 'followUp' : tab;
   const open = status === 'ACTIVE' || status === 'HIRED';
   const newMessage = !erased && application.messages.some(unread);
+  const support = useAppSelector((s) => Boolean(s.auth.support));
+  const { data: mentions = [] } = useMentionsQuery(undefined, { skip: support });
+  const newMention = mentions.some((m) => m.applicationId === application.id && m.unread);
   // Comparer des profils montre des candidatures d'autres offres : réservé à qui peut écrire.
   const { currentData: duplicates = [] } = useDuplicatesQuery(application.id, {
     skip: !canWrite || erased || status === 'MERGED',
@@ -207,7 +215,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
         value={tab}
         onChange={(_, value: PanelTab) => onTab(value)}
         aria-label={t('applications.panel.tabs.label')}
-        // Cinq onglets tiennent sur un téléphone ; au-delà, on les fait défiler du doigt, sans flèches.
+        // Sur un téléphone, les onglets défilent du doigt, sans flèches.
         variant="scrollable"
         scrollButtons={false}
         sx={{ px: 1.5, borderBottom: 1, borderColor: 'divider' }}
@@ -219,12 +227,12 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             id={`panel-tab-${value}`}
             aria-controls="panel-content"
             label={
-              value === 'followUp' && newMessage ? (
+              (value === 'followUp' && newMessage) || (value === 'notes' && newMention) ? (
                 <Badge color="primary" variant="dot">
                   {t(`applications.panel.tabs.${value}`)}
                   <Box component="span" sx={visuallyHidden}>
                     {' '}
-                    ({t('applications.newMessage')})
+                    ({t(value === 'notes' ? 'notes.newMention' : 'applications.newMessage')})
                   </Box>
                 </Badge>
               ) : (
@@ -386,6 +394,12 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
               </Part>
             )}
 
+            {canWrite && (
+              <Part title={t('talent.section')}>
+                <TalentSection key={candidate.id} candidateId={candidate.id} applicationId={application.id} />
+              </Part>
+            )}
+
             {canWrite && <CandidateData candidate={candidate} />}
           </>
         )}
@@ -400,6 +414,8 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
         {shownTab === 'interviews' && <ApplicationInterviews applicationId={application.id} canWrite={canWrite} />}
 
         {shownTab === 'evaluations' && <EvaluationsPanel applicationId={application.id} canWrite={canWrite} />}
+
+        {shownTab === 'notes' && <NotesPanel key={application.id} applicationId={application.id} />}
 
         {shownTab === 'followUp' && (
           <>

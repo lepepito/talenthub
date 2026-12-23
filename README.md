@@ -52,6 +52,13 @@ Côté recruteur, un message non lu est signalé sur la carte et dans la fiche d
 La base de candidats est indexée par Elasticsearch, un index par entreprise :
 [docs/recherche.md](docs/recherche.md). Le moteur demande environ 1 Go de mémoire.
 
+## Travail en équipe et viviers
+
+Sur chaque candidature, des notes internes avec mentions « @ » (un e-mail prévient la personne) et
+pièces jointes. Les candidats qui l'acceptent peuvent être gardés dans des viviers, avec des
+étiquettes et des relances datées. Les actions groupées (message, étiquettes, vivier, refus)
+s'appliquent à une sélection sur le pipeline ou dans la base de candidats.
+
 ## Évaluations
 
 Grilles pondérées par étape et avis indépendants, masqués tant qu'on n'a pas donné le sien :

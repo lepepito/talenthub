@@ -20,6 +20,7 @@ import ma.talenthub.parsing.Cities;
 import ma.talenthub.parsing.CvAnalyses;
 import ma.talenthub.parsing.CvAnalysisView;
 import ma.talenthub.parsing.CvProfile;
+import ma.talenthub.talent.TalentDirectory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,14 +31,16 @@ public class CandidateIndexer {
     private final Candidates candidates;
     private final Applications applications;
     private final CvAnalyses analyses;
+    private final TalentDirectory talent;
     private final CandidateIndex index;
     private final Clock clock;
 
-    CandidateIndexer(Candidates candidates, Applications applications, CvAnalyses analyses,
+    CandidateIndexer(Candidates candidates, Applications applications, CvAnalyses analyses, TalentDirectory talent,
             CandidateIndex index, Clock clock) {
         this.candidates = candidates;
         this.applications = applications;
         this.analyses = analyses;
+        this.talent = talent;
         this.index = index;
         this.clock = clock;
     }
@@ -77,6 +80,8 @@ public class CandidateIndexer {
         CvProfile profile = current(history, read, done);
         Candidacy latest = history.isEmpty() ? null : history.getFirst();
         String city = candidate.city() != null ? candidate.city() : profile.city();
+        TalentDirectory.Labels labels = talent.labels(List.of(candidate.id()))
+                .getOrDefault(candidate.id(), TalentDirectory.Labels.NONE);
         return new IndexedCandidate(
                 candidate.id(),
                 (candidate.firstName() + " " + candidate.lastName()).strip(),
@@ -95,7 +100,9 @@ public class CandidateIndexer {
                 latest == null ? candidate.createdAt() : latest.appliedAt(),
                 join(done.stream().map(CvAnalysisView::text)),
                 join(history.stream().flatMap(c -> Stream.concat(Stream.ofNullable(c.coverLetter()),
-                        c.answers().stream()))));
+                        c.answers().stream()))),
+                labels.tags(),
+                labels.pools().stream().map(UUID::toString).toList());
     }
 
     /** Le profil du CV de la dernière candidature, sinon de la dernière analyse réussie. */

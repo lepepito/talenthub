@@ -38,7 +38,9 @@ public class ApplicationEvent extends TenantOwnedEntity {
         INTERVIEW_CANCELLED,
         /** Le candidat ne peut venir à aucun des créneaux, ou plus au créneau choisi. */
         INTERVIEW_DECLINED,
-        EVALUATION_SUBMITTED
+        EVALUATION_SUBMITTED,
+        /** Une note de l’équipe ; son texte reste dans la note. */
+        NOTE_ADDED
     }
 
     private UUID applicationId;

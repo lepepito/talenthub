@@ -28,7 +28,9 @@ import { useBoardQuery, useCompanySiteQuery, useMoveApplicationsMutation } from 
 import { errorMessage } from '../../api/errors';
 import type { ApplicationSource, Offer, RejectionReason } from '../../api/types';
 import { useToast } from '../../ui/Toast';
+import { AddToPoolDialog, TagDialog } from '../talent/BulkDialogs';
 import { AddCandidateDialog } from './AddCandidateDialog';
+import { BulkMessageDialog } from './BulkMessageDialog';
 import { CandidatePanel } from './CandidatePanel';
 import { DEFAULT_FILTERS, filterCards, isFiltered, isMovable, needsAttention, type Filters, type Sort, type StatusFilter } from './filter';
 import { KanbanView } from './KanbanView';
@@ -42,6 +44,8 @@ type View = 'kanban' | 'list';
 type OpenDialog =
   | { type: 'reject'; ids: string[]; reason?: RejectionReason }
   | { type: 'message'; id: string; reply?: boolean }
+  | { type: 'bulkMessage'; recipients: { id: string; email: string | null }[] }
+  | { type: 'tag' | 'pool'; candidateIds: string[] }
   | { type: 'add' }
   | { type: 'help' }
   | null;
@@ -86,7 +90,9 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
   const stages = board?.stages ?? [];
   const cards = filterCards(all, deferred);
   // Une action groupée ne porte que sur les candidatures affichées.
-  const selection = cards.filter((card) => selected.has(card.id)).map((card) => card.id);
+  const chosen = cards.filter((card) => selected.has(card.id));
+  const selection = chosen.map((card) => card.id);
+  const chosenPeople = [...new Set(chosen.map((card) => card.candidateId))];
 
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => setFilters((f) => ({ ...f, [key]: value }));
 
@@ -95,6 +101,7 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
       (current) => {
         if (id) current.set('candidature', id);
         else current.delete('candidature');
+        if (!id) current.delete('onglet');
         return current;
       },
       { replace: true },
@@ -406,6 +413,11 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
                       </MenuItem>
                     ))}
                   </Menu>
+                  <Button onClick={() => setDialog({ type: 'bulkMessage', recipients: chosen.map((c) => ({ id: c.id, email: c.email })) })}>
+                    {t('applications.bulk.write')}
+                  </Button>
+                  <Button onClick={() => setDialog({ type: 'tag', candidateIds: chosenPeople })}>{t('talent.tag')}</Button>
+                  <Button onClick={() => setDialog({ type: 'pool', candidateIds: chosenPeople })}>{t('talent.addToPool')}</Button>
                   <Button color="error" onClick={() => askReject(selection)}>
                     {t('applications.reject')}
                   </Button>
@@ -445,6 +457,36 @@ export function ApplicationsBoard({ offer, canWrite }: { offer: Offer; canWrite:
           offerId={offer.id}
           ids={dialog.ids}
           initialReason={dialog.reason}
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            setDialog(null);
+            setSelected(new Set());
+          }}
+        />
+      )}
+      {dialog?.type === 'bulkMessage' && (
+        <BulkMessageDialog
+          recipients={dialog.recipients}
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            setDialog(null);
+            setSelected(new Set());
+          }}
+        />
+      )}
+      {dialog?.type === 'tag' && (
+        <TagDialog
+          candidateIds={dialog.candidateIds}
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            setDialog(null);
+            setSelected(new Set());
+          }}
+        />
+      )}
+      {dialog?.type === 'pool' && (
+        <AddToPoolDialog
+          candidateIds={dialog.candidateIds}
           onClose={() => setDialog(null)}
           onDone={() => {
             setDialog(null);

@@ -55,10 +55,12 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     const problem = (await response.json().catch(() => ({}))) as { code?: string };
     return { messageError: problem.code ?? 'generic' };
   }
-  if (intent === 'export' || intent === 'erasure' || intent === 'leave-pool') {
+  if (intent === 'export' || intent === 'erasure' || intent === 'join-pool' || intent === 'leave-pool') {
     const response =
-      intent === 'leave-pool'
-        ? await callApi(`${tracking}/talent-pool/withdraw`, context, { method: 'POST' })
+      intent === 'join-pool' || intent === 'leave-pool'
+        ? await callApi(`${tracking}/talent-pool/${intent === 'join-pool' ? 'consent' : 'withdraw'}`, context, {
+            method: 'POST',
+          })
         : await callApi(`${tracking}/data-link`, context, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

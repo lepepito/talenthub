@@ -1,0 +1,7 @@
+متابعة {{candidate.firstName}} {{candidate.lastName}}
+
+لديك متابعة مقررة اليوم بخصوص {{candidate.firstName}} {{candidate.lastName}}:
+
+{{reminder.note}}
+
+الاطلاع على المتابعات: {{recruiterUrl}}

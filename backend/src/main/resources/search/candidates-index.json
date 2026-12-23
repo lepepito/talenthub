@@ -91,6 +91,8 @@
       "city": { "type": "keyword", "fields": { "text": { "type": "text", "analyzer": "exact" } } },
       "skills": { "type": "keyword", "fields": { "text": { "type": "text", "analyzer": "exact" } } },
       "languages": { "type": "keyword" },
+      "tags": { "type": "keyword", "fields": { "text": { "type": "text", "analyzer": "exact" } } },
+      "pools": { "type": "keyword" },
       "education": { "type": "keyword" },
       "experienceMonths": { "type": "integer" },
       "availability": { "type": "keyword" },

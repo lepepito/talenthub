@@ -1,0 +1,9 @@
+Shall we keep your profile on file?
+
+Hello {{candidate.firstName}},
+
+We would like to keep your profile to offer you other roles at {{company.name}}. Without your consent, it will be deleted at the end of the retention period.
+
+To accept or decline, open this page: {{trackingUrl}}
+
+{{sender.name}}

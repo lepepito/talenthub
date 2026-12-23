@@ -146,6 +146,19 @@ public class TrackingService implements CandidateLinks {
         dataRights.sendLink(application.getCandidateId(), request, application.getLocale());
     }
 
+    /** Accord donné depuis le lien personnel, par exemple à la demande du recruteur. */
+    public void joinTalentPool(TrackingLinks.Reference link) {
+        JobApplication application = current(require(link));
+        CandidateView candidate = candidates.get(application.getCandidateId());
+        if (candidate.anonymized()) {
+            throw ApiException.notFound("link.expired", "Ce lien n'est plus valable");
+        }
+        if (!inTalentPool(candidate)) {
+            consents.grant(candidate.id(), application.getId(), ConsentPurpose.TALENT_POOL, application.getLocale());
+            audit.record("consent.granted", "candidate", candidate.id(), Map.of("purpose", "TALENT_POOL"));
+        }
+    }
+
     public void leaveTalentPool(TrackingLinks.Reference link) {
         consents.withdraw(current(require(link)).getCandidateId(), ConsentPurpose.TALENT_POOL);
     }

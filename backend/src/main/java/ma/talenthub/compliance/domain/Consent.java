@@ -54,6 +54,10 @@ public class Consent extends TenantOwnedEntity {
         withdraw(at);
     }
 
+    UUID candidateId() {
+        return candidateId;
+    }
+
     ConsentPurpose purpose() {
         return purpose;
     }

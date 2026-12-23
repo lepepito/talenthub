@@ -83,11 +83,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     const response = await send('/me/cv', 'POST', body);
     return (response.ok ? { intent, saved: true } : { intent, error: await failure(response) }) satisfies Result;
   }
-  if (intent === 'export' || intent === 'erasure' || intent === 'leave-pool') {
+  if (intent === 'export' || intent === 'erasure' || intent === 'join-pool' || intent === 'leave-pool') {
     const response =
-      intent === 'leave-pool'
-        ? await send('/talent-pool/withdraw', 'POST')
-        : await send(`/data-link?locale=${site.locale}`, 'POST', { request: intent.toUpperCase() });
+      intent === 'join-pool'
+        ? await send(`/talent-pool/consent?locale=${site.locale}`, 'POST')
+        : intent === 'leave-pool'
+          ? await send('/talent-pool/withdraw', 'POST')
+          : await send(`/data-link?locale=${site.locale}`, 'POST', { request: intent.toUpperCase() });
     return (response.ok ? { privacy: intent } : { privacy: intent, error: await failure(response) }) satisfies Result;
   }
   throw data(null, { status: 400 });

@@ -1,0 +1,9 @@
+Souhaitez-vous que nous gardions votre profil ?
+
+Bonjour {{candidate.firstName}},
+
+Nous aimerions garder votre profil pour vous proposer d'autres postes chez {{company.name}}. Sans votre accord, il sera supprimé au terme de la durée de conservation.
+
+Pour accepter ou refuser, ouvrez cette page : {{trackingUrl}}
+
+{{sender.name}}

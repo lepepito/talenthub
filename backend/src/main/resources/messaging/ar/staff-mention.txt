@@ -1,0 +1,5 @@
+{{sender.name}} أشار إليك
+
+أشار إليك {{sender.name}} في ملاحظة حول ترشيح {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}).
+
+قراءة الملاحظة: {{recruiterUrl}}

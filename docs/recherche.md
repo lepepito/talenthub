@@ -1,16 +1,17 @@
 # Recherche dans la base de candidats
 
-La page « Candidats » cherche en texte libre dans les CV, les lettres et les fiches, et filtre par
-compétence, ville, expérience, disponibilité, diplôme et langue. Elle est réservée aux
+La page « Candidats » cherche en texte libre dans les CV, les lettres, les fiches et les étiquettes,
+et filtre par vivier, étiquette, compétence, ville, expérience, disponibilité, diplôme et langue. Elle
+permet aussi d'étiqueter plusieurs personnes à la fois ou de les ajouter à un vivier. Elle est réservée aux
 administrateurs et aux recruteurs : les responsables de recrutement ne voient que leurs offres.
 
 ## Fonctionnement
 
-- **Un index Elasticsearch par entreprise** (`talenthub-candidats-v1-<identifiant>`). Le nom est
+- **Un index Elasticsearch par entreprise** (`talenthub-candidats-v2-<identifiant>`). Le nom est
   calculé à partir de l'entreprise de la session, jamais d'un paramètre de la requête. Les fiches
   trouvées sont relues en base avant d'être renvoyées : une personne effacée disparaît tout de suite.
 - **Indexation en tâche de fond** (file de tâches du `worker`) après chaque candidature, lecture de
-  CV, correction, fusion de doublons ou effacement. La version d'un document est l'instant de
+  CV, correction, changement d'étiquettes ou de viviers, fusion de doublons ou effacement. La version d'un document est l'instant de
   lecture des données : deux tâches qui se croisent ne remettent pas une ancienne version.
 - **Langues** : français, anglais et arabe (racines des mots, élision, accents), noms techniques
   comme `C++`, `C#` ou `.NET`, et familles de métiers (« développement » trouve « développeur »).

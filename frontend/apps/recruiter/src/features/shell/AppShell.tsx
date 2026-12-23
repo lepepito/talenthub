@@ -1,3 +1,4 @@
+import BookmarksOutlined from '@mui/icons-material/BookmarksOutlined';
 import BusinessOutlined from '@mui/icons-material/BusinessOutlined';
 import CorporateFareOutlined from '@mui/icons-material/CorporateFareOutlined';
 import CreditCardOutlined from '@mui/icons-material/CreditCardOutlined';
@@ -23,12 +24,13 @@ import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { useLogoutMutation, usePendingEvaluationsQuery } from '../../api/api';
+import { useLogoutMutation, useMentionsQuery, usePendingEvaluationsQuery } from '../../api/api';
 import { useAppSelector } from '../../app/store';
 import { Highlight } from '../../ui/Highlight';
 import { LanguageSelect } from '../../ui/LanguageSelect';
 import { Logo } from '../../ui/Logo';
 import { SupportBanner } from '../support/SupportBanner';
+import { useDueReminders } from '../talent/useDueReminders';
 
 const WIDTH = 248;
 
@@ -107,16 +109,21 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
     skip: platform || support,
   });
 
+  const { data: mentions = [] } = useMentionsQuery(undefined, { pollingInterval: 60_000, skip: platform || support });
+  const unreadMentions = mentions.filter((mention) => mention.unread).length;
+  const dueReminders = useDueReminders().length;
+
   const platformLinks = [
     { to: '/plateforme/entreprises', label: t('nav.companies'), icon: BusinessOutlined, visible: true },
     { to: '/plateforme/forfaits', label: t('nav.plans'), icon: SellOutlined, visible: true },
     { to: '/plateforme/journal', label: t('nav.audit'), icon: HistoryOutlined, visible: true },
   ];
   const companyLinks = [
-    { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true },
+    { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true, count: unreadMentions },
     { to: '/pilotage', label: t('nav.dashboard'), icon: InsightsOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
     { to: '/candidats', label: t('nav.candidates'), icon: PersonSearchOutlined, visible: user?.role !== 'HIRING_MANAGER' },
+    { to: '/viviers', label: t('nav.pools'), icon: BookmarksOutlined, visible: user?.role !== 'HIRING_MANAGER', count: dueReminders },
     { to: '/entretiens', label: t('nav.interviews'), icon: EventOutlined, visible: true },
     { to: '/avis', label: t('nav.evaluations'), icon: RateReviewOutlined, visible: !support, count: pending?.length },
     { to: '/agenda', label: t('nav.agenda'), icon: EventAvailableOutlined, visible: !support },

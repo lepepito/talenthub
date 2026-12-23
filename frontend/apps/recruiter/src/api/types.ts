@@ -237,6 +237,113 @@ export interface ApplicationCard {
   newMessage: boolean;
 }
 
+export interface NoteAttachment {
+  id: string;
+  filename: string;
+  contentType: string;
+  size: number;
+}
+
+export interface Note {
+  id: string;
+  authorId: string;
+  authorName: string;
+  /** Les collègues cités y figurent sous la forme `@{identifiant}`. */
+  body: string;
+  mentions: { userId: string; name: string }[];
+  attachments: NoteAttachment[];
+  createdAt: string;
+  canDelete: boolean;
+}
+
+export interface Colleague {
+  id: string;
+  name: string;
+  role: Role;
+}
+
+export interface Notes {
+  notes: Note[];
+  /** Ceux qui peuvent consulter cette candidature, soi excepté. */
+  mentionable: Colleague[];
+}
+
+export interface MentionItem {
+  noteId: string;
+  applicationId: string;
+  offerId: string;
+  offerTitle: string;
+  candidateName: string;
+  authorName: string;
+  excerpt: string;
+  createdAt: string;
+  unread: boolean;
+}
+
+export interface TagCount {
+  label: string;
+  candidates: number;
+}
+
+export interface Pool {
+  id: string;
+  name: string;
+  description: string | null;
+  members: number;
+}
+
+export interface PoolMember {
+  candidateId: string;
+  name: string;
+  email: string | null;
+  city: string | null;
+  tags: string[];
+  applicationId: string | null;
+  offerId: string | null;
+  offerTitle: string | null;
+  lastAppliedAt: string | null;
+  addedByName: string | null;
+  addedAt: string;
+}
+
+export interface CandidateTalent {
+  tags: string[];
+  pools: { id: string; name: string }[];
+  /** A accepté que son profil soit gardé pour d'autres postes. */
+  consented: boolean;
+  consentRequestedAt: string | null;
+}
+
+export interface AddToPoolResult {
+  added: number;
+  alreadyThere: number;
+  /** Personnes laissées de côté faute d'accord. */
+  withoutConsent: string[];
+}
+
+export interface Reminder {
+  id: string;
+  candidateId: string;
+  candidateName: string;
+  applicationId: string | null;
+  offerId: string | null;
+  offerTitle: string | null;
+  assigneeId: string;
+  assigneeName: string | null;
+  dueOn: string;
+  note: string;
+  createdByName: string | null;
+  overdue: boolean;
+  done: boolean;
+}
+
+export interface ReminderInput {
+  applicationId: string | null;
+  assigneeId: string | null;
+  dueOn: string;
+  note: string;
+}
+
 export interface Board {
   offerId: string;
   offerTitle: string;
@@ -286,6 +393,7 @@ export interface CandidateDocument {
 }
 
 export type ApplicationEventType =
+  | 'NOTE_ADDED'
   | 'RECEIVED'
   | 'ADDED_MANUALLY'
   | 'DUPLICATE_ATTEMPT'
@@ -670,13 +778,14 @@ export interface FoundCandidate {
   languages: string[];
   skills: string[];
   matchedSkills: string[];
+  tags: string[];
   /** Extraits du CV ; les mots trouvés sont entre les caractères U+0002 et U+0003. */
   excerpts: string[];
   lastAppliedAt: string | null;
   applications: number;
 }
 
-export type FacetName = 'skills' | 'cities' | 'availability' | 'experience' | 'education' | 'languages';
+export type FacetName = 'skills' | 'cities' | 'availability' | 'experience' | 'education' | 'languages' | 'tags' | 'pools';
 
 export interface SearchResult {
   total: number;

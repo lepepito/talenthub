@@ -8,6 +8,7 @@ import ma.talenthub.candidates.CandidatesMerged;
 import ma.talenthub.candidates.ProfileUpdated;
 import ma.talenthub.parsing.CvAnalyzed;
 import ma.talenthub.shared.jobs.JobQueue;
+import ma.talenthub.talent.CandidateLabelsChanged;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -47,6 +48,11 @@ class SearchListener {
 
     @EventListener
     void onProfileUpdated(ProfileUpdated event) {
+        IndexCandidateJob.enqueue(jobs, event.candidateId());
+    }
+
+    @EventListener
+    void onLabelsChanged(CandidateLabelsChanged event) {
         IndexCandidateJob.enqueue(jobs, event.candidateId());
     }
 

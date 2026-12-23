@@ -5,6 +5,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePoolsQuery } from '../../api/api';
 import type { Availability, FacetName, FoundCandidate, SearchResult } from '../../api/types';
 import { formatNumber } from '../../i18n/format';
 import { languageName } from '../offers/labels';
@@ -16,7 +17,8 @@ const ORDER: Partial<Record<FacetName, string[]>> = {
   education: ['DOCTORATE', 'BAC5', 'BAC3', 'BAC2', 'BAC', 'NONE'],
   availability: ['IMMEDIATE', 'ONE_MONTH', 'THREE_MONTHS', 'LATER'],
 };
-const FACETS: FacetName[] = ['skills', 'cities', 'experience', 'availability', 'education', 'languages'];
+// Viviers et étiquettes d'abord : c'est le classement que l'équipe a fait elle-même.
+const FACETS: FacetName[] = ['pools', 'tags', 'skills', 'cities', 'experience', 'availability', 'education', 'languages'];
 const SHOWN = 8;
 
 export function Facets({
@@ -56,6 +58,8 @@ function Facet({
 }) {
   const { t, i18n } = useTranslation();
   const [all, setAll] = useState(false);
+  // Le moteur désigne les viviers par leur identifiant.
+  const { data: pools } = usePoolsQuery(undefined, { skip: name !== 'pools' });
   const order = ORDER[name];
   // Une valeur cochée reste affichée même quand plus aucun candidat ne la porte.
   const missing = selected.filter((s) => !values.some((v) => v.value === s)).map((value) => ({ value, count: 0 }));
@@ -74,6 +78,8 @@ function Facet({
         return t(`search.experience.${value as 'JUNIOR'}`);
       case 'languages':
         return languageName(value, i18n.language);
+      case 'pools':
+        return pools ? (pools.find((pool) => pool.id === value)?.name ?? t('search.deletedPool')) : '…';
       default:
         return value;
     }

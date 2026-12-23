@@ -1,7 +1,7 @@
 import { Form, useNavigation } from 'react-router';
 import type { Messages } from '../lib/i18n';
 
-export type PrivacyIntent = 'export' | 'erasure' | 'leave-pool';
+export type PrivacyIntent = 'export' | 'erasure' | 'join-pool' | 'leave-pool';
 
 export interface PrivacyResult {
   privacy: PrivacyIntent;
@@ -23,15 +23,13 @@ export function PrivacySection({ t, companyName, retentionMonths, talentPool, re
     <section className="sheet privacy" aria-labelledby="privacy-title">
       <h2 id="privacy-title">{t.title}</h2>
       <p>{t.retention(companyName, retentionMonths)}</p>
-      {talentPool && (
-        <Form method="post" preventScrollReset className="privacy__pool">
-          <input type="hidden" name="intent" value="leave-pool" />
-          <span>{t.pool}</span>
-          <button type="submit" className="button button--quiet" disabled={busy}>
-            {t.leavePool}
-          </button>
-        </Form>
-      )}
+      <Form method="post" preventScrollReset className="privacy__pool">
+        <input type="hidden" name="intent" value={talentPool ? 'leave-pool' : 'join-pool'} />
+        <span>{talentPool ? t.pool : t.joinText(companyName)}</span>
+        <button type="submit" className="button button--quiet" disabled={busy}>
+          {talentPool ? t.leavePool : t.join}
+        </button>
+      </Form>
       <Form method="post" preventScrollReset className="privacy__actions">
         <button type="submit" name="intent" value="export" className="button button--quiet" disabled={busy}>
           {t.copy}
@@ -49,7 +47,9 @@ export function PrivacySection({ t, companyName, retentionMonths, talentPool, re
               ? t.sentCopy
               : result.privacy === 'erasure'
                 ? t.sentErasure
-                : t.leftPool}
+                : result.privacy === 'join-pool'
+                  ? t.joinedPool
+                  : t.leftPool}
         </p>
       )}
     </section>

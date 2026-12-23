@@ -1,4 +1,6 @@
+import LocalOfferOutlined from '@mui/icons-material/LocalOfferOutlined';
 import Box from '@mui/material/Box';
+import Checkbox from '@mui/material/Checkbox';
 import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
@@ -12,8 +14,15 @@ import { segments } from './criteria';
 
 const SKILLS_SHOWN = 8;
 
-/** Un candidat trouvé : la ligne entière ouvre la fiche de sa dernière candidature. */
-export function ResultRow({ candidate }: { candidate: FoundCandidate }) {
+/**
+ * Un candidat trouvé : la ligne entière ouvre la fiche de sa dernière candidature. Avec
+ * {@code onSelect}, une case le choisit pour une action groupée.
+ */
+export function ResultRow({ candidate, selected, onSelect }: {
+  candidate: FoundCandidate;
+  selected?: boolean;
+  onSelect?: (selected: boolean) => void;
+}) {
   const { t, i18n } = useTranslation();
   const name = `${candidate.firstName} ${candidate.lastName}`;
   // Les compétences trouvées passent devant et sont surlignées.
@@ -37,6 +46,7 @@ export function ResultRow({ candidate }: { candidate: FoundCandidate }) {
         display: 'grid',
         gap: 0.75,
         px: { xs: 2, sm: 2.5 },
+        ...(onSelect && { paddingInlineStart: { xs: 6, sm: 6.5 } }),
         py: 2,
         borderTop: 1,
         borderColor: 'divider',
@@ -44,6 +54,16 @@ export function ResultRow({ candidate }: { candidate: FoundCandidate }) {
         '&:hover': { bgcolor: 'rgb(43 69 212 / 0.03)' },
       }}
     >
+      {onSelect && (
+        <Checkbox
+          size="small"
+          checked={selected ?? false}
+          onChange={(e) => onSelect(e.target.checked)}
+          slotProps={{ input: { 'aria-label': t('search.select', { name }) } }}
+          // Au-dessus de la zone cliquable de la ligne.
+          sx={{ position: 'absolute', zIndex: 1, top: 12, insetInlineStart: { xs: 6, sm: 10 } }}
+        />
+      )}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 2, rowGap: 0.25 }}>
         <Typography variant="h2" component="h2" sx={{ fontSize: '1.0625rem' }}>
           {candidate.applicationId && candidate.offerId ? (
@@ -104,6 +124,14 @@ export function ResultRow({ candidate }: { candidate: FoundCandidate }) {
               {t('search.moreSkills', { count: skills.length - SKILLS_SHOWN })}
             </Typography>
           )}
+        </Box>
+      )}
+      {candidate.tags.length > 0 && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
+          <LocalOfferOutlined fontSize="small" titleAccess={t('talent.tags')} sx={{ color: 'text.secondary' }} />
+          {candidate.tags.map((tag) => (
+            <Chip key={tag} size="small" label={<bdi>{tag}</bdi>} />
+          ))}
         </Box>
       )}
       {candidate.excerpts.map((excerpt) => (

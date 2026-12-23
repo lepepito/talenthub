@@ -10,10 +10,12 @@ import type {
   PendingEvaluation,
   Scorecard,
   SheetInput,
+  AddToPoolResult,
   AuditEvent,
   BillingDetails,
   Board,
   CalendarInfo,
+  CandidateTalent,
   Company,
   CompanyDetail,
   CompanyRow,
@@ -30,16 +32,23 @@ import type {
   Invoice,
   LoginRequest,
   MatchScore,
+  MentionItem,
   MessagePreview,
   MessageTemplate,
   NewApplication,
+  Note,
+  Notes,
   Offer,
   OfferCounts,
   OfferData,
   OfferStatus,
   Page,
   Plan,
+  Pool,
+  PoolMember,
   RegisterRequest,
+  Reminder,
+  ReminderInput,
   RejectionReason,
   Retention,
   ScheduleRequest,
@@ -52,6 +61,7 @@ import type {
   SubscriptionOverview,
   SubscriptionStatus,
   SuggestRequest,
+  TagCount,
   Suggestions,
   SupportSession,
   UpdateCompanyRequest,
@@ -72,7 +82,7 @@ function rescored(offerId: string, id: string) {
 }
 
 /** Un effacement touche toutes les vues d'un candidat. */
-const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Evaluations', 'Retention', 'Search', 'Audit'] as const;
+const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Evaluations', 'Retention', 'Search', 'Audit', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders'] as const;
 
 /** Après une action sur des candidatures : le tableau de l'offre et leurs fiches sont relus. */
 function changed(offerId: string, ids: string[]) {
@@ -82,7 +92,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -196,6 +206,113 @@ export const api = createApi({
     removeLogo: build.mutation<Company, void>({
       query: () => ({ url: '/company/logo', method: 'DELETE' }),
       invalidatesTags: ['Company', 'Audit'],
+    }),
+
+    notes: build.query<Notes, string>({
+      query: (applicationId) => `/applications/${applicationId}/notes`,
+      providesTags: (_result, _error, applicationId) => [{ type: 'Notes', id: applicationId }],
+    }),
+    addNote: build.mutation<Note, { applicationId: string; body: string; files: File[] }>({
+      query: ({ applicationId, body, files }) => {
+        const form = new FormData();
+        form.set('note', new Blob([JSON.stringify({ body })], { type: 'application/json' }));
+        for (const file of files) form.append('files', file);
+        return { url: `/applications/${applicationId}/notes`, method: 'POST', body: form };
+      },
+      invalidatesTags: (_result, _error, { applicationId }) => [
+        { type: 'Notes', id: applicationId },
+        { type: 'Application', id: applicationId },
+        'Audit',
+      ],
+    }),
+    deleteNote: build.mutation<void, { noteId: string; applicationId: string }>({
+      query: ({ noteId }) => ({ url: `/notes/${noteId}`, method: 'DELETE' }),
+      invalidatesTags: (_result, _error, { applicationId }) => [{ type: 'Notes', id: applicationId }, 'Mentions', 'Audit'],
+    }),
+    markNotesRead: build.mutation<void, string>({
+      query: (applicationId) => ({ url: `/applications/${applicationId}/notes/read`, method: 'POST' }),
+      invalidatesTags: ['Mentions'],
+    }),
+    noteAttachmentLink: build.mutation<{ url: string }, string>({
+      query: (attachmentId) => `/notes/attachments/${attachmentId}/link`,
+      invalidatesTags: ['Audit'],
+    }),
+    mentions: build.query<MentionItem[], void>({
+      query: () => '/mentions',
+      providesTags: ['Mentions'],
+    }),
+
+    tags: build.query<TagCount[], void>({
+      query: () => '/tags',
+      providesTags: ['Tags'],
+    }),
+    candidateTalent: build.query<CandidateTalent, string>({
+      query: (candidateId) => `/candidates/${candidateId}/talent`,
+      providesTags: (_result, _error, candidateId) => [{ type: 'Talent', id: candidateId }],
+    }),
+    setTags: build.mutation<string[], { candidateId: string; tags: string[] }>({
+      query: ({ candidateId, tags }) => ({ url: `/candidates/${candidateId}/tags`, method: 'PUT', body: { tags } }),
+      invalidatesTags: (_result, _error, { candidateId }) => [{ type: 'Talent', id: candidateId }, 'Tags', 'Search', 'PoolMembers'],
+    }),
+    addTags: build.mutation<{ updated: number }, { candidateIds: string[]; tags: string[] }>({
+      query: (body) => ({ url: '/candidates/tags', method: 'POST', body }),
+      invalidatesTags: ['Talent', 'Tags', 'Search', 'PoolMembers'],
+    }),
+    requestTalentConsent: build.mutation<void, string>({
+      query: (candidateId) => ({ url: `/candidates/${candidateId}/talent-consent-request`, method: 'POST' }),
+      invalidatesTags: (_result, _error, candidateId) => [{ type: 'Talent', id: candidateId }, 'Application', 'Audit'],
+    }),
+    pools: build.query<Pool[], void>({
+      query: () => '/pools',
+      providesTags: ['Pools'],
+    }),
+    pool: build.query<Pool, string>({
+      query: (poolId) => `/pools/${poolId}`,
+      providesTags: ['Pools'],
+    }),
+    createPool: build.mutation<Pool, { name: string; description: string }>({
+      query: (body) => ({ url: '/pools', method: 'POST', body }),
+      invalidatesTags: ['Pools', 'Audit'],
+    }),
+    updatePool: build.mutation<Pool, { poolId: string; name: string; description: string }>({
+      query: ({ poolId, ...body }) => ({ url: `/pools/${poolId}`, method: 'PUT', body }),
+      invalidatesTags: ['Pools', 'Talent'],
+    }),
+    deletePool: build.mutation<void, string>({
+      query: (poolId) => ({ url: `/pools/${poolId}`, method: 'DELETE' }),
+      invalidatesTags: ['Pools', 'Talent', 'Search', 'Audit'],
+    }),
+    poolMembers: build.query<Page<PoolMember>, { poolId: string; page: number }>({
+      query: ({ poolId, page }) => `/pools/${poolId}/members?page=${page}&size=25`,
+      providesTags: ['PoolMembers'],
+    }),
+    addPoolMembers: build.mutation<AddToPoolResult, { poolId: string; candidateIds: string[] }>({
+      query: ({ poolId, candidateIds }) => ({ url: `/pools/${poolId}/members`, method: 'POST', body: { candidateIds } }),
+      invalidatesTags: ['Pools', 'PoolMembers', 'Talent', 'Search', 'Audit'],
+    }),
+    removePoolMember: build.mutation<void, { poolId: string; candidateId: string }>({
+      query: ({ poolId, candidateId }) => ({ url: `/pools/${poolId}/members/${candidateId}`, method: 'DELETE' }),
+      invalidatesTags: ['Pools', 'PoolMembers', 'Talent', 'Search'],
+    }),
+    reminders: build.query<Reminder[], { mine: boolean }>({
+      query: ({ mine }) => `/reminders?mine=${mine}`,
+      providesTags: ['Reminders'],
+    }),
+    candidateReminders: build.query<Reminder[], string>({
+      query: (candidateId) => `/candidates/${candidateId}/reminders`,
+      providesTags: ['Reminders'],
+    }),
+    createReminder: build.mutation<Reminder, ReminderInput & { candidateId: string }>({
+      query: ({ candidateId, ...body }) => ({ url: `/candidates/${candidateId}/reminders`, method: 'POST', body }),
+      invalidatesTags: ['Reminders'],
+    }),
+    completeReminder: build.mutation<void, string>({
+      query: (reminderId) => ({ url: `/reminders/${reminderId}/done`, method: 'POST' }),
+      invalidatesTags: ['Reminders'],
+    }),
+    deleteReminder: build.mutation<void, string>({
+      query: (reminderId) => ({ url: `/reminders/${reminderId}`, method: 'DELETE' }),
+      invalidatesTags: ['Reminders'],
     }),
 
     board: build.query<Board, string>({
@@ -689,4 +806,28 @@ export const {
   useUpdatePlanMutation,
   useOpenSupportMutation,
   useEndSupportMutation,
+  useNotesQuery,
+  useAddNoteMutation,
+  useDeleteNoteMutation,
+  useMarkNotesReadMutation,
+  useNoteAttachmentLinkMutation,
+  useMentionsQuery,
+  useTagsQuery,
+  useCandidateTalentQuery,
+  useSetTagsMutation,
+  useAddTagsMutation,
+  useRequestTalentConsentMutation,
+  usePoolsQuery,
+  usePoolQuery,
+  useCreatePoolMutation,
+  useUpdatePoolMutation,
+  useDeletePoolMutation,
+  usePoolMembersQuery,
+  useAddPoolMembersMutation,
+  useRemovePoolMemberMutation,
+  useRemindersQuery,
+  useCandidateRemindersQuery,
+  useCreateReminderMutation,
+  useCompleteReminderMutation,
+  useDeleteReminderMutation,
 } = api;

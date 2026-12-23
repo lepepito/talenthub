@@ -86,14 +86,15 @@ class ApplicationData implements PersonalData {
 
     /**
      * Le recrutement en cours compte comme une activité : dépôt, changement d'étape, entretien,
-     * décision. Les messages envoyés par l'entreprise n'en sont pas une.
+     * décision. Les messages envoyés par l'entreprise et les notes internes n'en sont pas une.
      */
     @Override
     public Optional<Instant> lastActivity(DataSubject subject) {
         Stream<Instant> applied = applications.findAllById(subject.applicationIds()).stream()
                 .map(JobApplication::getAppliedAt);
         Stream<Instant> acted = events.findByApplicationIdInOrderByCreatedAt(subject.applicationIds()).stream()
-                .filter(e -> e.getType() != ApplicationEvent.Type.MESSAGE_SENT)
+                .filter(e -> e.getType() != ApplicationEvent.Type.MESSAGE_SENT
+                        && e.getType() != ApplicationEvent.Type.NOTE_ADDED)
                 .map(ApplicationEvent::getCreatedAt);
         return Stream.concat(applied, acted).max(Instant::compareTo);
     }

@@ -1,7 +1,7 @@
 import type { FacetName } from '../../api/types';
 
 /** Les filtres portent le même nom dans l'adresse de la page et dans celle de l'API. */
-export const FILTERS = ['skill', 'city', 'availability', 'experience', 'education', 'language'] as const;
+export const FILTERS = ['pool', 'tag', 'skill', 'city', 'availability', 'experience', 'education', 'language'] as const;
 export type Filter = (typeof FILTERS)[number];
 
 export const FILTER_OF_FACET: Record<FacetName, Filter> = {
@@ -11,6 +11,8 @@ export const FILTER_OF_FACET: Record<FacetName, Filter> = {
   experience: 'experience',
   education: 'education',
   languages: 'language',
+  tags: 'tag',
+  pools: 'pool',
 };
 
 export interface Criteria {

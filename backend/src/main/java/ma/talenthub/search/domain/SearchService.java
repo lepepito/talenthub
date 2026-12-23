@@ -53,7 +53,7 @@ public class SearchService {
     private static final Logger log = LoggerFactory.getLogger(SearchService.class);
 
     private static final List<String> TEXT_FIELDS = List.of("name^4", "email^4", "headline^3", "headline.fr^2",
-            "headline.en^2", "headline.ar^2", "skills.text^3", "city.text^2", "text", "text.fr",
+            "headline.en^2", "headline.ar^2", "skills.text^3", "tags.text^3", "city.text^2", "text", "text.fr",
             "text.en", "text.ar", "letters", "letters.fr", "letters.en", "letters.ar");
     private static final List<String> CV_FIELDS = List.of("text", "text.fr", "text.en", "text.ar");
     private static final List<String> LETTER_FIELDS = List.of("letters", "letters.fr", "letters.en", "letters.ar");
@@ -68,7 +68,7 @@ public class SearchService {
 
     /** Facettes dont les valeurs s'ajoutent les unes aux autres. */
     private enum Choice {
-        cities, availability, experience, education
+        cities, availability, experience, education, pools
     }
 
     private final CandidateIndex index;
@@ -111,6 +111,7 @@ public class SearchService {
         List<Query> required = new ArrayList<>();
         search.skills().forEach(s -> required.add(term("skills", s)));
         search.languages().forEach(l -> required.add(term("languages", l)));
+        search.tags().forEach(t -> required.add(term("tags", t)));
 
         Map<Choice, Query> chosen = new EnumMap<>(Choice.class);
         if (!search.cities().isEmpty()) {
@@ -123,6 +124,9 @@ public class SearchService {
         if (!search.education().isEmpty()) {
             chosen.put(Choice.education,
                     terms("education", search.education().stream().map(EducationLevel::name).toList()));
+        }
+        if (!search.pools().isEmpty()) {
+            chosen.put(Choice.pools, terms("pools", search.pools().stream().map(UUID::toString).toList()));
         }
         if (!search.experience().isEmpty()) {
             chosen.put(Choice.experience, Query.of(q -> q.bool(b -> b
@@ -140,6 +144,8 @@ public class SearchService {
                 .source(s -> s.filter(f -> f.excludes("text", "letters")));
         request.aggregations("skills", facet(all(chosen, null), "skills", 40));
         request.aggregations("languages", facet(all(chosen, null), "languages", 10));
+        request.aggregations("tags", facet(all(chosen, null), "tags", 40));
+        request.aggregations("pools", facet(all(chosen, Choice.pools), "pools", 50));
         request.aggregations("cities", facet(all(chosen, Choice.cities), "city", 30));
         request.aggregations("availability", facet(all(chosen, Choice.availability), "availability", 10));
         request.aggregations("education", facet(all(chosen, Choice.education), "education", 10));
@@ -240,7 +246,8 @@ public class SearchService {
                 .toList();
 
         Map<String, List<FacetValue>> facets = new LinkedHashMap<>();
-        for (String name : List.of("skills", "cities", "availability", "experience", "education", "languages")) {
+        for (String name : List.of("skills", "cities", "availability", "experience", "education", "languages",
+                "tags", "pools")) {
             facets.put(name, values(response.aggregations().get(name)));
         }
         long total = response.hits().total() == null ? found.size() : response.hits().total().value();
@@ -280,7 +287,7 @@ public class SearchService {
                 source.get("availability") == null ? null : Availability.valueOf((String) source.get("availability")),
                 strings(source.get("languages")), strings(source.get("skills")), matchedSkills(hit), excerpts(hit),
                 source.get("lastAppliedAt") == null ? null : Instant.parse((String) source.get("lastAppliedAt")),
-                (Integer) source.getOrDefault("applications", 0));
+                (Integer) source.getOrDefault("applications", 0), strings(source.get("tags")));
     }
 
     private static List<String> matchedSkills(Hit<Map<String, Object>> hit) {

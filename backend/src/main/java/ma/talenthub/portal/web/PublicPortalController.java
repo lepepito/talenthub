@@ -175,6 +175,16 @@ class PublicPortalController {
         tenantScope.run(company.id(), () -> portal.requestData(session, body.request(), language));
     }
 
+    @PostMapping("/talent-pool/consent")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void joinTalentPool(@PathVariable("company") String slug,
+            @RequestHeader(name = SESSION, required = false) String session,
+            @RequestParam(name = "locale", required = false) String locale) {
+        CompanyView company = company(slug);
+        String language = locale == null ? company.defaultLocale() : locale;
+        tenantScope.run(company.id(), () -> portal.joinTalentPool(session, language));
+    }
+
     @PostMapping("/talent-pool/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void leaveTalentPool(@PathVariable("company") String slug,

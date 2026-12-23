@@ -46,6 +46,15 @@ public interface Messaging {
     /** Lien de connexion à l'espace candidat. Fourni par la plateforme, comme les liens de données. */
     String PORTAL_LOGIN = "portal-login";
 
+    /** Un collègue vous cite dans une note sur une candidature. */
+    String STAFF_MENTION = "staff-mention";
+
+    /** Une relance à faire aujourd'hui. */
+    String STAFF_REMINDER = "staff-reminder";
+
+    /** Demander à un candidat s'il accepte que son profil soit gardé. */
+    String TALENT_POOL_REQUEST = "talent-pool-request";
+
     /**
      * Destinataire et valeurs des variables d'un message.
      *

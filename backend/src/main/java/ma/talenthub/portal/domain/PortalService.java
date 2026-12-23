@@ -196,6 +196,16 @@ public class PortalService implements CandidateSessions {
         dataRights.sendLink(require(sessionToken), request, locale);
     }
 
+    public void joinTalentPool(String sessionToken, String locale) {
+        UUID id = require(sessionToken);
+        boolean consented = consents.of(id).stream()
+                .anyMatch(c -> c.purpose() == ConsentPurpose.TALENT_POOL && c.withdrawnAt() == null);
+        if (!consented) {
+            consents.grant(id, null, ConsentPurpose.TALENT_POOL, locale);
+            audit.record("consent.granted", "candidate", id, Map.of("purpose", "TALENT_POOL"));
+        }
+    }
+
     public void leaveTalentPool(String sessionToken) {
         consents.withdraw(require(sessionToken), ConsentPurpose.TALENT_POOL);
     }

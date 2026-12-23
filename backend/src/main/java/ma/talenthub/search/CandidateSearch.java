@@ -1,19 +1,20 @@
 package ma.talenthub.search;
 
 import java.util.List;
+import java.util.UUID;
 import ma.talenthub.applications.Availability;
 import ma.talenthub.offers.EducationLevel;
 
 /**
- * Une recherche dans la CVthèque. Compétences et langues se cumulent (toutes exigées) ; villes,
- * disponibilités, formations et niveaux d'expérience sont des choix (l'un ou l'autre).
+ * Une recherche dans la CVthèque. Compétences, langues et étiquettes se cumulent (toutes exigées) ;
+ * villes, disponibilités, formations, niveaux d'expérience et viviers sont des choix (l'un ou l'autre).
  *
  * @param q    texte libre : {@code "spring boot" -php}
  * @param page à partir de 0
  */
 public record CandidateSearch(String q, List<String> skills, List<String> cities, List<Availability> availability,
-        List<ExperienceBand> experience, List<EducationLevel> education, List<String> languages, int page,
-        int size) {
+        List<ExperienceBand> experience, List<EducationLevel> education, List<String> languages, List<String> tags,
+        List<UUID> pools, int page, int size) {
 
     /** Tranches d'expérience professionnelle, en mois. */
     public enum ExperienceBand {

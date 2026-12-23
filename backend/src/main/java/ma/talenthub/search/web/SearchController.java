@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.UUID;
 import ma.talenthub.applications.Availability;
 import ma.talenthub.offers.EducationLevel;
 import ma.talenthub.search.CandidateSearch;
@@ -41,10 +42,12 @@ class SearchController {
             @RequestParam(required = false) List<ExperienceBand> experience,
             @RequestParam(required = false) List<EducationLevel> education,
             @RequestParam(required = false) @Size(max = 10) List<String> language,
+            @RequestParam(required = false) @Size(max = 20) List<String> tag,
+            @RequestParam(required = false) @Size(max = 20) List<UUID> pool,
             @RequestParam(defaultValue = "0") @Min(0) @Max(499) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
         return search.search(new CandidateSearch(q, orEmpty(skill), orEmpty(city), orEmpty(availability),
-                orEmpty(experience), orEmpty(education), orEmpty(language), page, size));
+                orEmpty(experience), orEmpty(education), orEmpty(language), orEmpty(tag), orEmpty(pool), page, size));
     }
 
     /** Reconstruit l'index, par exemple après une panne du moteur de recherche. */

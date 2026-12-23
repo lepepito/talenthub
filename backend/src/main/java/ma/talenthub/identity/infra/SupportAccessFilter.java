@@ -23,9 +23,10 @@ class SupportAccessFilter extends OncePerRequestFilter {
 
     private static final Set<String> READ_METHODS = Set.of("GET", "HEAD");
 
-    /** CV et exports de données : pas nécessaires pour aider, jamais ouverts par le support. */
+    /** CV, pièces jointes et exports de données : pas nécessaires pour aider, jamais ouverts par le support. */
     private static final List<Pattern> FILES = List.of(
             Pattern.compile("/api/v1/applications/[^/]+/documents/.*"),
+            Pattern.compile("/api/v1/notes/attachments/.*"),
             Pattern.compile("/api/v1/candidates/[^/]+/export"));
 
     private final AuditTrail audit;

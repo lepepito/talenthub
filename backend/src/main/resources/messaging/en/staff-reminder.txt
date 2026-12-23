@@ -1,0 +1,7 @@
+Follow up with {{candidate.firstName}} {{candidate.lastName}}
+
+You have a follow-up due today for {{candidate.firstName}} {{candidate.lastName}}:
+
+{{reminder.note}}
+
+See your follow-ups: {{recruiterUrl}}

@@ -132,6 +132,13 @@ class PublicApplicationController {
         tenantScope.run(reference.tenantId(), () -> tracking.requestData(reference, body.request()));
     }
 
+    @PostMapping("/api/v1/public/tracking/{token}/talent-pool/consent")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void joinTalentPool(@PathVariable String token) {
+        TrackingLinks.Reference reference = require(token);
+        tenantScope.run(reference.tenantId(), () -> tracking.joinTalentPool(reference));
+    }
+
     @PostMapping("/api/v1/public/tracking/{token}/talent-pool/withdraw")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void leaveTalentPool(@PathVariable String token) {

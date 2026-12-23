@@ -16,7 +16,7 @@ import java.util.UUID;
 record IndexedCandidate(UUID candidateId, String name, String email, String headline, String city,
         List<String> skills, List<String> languages, String education, Integer experienceMonths,
         String availability, UUID applicationId, UUID offerId, int applications,
-        Instant lastAppliedAt, String text, String letters) {
+        Instant lastAppliedAt, String text, String letters, List<String> tags, List<String> pools) {
 
     Map<String, Object> source() {
         Map<String, Object> source = new LinkedHashMap<>();
@@ -35,6 +35,8 @@ record IndexedCandidate(UUID candidateId, String name, String email, String head
         put(source, "lastAppliedAt", lastAppliedAt == null ? null : lastAppliedAt.toString());
         put(source, "text", text);
         put(source, "letters", letters);
+        put(source, "tags", tags);
+        put(source, "pools", pools);
         return source;
     }
 

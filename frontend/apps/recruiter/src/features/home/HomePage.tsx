@@ -9,6 +9,7 @@ import { useOffersQuery, useUsersQuery } from '../../api/api';
 import { useAppSelector } from '../../app/store';
 import { PageHeader } from '../../ui/PageHeader';
 import { BillingAlert } from '../billing/BillingAlert';
+import { MentionsBlock, RemindersBlock } from './Followups';
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -34,6 +35,8 @@ export function HomePage() {
         description={support ? t('home.supportIntro') : isAdmin ? t('home.intro') : undefined}
       />
       {isAdmin && <BillingAlert />}
+      <MentionsBlock />
+      <RemindersBlock />
       {steps.length > 0 && (
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, maxWidth: 760, borderTop: 1, borderColor: 'divider' }}>
           {steps.map((step) => (
