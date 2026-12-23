@@ -94,11 +94,10 @@ class ScoringModel {
             return Optional.empty();
         }
         Integer months = candidate.profile().experienceMonths();
-        Double ratio = months == null ? null
-                : round(Math.min(1, months / (offer.minExperienceYears() * 12.0)));
+        double ratio = months == null ? 0.5 : round(Math.min(1, months / (offer.minExperienceYears() * 12.0)));
         return Optional.of(new Criterion("experience", Criterion.Kind.EXPERIENCE, null, EXPERIENCE_WEIGHT, false,
                 ratio, String.valueOf(offer.minExperienceYears() * 12), months == null ? null : months.toString(),
-                null));
+                months == null ? Criterion.Note.NOT_FOUND : null));
     }
 
     private static Optional<Criterion> education(OfferView offer, Candidate candidate) {
@@ -107,10 +106,11 @@ class ScoringModel {
             return Optional.empty();
         }
         EducationLevel level = candidate.profile().educationLevel();
-        Double ratio = level == null ? null
-                : level.compareTo(wanted) >= 0 ? 1.0 : level.ordinal() == wanted.ordinal() - 1 ? 0.5 : 0.0;
+        double ratio = level == null ? 0.5
+                : level.compareTo(wanted) >= 0 ? 1 : level.ordinal() == wanted.ordinal() - 1 ? 0.5 : 0;
         return Optional.of(new Criterion("education", Criterion.Kind.EDUCATION, null, EDUCATION_WEIGHT, false, ratio,
-                wanted.name(), level == null ? null : level.name(), null));
+                wanted.name(), level == null ? null : level.name(),
+                level == null ? Criterion.Note.NOT_FOUND : null));
     }
 
     private static Criterion language(LanguageRequirement wanted, Candidate candidate) {

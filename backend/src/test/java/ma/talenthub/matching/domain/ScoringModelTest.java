@@ -52,12 +52,24 @@ class ScoringModelTest {
     }
 
     @Test
-    void experienceIsProportionalAndUnknownExperienceIsLeftOut() {
+    void experienceIsProportional() {
         OfferView offer = offer(List.of(), 4, EducationLevel.NONE, List.of(), null);
 
-        assertThat(evaluate(offer, candidate(profile().experience(24).build())).get("experience").ratio())
-                .isEqualTo(0.5);
-        assertThat(evaluate(offer, candidate(profile().build())).get("experience").ratio()).isNull();
+        assertThat(evaluate(offer, candidate(profile().experience(12).build())).get("experience").ratio())
+                .isEqualTo(0.25);
+    }
+
+    @Test
+    void aCvThatSaysNothingDoesNotScoreAsIfItMetTheRequirement() {
+        OfferView offer = offer(List.of(), 4, EducationLevel.BAC5, List.of(), "Safi");
+
+        Map<String, Criterion> criteria = evaluate(offer, candidate(profile().build()));
+
+        assertThat(criteria.get("experience").ratio()).isEqualTo(0.5);
+        assertThat(criteria.get("experience").note()).isEqualTo(Criterion.Note.NOT_FOUND);
+        assertThat(criteria.get("education").ratio()).isEqualTo(0.5);
+        // La ville n'est pas un mérite : inconnue, elle n'est pas comptée.
+        assertThat(criteria.get("location").ratio()).isNull();
     }
 
     @Test

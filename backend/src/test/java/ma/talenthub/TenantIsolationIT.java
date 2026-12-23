@@ -52,6 +52,9 @@ class TenantIsolationIT extends IntegrationTest {
             "GET /api/v1/public/tracking/{token}", "POST /api/v1/public/tracking/{token}/withdraw",
             "GET /api/v1/public/files/{token}");
 
+    /** Listes communes à toutes les entreprises, sans donnée de l'une d'elles. */
+    private static final Set<String> SHARED = Set.of("GET /api/v1/referential/skills");
+
     /** Réservées à l'éditeur du service : un client doit recevoir 403. */
     private static final Set<String> PLATFORM_ONLY = Set.of("GET /api/v1/platform/companies");
 
@@ -87,6 +90,7 @@ class TenantIsolationIT extends IntegrationTest {
         declared.addAll(CAREER_SITE);
         declared.addAll(SIGNED_OR_PUBLIC);
         declared.addAll(PLATFORM_ONLY);
+        declared.addAll(SHARED);
         assertThat(apiRoutes()).as("toute route de l'API doit avoir un scénario d'isolation")
                 .isSubsetOf(declared);
 

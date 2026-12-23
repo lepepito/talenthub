@@ -6,7 +6,7 @@ package ma.talenthub.matching.domain;
  * @param key      identifiant stable du critère dans l'offre, repris par les corrections
  * @param label    nom de la compétence ou code de la langue ; {@code null} pour les autres
  * @param required critère éliminatoire de l'offre
- * @param ratio    part remplie, de 0 à 1 ; {@code null} si le CV ne permet pas de le savoir
+ * @param ratio    part remplie, de 0 à 1 ; {@code null} si le critère n'est pas compté
  * @param expected valeur demandée (années, niveau, ville, salaire, métier)
  * @param found    valeur lue dans la candidature
  * @param note     précision sur la façon dont le critère a été évalué
@@ -34,7 +34,9 @@ public record Criterion(String key, Kind kind, String label, int weight, boolean
         /** Ville de la même agglomération. */
         SAME_AREA,
         /** Métier proche de celui de l'offre. */
-        RELATED_ROLE
+        RELATED_ROLE,
+        /** Expérience ou diplôme absent du CV : compté à moitié, pour ne pas récompenser le silence. */
+        NOT_FOUND
     }
 
     /** Éliminatoire et clairement non rempli : un doute ne signale pas la candidature. */
