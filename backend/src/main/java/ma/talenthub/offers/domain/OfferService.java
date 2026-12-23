@@ -43,6 +43,7 @@ import ma.talenthub.shared.security.Role;
 import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.web.ApiException;
 import ma.talenthub.shared.web.PageResponse;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Sort;
@@ -117,6 +118,7 @@ public class OfferService implements OfferCatalog {
     }
 
     /** Offres visibles sur le site carrière, les plus récentes d'abord. */
+    @Cacheable(cacheNames = OpenOffersCache.NAME, key = OpenOffersCache.KEY)
     @Transactional(readOnly = true)
     public List<OfferView> openOffers() {
         LocalDate today = today();
@@ -153,6 +155,7 @@ public class OfferService implements OfferCatalog {
         approvals.offerEdited(before, offer.toView());
         offers.flush();
         audit.record("offer.updated", "offer", id);
+        openOffersChanged();
         if (criteriaDiffer(before, offer.toView())) {
             events.publishEvent(new OfferCriteriaChanged(id));
         }
@@ -181,6 +184,7 @@ public class OfferService implements OfferCatalog {
         offer.publish(clock.instant());
         offers.flush();
         audit.record("offer.published", "offer", id);
+        openOffersChanged();
         return offer.toView();
     }
 
@@ -214,6 +218,7 @@ public class OfferService implements OfferCatalog {
         offer.close(clock.instant());
         offers.flush();
         audit.record("offer.closed", "offer", id);
+        openOffersChanged();
         return offer.toView();
     }
 
@@ -225,6 +230,7 @@ public class OfferService implements OfferCatalog {
         offer.archive(clock.instant());
         offers.flush();
         audit.record("offer.archived", "offer", id);
+        openOffersChanged();
         return offer.toView();
     }
 
@@ -276,7 +282,12 @@ public class OfferService implements OfferCatalog {
         for (Offer offer : offers.findByStatusAndClosesOnBefore(OfferStatus.PUBLISHED, today)) {
             offer.close(clock.instant());
             audit.record("offer.closed_automatically", "offer", offer.getId());
+            openOffersChanged();
         }
+    }
+
+    private void openOffersChanged() {
+        events.publishEvent(new OpenOffersChanged(TenantContext.require()));
     }
 
     private void requirePublishable(OfferView offer) {

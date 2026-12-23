@@ -56,8 +56,9 @@ Trois barrières indépendantes :
    une requête sans entreprise ne voit rien.
 2. **L'application** : l'entreprise vient du jeton de la session (jamais d'un paramètre), et chaque
    tâche de fond porte son entreprise.
-3. **Les index et fichiers** : un index de recherche par entreprise, dont le nom est calculé côté
-   serveur ; les fichiers sont lus uniquement après une requête soumise à la sécurité par ligne.
+3. **Les index, fichiers et caches** : un index de recherche par entreprise, dont le nom est calculé
+   côté serveur ; les fichiers sont lus uniquement après une requête soumise à la sécurité par ligne ;
+   le cache Redis a une clé par entreprise et ne contient que des offres publiques.
 
 Des tests d'intégration vérifient qu'une entreprise ne peut ni lire ni modifier les données d'une autre.
 Les clés étrangères incluent l'entreprise : une ligne ne peut pas pointer vers celle d'une autre.
@@ -71,6 +72,9 @@ worker disparu. Redis peut être perdu sans perdre de travail.
 
 Les traitements planifiés (purge des données, clôture des offres, rappels, factures, agendas) prennent
 d'abord un verrou dans Redis (ShedLock) : avec plusieurs workers, un seul les exécute à la fois.
+
+Redis sert aussi de cache à la liste publique des offres de chaque entreprise (clé par entreprise, une
+minute au plus, vidée dès qu'une offre change). S'il est indisponible, la liste est lue dans la base.
 
 ## Parcours d'une candidature
 
