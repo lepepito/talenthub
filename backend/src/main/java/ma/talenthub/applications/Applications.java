@@ -17,4 +17,7 @@ public interface Applications {
 
     /** Candidatures qui ont ce CV en pièce jointe. */
     List<ApplicationRef> byDocument(UUID documentId);
+
+    /** Score calculé par le classement et critères éliminatoires qu'il juge non remplis. */
+    void applyScore(UUID applicationId, Integer score, List<UnmetCriterion> unmet);
 }

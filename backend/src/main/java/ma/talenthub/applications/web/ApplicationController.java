@@ -3,6 +3,8 @@ package ma.talenthub.applications.web;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import ma.talenthub.applications.ApplicationSource;
+import ma.talenthub.applications.Availability;
 import ma.talenthub.applications.RejectionReason;
 import ma.talenthub.applications.domain.ApplicationService;
 import ma.talenthub.candidates.CandidateContact;
@@ -64,7 +67,9 @@ class ApplicationController {
             @NotNull ApplicationSource source,
             @Size(max = 120) String sourceDetail,
             @Pattern(regexp = "fr|ar|en") String locale,
-            boolean sendEmail) {
+            boolean sendEmail,
+            @Min(0) @Max(10_000_000) Integer expectedSalary,
+            Availability availability) {
 
         ManualRequest {
             // Champ laissé vide : pas d'adresse, plutôt qu'une adresse invalide.
@@ -100,7 +105,8 @@ class ApplicationController {
         var contact = new CandidateContact(request.firstName(), request.lastName(), request.email(), request.phone(),
                 request.city(), request.locale());
         return new Created(applications.addManually(offerId, new ApplicationService.ManualApplication(contact,
-                request.source(), request.sourceDetail(), request.sendEmail()), upload, current));
+                request.source(), request.sourceDetail(), request.sendEmail(), request.expectedSalary(),
+                request.availability()), upload, current));
     }
 
     @GetMapping("/applications/counts")

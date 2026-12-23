@@ -18,8 +18,10 @@ import ma.talenthub.applications.ApplicationRef;
 import ma.talenthub.applications.ApplicationSource;
 import ma.talenthub.applications.ApplicationStatus;
 import ma.talenthub.applications.Applications;
+import ma.talenthub.applications.Availability;
 import ma.talenthub.applications.KnockoutStatus;
 import ma.talenthub.applications.RejectionReason;
+import ma.talenthub.applications.UnmetCriterion;
 import ma.talenthub.candidates.CandidateContact;
 import ma.talenthub.candidates.CandidateView;
 import ma.talenthub.candidates.Candidates;
@@ -52,7 +54,8 @@ public class ApplicationService implements Applications {
 
     public record Card(UUID id, UUID candidateId, String firstName, String lastName, String email, String city,
             UUID stageId, ApplicationStatus status, ApplicationSource source, KnockoutStatus knockoutStatus,
-            RejectionReason rejectionReason, Instant appliedAt, Instant stageChangedAt) {
+            RejectionReason rejectionReason, Instant appliedAt, Instant stageChangedAt, Integer score,
+            Availability availability) {
     }
 
     public record Board(UUID offerId, String offerTitle, OfferStatus offerStatus,
@@ -73,7 +76,8 @@ public class ApplicationService implements Applications {
             List<KnockoutReason> knockoutReasons, RejectionReason rejectionReason, String rejectionComment,
             String coverLetter, List<Answer> answers, CandidateView candidate, UUID cvDocumentId,
             List<DocumentView> documents, List<EventView> events, List<MessageView> messages,
-            List<ConsentView> consents, List<OtherApplication> otherApplications) {
+            List<ConsentView> consents, List<OtherApplication> otherApplications, Integer score,
+            Integer expectedSalary, Availability availability) {
     }
 
     /** Résultat d'une action groupée : les candidatures déjà closes sont laissées telles quelles. */
@@ -84,7 +88,7 @@ public class ApplicationService implements Applications {
     }
 
     public record ManualApplication(CandidateContact candidate, ApplicationSource source, String sourceDetail,
-            boolean sendEmail) {
+            boolean sendEmail, Integer expectedSalary, Availability availability) {
     }
 
     private static final Duration DOWNLOAD_VALIDITY = Duration.ofMinutes(10);
@@ -151,7 +155,14 @@ public class ApplicationService implements Applications {
     }
 
     private static ApplicationRef ref(JobApplication a) {
-        return new ApplicationRef(a.getId(), a.getOfferId(), a.getCandidateId(), a.getCvDocumentId(), a.getStatus());
+        return new ApplicationRef(a.getId(), a.getOfferId(), a.getCandidateId(), a.getCvDocumentId(), a.getStatus(),
+                a.getExpectedSalary());
+    }
+
+    @Override
+    public void applyScore(UUID applicationId, Integer score, List<UnmetCriterion> unmet) {
+        applications.findById(applicationId)
+                .ifPresent(a -> a.applyScore(score, unmet.stream().map(KnockoutReason::criterion).toList()));
     }
 
     /** Toutes les candidatures d'une offre : le tableau les filtre et les trie côté navigateur. */
@@ -163,7 +174,8 @@ public class ApplicationService implements Applications {
             CandidateView candidate = people.get(a.getCandidateId());
             return new Card(a.getId(), a.getCandidateId(), candidate.firstName(), candidate.lastName(),
                     candidate.email(), candidate.city(), a.getStageId(), a.getStatus(), a.getSource(),
-                    a.getKnockoutStatus(), a.getRejectionReason(), a.getAppliedAt(), a.getStageChangedAt());
+                    a.getKnockoutStatus(), a.getRejectionReason(), a.getAppliedAt(), a.getStageChangedAt(),
+                    a.getScore(), a.getAvailability());
         }).toList();
         return new Board(offer.id(), offer.title(), offer.status(), pipeline.pipeline(offerId), cards);
     }
@@ -198,7 +210,8 @@ public class ApplicationService implements Applications {
                 application.getKnockoutStatus(), application.getKnockoutReasons(), application.getRejectionReason(),
                 application.getRejectionComment(), application.getCoverLetter(), application.getAnswers(), candidate,
                 application.getCvDocumentId(), candidates.documents(candidate.id()), timeline,
-                messaging.history(id), consents.of(candidate.id()), other);
+                messaging.history(id), consents.of(candidate.id()), other, application.getScore(),
+                application.getExpectedSalary(), application.getAvailability());
     }
 
     public ActionResult move(List<UUID> ids, UUID stageId, CurrentUser user) {
@@ -324,6 +337,7 @@ public class ApplicationService implements Applications {
         JobApplication application = new JobApplication(offerId, candidate.id(), first.getId(), input.source(),
                 blankToNull(input.sourceDetail()), document, null, List.of(), List.of(), locale,
                 clock.instant());
+        application.preferences(input.expectedSalary(), input.availability());
         applications.saveAndFlush(application);
         record(application, ApplicationEvent.Type.ADDED_MANUALLY, user, Map.of());
         audit.record("application.added", "application", application.getId());

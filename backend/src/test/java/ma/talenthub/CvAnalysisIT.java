@@ -55,6 +55,49 @@ class CvAnalysisIT extends IntegrationTest {
     }
 
     @Test
+    void theScoreExplainsWhatIsMetAndFlagsMissingRequiredSkills() throws Exception {
+        Tenant company = registerCompany("Score");
+        JsonNode offer = publishedOffer(company, "Développeur Java");
+        String application = applyTo(company, offer, cv());
+        String offerApplications = "/api/v1/offers/" + offer.path("id").asString() + "/applications";
+        String score = "/api/v1/applications/" + application + "/score";
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> send(company, get(score), null, 200));
+
+        JsonNode explained = send(company, get(score), null, 200);
+
+        assertThat(explained.path("score").asInt()).isEqualTo(100);
+        assertThat(explained.path("modelVersion").asInt()).isEqualTo(1);
+        assertThat(explained.path("criteria").findValuesAsString("key")).contains("skill:java", "title");
+        assertThat(send(company, get(offerApplications), null, 200).path("applications").path(0).path("score").asInt())
+                .isEqualTo(100);
+
+        // L'offre exige désormais Kubernetes, absent du CV : la candidature est à vérifier, pas refusée.
+        send(company, put("/api/v1/offers/" + offer.path("id").asString()), """
+                {"title":"Développeur Java","description":"Description","language":"fr","city":"Safi",
+                 "workMode":"ONSITE","contractType":"CDI",
+                 "skills":[{"name":"Java","weight":5,"required":true},{"name":"Kubernetes","weight":5,"required":true}],
+                 "questions":[{"id":"%s","label":"Permis de travail ?","type":"YES_NO","required":true,
+                               "eliminatory":true,"acceptedAnswers":["yes"]}]}"""
+                .formatted(offer.path("questions").path(0).path("id").asString()), 200);
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(send(company,
+                get("/api/v1/applications/" + application), null, 200).path("knockoutStatus").asString())
+                .isEqualTo("TO_REVIEW"));
+        JsonNode flagged = send(company, get("/api/v1/applications/" + application), null, 200);
+        assertThat(flagged.path("status").asString()).isEqualTo("ACTIVE");
+        assertThat(flagged.path("knockoutReasons").path(0).path("kind").asString()).isEqualTo("SKILL");
+        assertThat(flagged.path("knockoutReasons").path(0).path("label").asString()).isEqualTo("Kubernetes");
+
+        // Le recruteur sait que le candidat connaît Kubernetes : le score et le signalement suivent.
+        JsonNode corrected = send(company, put(score), """
+                {"criterion":"skill:kubernetes","ratio":1,"note":"Vu en entretien"}""", 200);
+        assertThat(corrected.path("score").asInt()).isEqualTo(100);
+        assertThat(corrected.path("computedScore").asInt()).isLessThan(100);
+        assertThat(send(company, get("/api/v1/applications/" + application), null, 200).path("knockoutStatus")
+                .asString()).isEqualTo("PASSED");
+        send(company, post("/api/v1/offers/" + offer.path("id").asString() + "/score"), null, 202);
+    }
+
+    @Test
     void anUnreadableFileIsLeftForManualEntry() throws Exception {
         Tenant company = registerCompany("Illisible");
         String analysis = "/api/v1/applications/" + applyWith(company, PDF) + "/cv-analysis";
@@ -69,7 +112,10 @@ class CvAnalysisIT extends IntegrationTest {
     }
 
     private String applyWith(Tenant company, byte[] file) throws Exception {
-        JsonNode offer = publishedOffer(company, "Développeur Java");
+        return applyTo(company, publishedOffer(company, "Développeur Java"), file);
+    }
+
+    private String applyTo(Tenant company, JsonNode offer, byte[] file) throws Exception {
         String email = "nadia-" + UUID.randomUUID().toString().substring(0, 8) + "@exemple.ma";
         assertThat(apply(company.slug(), offer.path("slug").asString(), form(offer, "Nadia", email, "yes"), file)
                 .getStatus()).isEqualTo(202);

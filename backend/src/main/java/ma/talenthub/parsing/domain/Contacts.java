@@ -2,14 +2,13 @@ package ma.talenthub.parsing.domain;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import ma.talenthub.parsing.Cities;
 import ma.talenthub.parsing.Referential;
 import ma.talenthub.parsing.TextFolding;
 
@@ -25,30 +24,6 @@ final class Contacts {
     private static final Pattern PHONE = Pattern.compile(
             "(?<![\\p{N}+])(?:(?:(?:\\+|00)\\s?212[\\s.-]?(?:\\(0\\)[\\s.-]?)?|0)[5-7](?:[\\s.-]?\\d{2}){4}"
                     + "|\\+(?!212)\\d{1,3}(?:[\\s.-]?\\d{1,4}){2,5})(?![\\p{N}])");
-
-    /** Villes reconnues, avec leurs écritures courantes. */
-    private static final Map<String, String> CITIES = new LinkedHashMap<>();
-
-    static {
-        String[] cities = {"Casablanca|casa|الدار البيضاء", "Rabat|الرباط", "Salé|سلا", "Témara|تمارة",
-                "Kénitra|القنيطرة", "Tanger|tangier|طنجة", "Tétouan|تطوان", "Fès|fez|فاس", "Meknès|مكناس",
-                "Marrakech|marrakesh|مراكش", "Safi|آسفي", "Essaouira|الصويرة", "El Jadida|الجديدة", "Settat|سطات",
-                "Mohammédia|المحمدية", "Béni Mellal|بني ملال", "Khouribga|خريبكة", "Oujda|وجدة", "Nador|الناظور",
-                "Agadir|أكادير", "Laâyoune|العيون", "Dakhla|الداخلة", "Errachidia|الرشيدية", "Ouarzazate|ورزازات",
-                "Berkane|بركان", "Taza|تازة", "Larache|العرائش", "Khémisset|الخميسات", "Al Hoceïma|الحسيمة",
-                "Guelmim|كلميم", "Ben Guerir|ابن جرير", "Youssoufia|اليوسفية", "Berrechid|برشيد", "Skhirat|الصخيرات",
-                "Paris", "Lyon", "Lille", "Toulouse", "Nantes", "Montpellier", "Bordeaux", "Marseille", "Grenoble",
-                "Madrid", "Barcelona", "Montréal", "Bruxelles", "Genève", "Tunis", "Dakar"};
-        for (String entry : cities) {
-            String[] names = entry.split("\\|");
-            Arrays.stream(names).forEach(n -> CITIES.put(TextFolding.fold(n), names[0]));
-        }
-    }
-
-    private static final Pattern CITY = Pattern.compile("(?<![\\p{L}])(?:" + CITIES.keySet().stream()
-            .sorted((a, b) -> b.length() - a.length())
-            .map(Pattern::quote)
-            .collect(Collectors.joining("|")) + ")(?![\\p{L}])");
 
     private static final Pattern NAME_WORD = Pattern.compile("\\p{L}[\\p{L}'’.-]*");
 
@@ -82,13 +57,7 @@ final class Contacts {
                 .filter(l -> l.kind() == Sections.Kind.HEADER || l.kind() == Sections.Kind.OTHER)
                 .toList());
         preferred.addAll(lines.stream().limit(25).toList());
-        for (Sections.Line line : preferred) {
-            Matcher m = CITY.matcher(line.folded());
-            if (m.find()) {
-                return Optional.of(CITIES.get(m.group()));
-            }
-        }
-        return Optional.empty();
+        return preferred.stream().map(l -> Cities.find(l.folded())).flatMap(Optional::stream).findFirst();
     }
 
     /**
@@ -136,7 +105,7 @@ final class Contacts {
             return Optional.empty();
         }
         String folded = TextFolding.fold(line);
-        if (NOT_A_NAME.matcher(folded).find() || CITY.matcher(folded).matches()) {
+        if (NOT_A_NAME.matcher(folded).find() || Cities.isCity(folded)) {
             return Optional.empty();
         }
         String[] words = line.split("\\s+");

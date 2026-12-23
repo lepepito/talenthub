@@ -89,6 +89,7 @@ public class ApplyService {
                 sourceOf(request.source()), blankToNull(request.source()), document,
                 blankToNull(request.coverLetter()), answers, Screening.failures(offer.questions(), answers), locale,
                 clock.instant());
+        application.preferences(request.expectedSalary(), request.availability());
         applications.saveAndFlush(application);
         record(application, ApplicationEvent.Type.RECEIVED, Map.of());
 

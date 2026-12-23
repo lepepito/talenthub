@@ -259,6 +259,12 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack(application + "/cv-analysis", "{\"experienceMonths\":12}", 404));
         attacks.put("POST /api/v1/applications/{applicationId}/cv-analysis/retry",
                 new Attack(application + "/cv-analysis/retry", null, 404));
+        attacks.put("GET /api/v1/applications/{applicationId}/score",
+                new Attack(application + "/score", null, 404));
+        attacks.put("PUT /api/v1/applications/{applicationId}/score",
+                new Attack(application + "/score", "{\"criterion\":\"experience\",\"ratio\":1}", 404));
+        attacks.put("POST /api/v1/offers/{offerId}/score",
+                new Attack("/api/v1/offers/" + victimOffer + "/score", null, 404));
         String pipeline = """
                 {"stages":[{"name":"Tri","kind":"SCREENING"}]}""";
         attacks.put("GET /api/v1/offers/{offerId}/pipeline",

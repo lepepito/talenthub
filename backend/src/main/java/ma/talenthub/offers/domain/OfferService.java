@@ -20,6 +20,7 @@ import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.identity.UserDirectory;
 import ma.talenthub.offers.OfferCatalog;
 import ma.talenthub.offers.OfferCreated;
+import ma.talenthub.offers.OfferCriteriaChanged;
 import ma.talenthub.offers.OfferDeleting;
 import ma.talenthub.offers.OfferStatus;
 import ma.talenthub.offers.OfferView;
@@ -129,14 +130,26 @@ public class OfferService implements OfferCatalog {
         if (input.version() != null && input.version() != offer.revision()) {
             throw ApiException.conflict("data.stale", "L'offre a été modifiée entre-temps, rechargez la page");
         }
-        OfferData data = normalize(input, input.recruiterId() == null ? offer.toView().recruiterId() : input.recruiterId());
+        OfferView before = offer.toView();
+        OfferData data = normalize(input, input.recruiterId() == null ? before.recruiterId() : input.recruiterId());
         offer.write(data, clock.instant());
         if (offer.getStatus() == OfferStatus.PUBLISHED) {
             requirePublishable(offer.toView());
         }
         offers.flush();
         audit.record("offer.updated", "offer", id);
+        if (criteriaDiffer(before, offer.toView())) {
+            events.publishEvent(new OfferCriteriaChanged(id));
+        }
         return offer.toView();
+    }
+
+    /** Ce que le score des candidatures regarde. */
+    private static boolean criteriaDiffer(OfferView a, OfferView b) {
+        return !Objects.equals(a.title(), b.title()) || !Objects.equals(a.city(), b.city())
+                || a.workMode() != b.workMode() || !Objects.equals(a.salaryMax(), b.salaryMax())
+                || a.minExperienceYears() != b.minExperienceYears() || a.educationLevel() != b.educationLevel()
+                || !Objects.equals(a.skills(), b.skills()) || !Objects.equals(a.languages(), b.languages());
     }
 
     public OfferView publish(UUID id) {

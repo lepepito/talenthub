@@ -62,7 +62,7 @@ final class Screening {
             };
             if (!met) {
                 failures.add(new KnockoutReason(question.id(), question.label(), question.type(), value,
-                        question.acceptedAnswers(), question.minimum()));
+                        question.acceptedAnswers(), question.minimum(), KnockoutReason.Kind.QUESTION));
             }
         }
         return failures;

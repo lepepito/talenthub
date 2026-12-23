@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import ma.talenthub.applications.ApplicationSource;
+import ma.talenthub.applications.Availability;
 import ma.talenthub.applications.ApplicationStatus;
 import ma.talenthub.applications.KnockoutStatus;
 import ma.talenthub.applications.RejectionReason;
@@ -45,6 +46,10 @@ public class JobApplication extends TenantOwnedEntity {
     @Enumerated(EnumType.STRING)
     private RejectionReason rejectionReason;
     private String rejectionComment;
+    private Integer score;
+    private Integer expectedSalary;
+    @Enumerated(EnumType.STRING)
+    private Availability availability;
 
     protected JobApplication() {
     }
@@ -89,6 +94,48 @@ public class JobApplication extends TenantOwnedEntity {
             this.knockoutStatus = KnockoutStatus.CONFIRMED;
         }
         this.updatedAt = now;
+    }
+
+    void preferences(Integer expectedSalary, Availability availability) {
+        this.expectedSalary = expectedSalary;
+        this.availability = availability;
+    }
+
+    /**
+     * Nouveau score. Un critère exigé non rempli met la candidature « à vérifier » ; elle le redevient
+     * si un critère apparaît après qu'un recruteur l'a gardée.
+     */
+    void applyScore(Integer score, List<KnockoutReason> unmet) {
+        this.score = score;
+        if (!isOpen()) {
+            return;
+        }
+        List<String> previous = knockoutReasons.stream().map(r -> r.kind() + ":" + r.label()).toList();
+        List<KnockoutReason> reasons = new ArrayList<>(knockoutReasons.stream()
+                .filter(r -> r.kind() == KnockoutReason.Kind.QUESTION)
+                .toList());
+        reasons.addAll(unmet);
+        this.knockoutReasons = reasons;
+        if (reasons.isEmpty()) {
+            if (knockoutStatus == KnockoutStatus.TO_REVIEW) {
+                this.knockoutStatus = KnockoutStatus.PASSED;
+            }
+        } else if (knockoutStatus == KnockoutStatus.PASSED || knockoutStatus == KnockoutStatus.OVERRIDDEN
+                && unmet.stream().anyMatch(r -> !previous.contains(r.kind() + ":" + r.label()))) {
+            this.knockoutStatus = KnockoutStatus.TO_REVIEW;
+        }
+    }
+
+    public Integer getScore() {
+        return score;
+    }
+
+    public Integer getExpectedSalary() {
+        return expectedSalary;
+    }
+
+    public Availability getAvailability() {
+        return availability;
     }
 
     void reopen(Stage stage, Instant now) {

@@ -96,7 +96,7 @@ public class CvAnalysisService implements CvAnalyses {
         }
         analysis.correct(apply(analysis.getProfile(), correction), clock.instant());
         analyses.flush();
-        events.publishEvent(new CvAnalyzed(documentId));
+        events.publishEvent(new CvAnalyzed(documentId, true));
         return analysis.toView();
     }
 
@@ -165,7 +165,7 @@ public class CvAnalysisService implements CvAnalyses {
         analysis.complete(text, extracted.method(), language(text), parser.parse(text, YearMonth.now(clock)),
                 CvParser.VERSION, clock.instant());
         analyses.flush();
-        events.publishEvent(new CvAnalyzed(documentId));
+        events.publishEvent(new CvAnalyzed(documentId, false));
     }
 
     void abandon(UUID documentId, String error) {
