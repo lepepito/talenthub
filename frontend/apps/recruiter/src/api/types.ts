@@ -299,7 +299,8 @@ export type ApplicationEventType =
   | 'INTERVIEW_CONFIRMED'
   | 'INTERVIEW_CHANGED'
   | 'INTERVIEW_CANCELLED'
-  | 'INTERVIEW_DECLINED';
+  | 'INTERVIEW_DECLINED'
+  | 'EVALUATION_SUBMITTED';
 
 export interface ApplicationEvent {
   id: string;
@@ -676,4 +677,101 @@ export interface SearchResult {
   size: number;
   results: FoundCandidate[];
   facets: Record<FacetName, { value: string; count: number }[]>;
+}
+
+export type Recommendation = 'STRONG_NO' | 'NO' | 'YES' | 'STRONG_YES';
+
+export interface ScorecardCriterion {
+  id: string;
+  label: string;
+  weight: number;
+}
+
+export interface Scorecard {
+  stageId: string;
+  criteria: ScorecardCriterion[];
+  /** Faux : la grille proposée par défaut, pas encore réglée par l'équipe. */
+  configured: boolean;
+}
+
+export interface ScorecardCriterionInput {
+  id: string | null;
+  label: string;
+  weight: number;
+}
+
+export interface Rating {
+  criterionId: string;
+  label: string;
+  weight: number;
+  score: number | null;
+  note: string | null;
+}
+
+export interface EvaluationSheet {
+  evaluatorId: string;
+  evaluatorName: string | null;
+  ratings: Rating[];
+  comment: string | null;
+  recommendation: Recommendation | null;
+  score: number | null;
+  submittedAt: string | null;
+  updatedAt: string;
+}
+
+export interface Evaluator {
+  userId: string;
+  name: string;
+  submitted: boolean;
+  requested: boolean;
+  interviewer: boolean;
+}
+
+export interface EvaluationSummary {
+  count: number;
+  average: number | null;
+  recommendations: Partial<Record<Recommendation, number>>;
+}
+
+export interface StageEvaluations {
+  stageId: string;
+  stageName: string;
+  current: boolean;
+  criteria: ScorecardCriterion[];
+  configured: boolean;
+  mine: EvaluationSheet | null;
+  evaluators: Evaluator[];
+  /** Nul tant que je n'ai pas le droit de voir les avis des autres. */
+  others: EvaluationSheet[] | null;
+  summary: EvaluationSummary | null;
+  canEvaluate: boolean;
+  canReveal: boolean;
+  revealed: boolean;
+}
+
+export interface ApplicationEvaluations {
+  firstName: string;
+  lastName: string;
+  offerTitle: string;
+  stages: StageEvaluations[];
+}
+
+export interface SheetInput {
+  ratings: { criterionId: string; score: number | null; note: string | null }[];
+  comment: string | null;
+  recommendation: Recommendation | null;
+}
+
+export interface PendingEvaluation {
+  applicationId: string;
+  stageId: string;
+  stageName: string;
+  firstName: string;
+  lastName: string;
+  offerId: string;
+  offerTitle: string;
+  interviewAt: string | null;
+  requestedBy: string | null;
+  draft: boolean;
+  canOpen: boolean;
 }

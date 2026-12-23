@@ -1,0 +1,7 @@
+Your feedback is requested: {{candidate.firstName}} {{candidate.lastName}}
+
+{{sender.name}} asks you to evaluate {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}) at the "{{stage.name}}" stage.
+
+Other evaluators' feedback will appear once you have submitted yours.
+
+Give my feedback: {{recruiterUrl}}

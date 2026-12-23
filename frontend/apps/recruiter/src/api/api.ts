@@ -5,6 +5,11 @@ import type {
   ActionResult,
   Agenda,
   ApplicationDetail,
+  ApplicationEvaluations,
+  ScorecardCriterionInput,
+  PendingEvaluation,
+  Scorecard,
+  SheetInput,
   AuditEvent,
   Board,
   CalendarInfo,
@@ -54,7 +59,7 @@ function rescored(offerId: string, id: string) {
 }
 
 /** Un effacement touche toutes les vues d'un candidat. */
-const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Retention', 'Search', 'Audit'] as const;
+const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Evaluations', 'Retention', 'Search', 'Audit'] as const;
 
 /** Après une action sur des candidatures : le tableau de l'offre et leurs fiches sont relus. */
 function changed(offerId: string, ids: string[]) {
@@ -64,7 +69,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -230,7 +235,7 @@ export const api = createApi({
         url: `/applications/${applicationId}/duplicates/${candidateId}/merge`,
         method: 'POST',
       }),
-      invalidatesTags: ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Audit'],
+      invalidatesTags: ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Evaluations', 'Audit'],
     }),
     dismissDuplicate: build.mutation<void, { applicationId: string; candidateId: string }>({
       query: ({ applicationId, candidateId }) => ({
@@ -394,6 +399,57 @@ export const api = createApi({
       ],
     }),
 
+    applicationEvaluations: build.query<ApplicationEvaluations, string>({
+      query: (applicationId) => `/applications/${applicationId}/evaluations`,
+      providesTags: (_result, _error, applicationId) => [{ type: 'Evaluations', id: applicationId }, 'Evaluations'],
+    }),
+    pendingEvaluations: build.query<PendingEvaluation[], void>({
+      query: () => '/evaluations/pending',
+      providesTags: ['Evaluations'],
+    }),
+    saveEvaluation: build.mutation<
+      ApplicationEvaluations,
+      { applicationId: string; stageId: string; submit: boolean; sheet: SheetInput }
+    >({
+      query: ({ applicationId, stageId, submit, sheet }) => ({
+        url: `/applications/${applicationId}/evaluations/${stageId}${submit ? '/submit' : ''}`,
+        method: submit ? 'POST' : 'PUT',
+        body: sheet,
+      }),
+      // Même refusé (avis consultés entre-temps), l'état affiché doit être relu.
+      invalidatesTags: (_result, _error, { applicationId, submit }) => [
+        'Evaluations',
+        ...(submit ? [{ type: 'Application' as const, id: applicationId }, 'Audit' as const] : []),
+      ],
+    }),
+    revealEvaluations: build.mutation<ApplicationEvaluations, { applicationId: string; stageId: string }>({
+      query: ({ applicationId, stageId }) => ({
+        url: `/applications/${applicationId}/evaluations/${stageId}/reveal`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Evaluations', 'Audit'],
+    }),
+    requestEvaluations: build.mutation<ApplicationEvaluations, { applicationId: string; stageId: string; userIds: string[] }>({
+      query: ({ applicationId, stageId, userIds }) => ({
+        url: `/applications/${applicationId}/evaluations/${stageId}/requests`,
+        method: 'POST',
+        body: { userIds },
+      }),
+      invalidatesTags: ['Evaluations', 'Audit'],
+    }),
+    scorecard: build.query<Scorecard, { offerId: string; stageId: string }>({
+      query: ({ offerId, stageId }) => `/offers/${offerId}/stages/${stageId}/scorecard`,
+      providesTags: (_result, _error, { stageId }) => [{ type: 'Scorecard', id: stageId }],
+    }),
+    saveScorecard: build.mutation<Scorecard, { offerId: string; stageId: string; criteria: ScorecardCriterionInput[] }>({
+      query: ({ offerId, stageId, criteria }) => ({
+        url: `/offers/${offerId}/stages/${stageId}/scorecard`,
+        method: 'PUT',
+        body: { criteria },
+      }),
+      invalidatesTags: (_result, _error, { stageId }) => [{ type: 'Scorecard', id: stageId }, 'Evaluations', 'Audit'],
+    }),
+
     agenda: build.query<Agenda, void>({
       query: () => '/me/agenda',
       providesTags: ['Agenda'],
@@ -478,6 +534,13 @@ export const {
   useSuggestSlotsQuery,
   useScheduleInterviewMutation,
   useInterviewActionMutation,
+  useApplicationEvaluationsQuery,
+  usePendingEvaluationsQuery,
+  useSaveEvaluationMutation,
+  useRevealEvaluationsMutation,
+  useRequestEvaluationsMutation,
+  useScorecardQuery,
+  useSaveScorecardMutation,
   useAgendaQuery,
   useSaveWorkingHoursMutation,
   useDiscoverCalendarsMutation,

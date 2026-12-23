@@ -44,6 +44,11 @@ doit avoir la base des fuseaux horaires 2026c ou plus récente (JDK 25.0.5 ou mi
 La base de candidats est indexée par Elasticsearch, un index par entreprise :
 [docs/recherche.md](docs/recherche.md). Le moteur demande environ 1 Go de mémoire.
 
+## Évaluations
+
+Grilles pondérées par étape et avis indépendants, masqués tant qu'on n'a pas donné le sien :
+[docs/evaluations.md](docs/evaluations.md).
+
 ## Données personnelles
 
 Durée de conservation, purge, export et droits des candidats : [docs/conservation.md](docs/conservation.md).
@@ -88,7 +93,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
-| `docs/` | Conservation des données, recherche, rapport de pertinence et jeu annoté |
+| `docs/` | Conservation des données, recherche, évaluations, rapport de pertinence et jeu annoté |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises

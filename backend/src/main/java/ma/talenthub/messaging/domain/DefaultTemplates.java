@@ -23,9 +23,11 @@ final class DefaultTemplates {
             Messaging.INTERVIEW_CANCELLED);
 
     /** Messages utilisés tels quels : droits sur les données et notifications à l'équipe. */
-    private static final List<String> FIXED_KEYS = List.of(Messaging.DATA_EXPORT, Messaging.DATA_ERASURE,Messaging.STAFF_INTERVIEW_CONFIRMED,
+    private static final List<String> FIXED_KEYS = List.of(Messaging.DATA_EXPORT, Messaging.DATA_ERASURE,
+            Messaging.STAFF_INTERVIEW_CONFIRMED,
             Messaging.STAFF_INTERVIEW_CANCELLED, Messaging.STAFF_INTERVIEW_ATTENTION,
-            Messaging.STAFF_INTERVIEW_ERASED, Messaging.STAFF_CALENDAR_CLEANUP);
+            Messaging.STAFF_INTERVIEW_ERASED, Messaging.STAFF_CALENDAR_CLEANUP,
+            Messaging.STAFF_EVALUATION_REQUESTED);
 
     static final List<String> LOCALES = List.of("fr", "ar", "en");
 

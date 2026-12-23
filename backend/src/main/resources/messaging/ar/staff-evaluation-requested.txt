@@ -1,0 +1,7 @@
+مطلوب رأيك: {{candidate.firstName}} {{candidate.lastName}}
+
+يطلب منك {{sender.name}} تقييم {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}) في مرحلة "{{stage.name}}".
+
+تظهر آراء المقيّمين الآخرين بعد إرسال رأيك.
+
+أعط رأيك: {{recruiterUrl}}

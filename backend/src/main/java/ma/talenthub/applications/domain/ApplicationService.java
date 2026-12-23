@@ -15,6 +15,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import ma.talenthub.offers.QuestionType;
+import ma.talenthub.applications.StageRef;
 import ma.talenthub.applications.Activity;
 import ma.talenthub.applications.ApplicationClosed;
 import ma.talenthub.applications.ApplicationReceived;
@@ -161,6 +162,35 @@ public class ApplicationService implements Applications {
         return list.stream()
                 .filter(a -> !erased.contains(a.getCandidateId()))
                 .map(ApplicationService::ref)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean canSee(UUID applicationId, CurrentUser user) {
+        return applications.findById(applicationId)
+                .map(a -> canSee(offers.get(a.getOfferId()), user))
+                .orElse(false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ApplicationRef> byIds(Collection<UUID> ids) {
+        List<JobApplication> list = applications.findAllById(ids).stream()
+                .filter(a -> a.getStatus() != ApplicationStatus.MERGED)
+                .toList();
+        Set<UUID> erased = anonymized(list);
+        return list.stream()
+                .filter(a -> !erased.contains(a.getCandidateId()))
+                .map(ApplicationService::ref)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<StageRef> stages(UUID offerId) {
+        return stages.findByOfferIdOrderByPosition(offerId).stream()
+                .map(s -> new StageRef(s.getId(), s.getName(), s.getKind()))
                 .toList();
     }
 

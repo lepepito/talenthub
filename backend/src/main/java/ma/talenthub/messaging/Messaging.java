@@ -29,6 +29,8 @@ public interface Messaging {
     /** Entretien annulé à l'effacement des données d'un candidat, qui n'est pas nommé. */
     String STAFF_INTERVIEW_ERASED = "staff-interview-erased";
     String STAFF_CALENDAR_CLEANUP = "staff-calendar-cleanup";
+    /** Demande d'avis sur une candidature à une étape. */
+    String STAFF_EVALUATION_REQUESTED = "staff-evaluation-requested";
 
     /**
      * Destinataire et valeurs des variables d'un message.

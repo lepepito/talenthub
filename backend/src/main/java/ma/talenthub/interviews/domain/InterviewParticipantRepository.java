@@ -13,6 +13,8 @@ interface InterviewParticipantRepository extends JpaRepository<InterviewParticip
 
     List<InterviewParticipant> findByInterviewIdIn(Collection<UUID> interviewIds);
 
+    List<InterviewParticipant> findByUserId(UUID userId);
+
     /** Les participations d'une personne aux entretiens confirmés à venir. */
     @Query("""
             select p from InterviewParticipant p, Interview i

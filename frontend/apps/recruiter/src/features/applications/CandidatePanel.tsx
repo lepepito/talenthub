@@ -41,6 +41,7 @@ import { formatDate, formatDateTime } from '../../i18n/format';
 import { ApplicationInterviews } from '../interviews/ApplicationInterviews';
 import { ScheduleDialog } from '../interviews/ScheduleDialog';
 import { useToast } from '../../ui/Toast';
+import { EvaluationsPanel } from '../evaluations/EvaluationsPanel';
 import { CvPanel } from '../matching/CvPanel';
 import { formatPay, levelName } from '../matching/format';
 import { ScoreMark } from '../matching/ScoreMark';
@@ -88,8 +89,8 @@ export function CandidatePanel({ applicationId, ...actions }: PanelActions & { a
   );
 }
 
-type PanelTab = 'file' | 'match' | 'interviews' | 'followUp';
-const TABS: PanelTab[] = ['file', 'match', 'interviews', 'followUp'];
+type PanelTab = 'file' | 'match' | 'interviews' | 'evaluations' | 'followUp';
+const TABS: PanelTab[] = ['file', 'match', 'interviews', 'evaluations', 'followUp'];
 
 type ProfileProps = PanelActions & { application: ApplicationDetail; tab: PanelTab; onTab: (tab: PanelTab) => void };
 
@@ -200,6 +201,9 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
         value={tab}
         onChange={(_, value: PanelTab) => onTab(value)}
         aria-label={t('applications.panel.tabs.label')}
+        // Cinq onglets tiennent sur un téléphone ; au-delà, on les fait défiler du doigt, sans flèches.
+        variant="scrollable"
+        scrollButtons={false}
         sx={{ px: 1.5, borderBottom: 1, borderColor: 'divider' }}
       >
         {TABS.map((value) => (
@@ -209,7 +213,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
             id={`panel-tab-${value}`}
             aria-controls="panel-content"
             label={t(`applications.panel.tabs.${value}`)}
-            sx={{ minWidth: 0, px: 1.5 }}
+            sx={{ minWidth: 0, px: { xs: 1, sm: 1.5 } }}
           />
         ))}
       </Tabs>
@@ -376,6 +380,8 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
         )}
 
         {shownTab === 'interviews' && <ApplicationInterviews applicationId={application.id} canWrite={canWrite} />}
+
+        {shownTab === 'evaluations' && <EvaluationsPanel applicationId={application.id} canWrite={canWrite} />}
 
         {shownTab === 'followUp' && (
           <>
@@ -546,6 +552,8 @@ function eventText(
       return details.reason === 'PROPOSED_AGAIN'
         ? t('applications.events.INTERVIEW_PROPOSED_AGAIN')
         : t('applications.events.INTERVIEW_CALENDAR', { what: t(`interviews.changes.${details.reason}`) });
+    case 'EVALUATION_SUBMITTED':
+      return t('applications.events.EVALUATION_SUBMITTED', { stage: details.stage });
     case 'STAGE_CHANGED':
       return t(details.rule ? 'applications.events.autoMoved' : 'applications.events.STAGE_CHANGED', {
         from: details.from,

@@ -1,5 +1,6 @@
 package ma.talenthub.applications;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,6 +14,15 @@ public interface Applications {
     ApplicationRef requireVisible(UUID applicationId, CurrentUser user);
 
     Optional<ApplicationRef> find(UUID applicationId);
+
+    /** Vrai si la candidature existe et que l'utilisateur a le droit de la consulter. */
+    boolean canSee(UUID applicationId, CurrentUser user);
+
+    /** Ces candidatures-là, doublons fusionnés et personnes effacées exclus. */
+    List<ApplicationRef> byIds(Collection<UUID> ids);
+
+    /** Étapes du pipeline d'une offre, dans l'ordre. */
+    List<StageRef> stages(UUID offerId);
 
     List<ApplicationRef> byOffer(UUID offerId);
 

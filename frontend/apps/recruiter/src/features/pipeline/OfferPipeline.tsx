@@ -1,6 +1,7 @@
 import Alert from '@mui/material/Alert';
 import LinearProgress from '@mui/material/LinearProgress';
 import Typography from '@mui/material/Typography';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   usePipelineQuery,
@@ -11,6 +12,7 @@ import {
 import { errorMessage } from '../../api/errors';
 import type { Stage } from '../../api/types';
 import { useToast } from '../../ui/Toast';
+import { ScorecardDialog } from '../evaluations/ScorecardDialog';
 import { PipelineEditor } from './PipelineEditor';
 
 // La clé repart des étapes enregistrées dès qu'elles changent.
@@ -21,6 +23,7 @@ export function OfferPipeline({ offerId, readOnly }: { offerId: string; readOnly
   const toast = useToast();
   const { data: stages, error: loadError } = usePipelineQuery(offerId);
   const [save, { isLoading, error }] = useSavePipelineMutation();
+  const [scorecard, setScorecard] = useState<{ id: string; name: string } | null>(null);
 
   if (loadError) return <Alert severity="error">{errorMessage(loadError, t)}</Alert>;
   if (!stages) return <LinearProgress aria-label={t('common.loading')} />;
@@ -36,7 +39,11 @@ export function OfferPipeline({ offerId, readOnly }: { offerId: string; readOnly
         saving={isLoading}
         error={error}
         onSave={(next) => void save({ offerId, stages: next }).then((r) => !r.error && toast(t('pipeline.saved')))}
+        onScorecard={setScorecard}
       />
+      {scorecard && (
+        <ScorecardDialog offerId={offerId} stage={scorecard} readOnly={readOnly} onClose={() => setScorecard(null)} />
+      )}
     </>
   );
 }

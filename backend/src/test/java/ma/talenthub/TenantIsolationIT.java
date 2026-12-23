@@ -84,7 +84,7 @@ class TenantIsolationIT extends IntegrationTest {
 
     /** La candidature de B que A va viser, avec son entretien. */
     private record Victim(String application, String stage, String document, String email, String interview,
-            String slot, String candidate) {
+            String slot, String candidate, String offer) {
     }
 
     private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
@@ -163,6 +163,9 @@ class TenantIsolationIT extends IntegrationTest {
         var interview = send(b, request(HttpMethod.GET, "/api/v1/interviews/" + victim.interview()), null, 200);
         assertThat(interview.path("status").asString()).isEqualTo("PROPOSED");
         assertThat(interview.path("slots")).hasSize(1);
+        var evaluations = send(b, request(HttpMethod.GET,
+                "/api/v1/applications/" + victim.application() + "/evaluations"), null, 200);
+        assertThat(evaluations.toString()).contains("Avis Secrete", "Critère Secrete").doesNotContain("Intrus");
         awaitIndexed(b, victim.email());
     }
 
@@ -185,9 +188,22 @@ class TenantIsolationIT extends IntegrationTest {
         var interview = send(tenant, request(HttpMethod.POST,
                 "/api/v1/applications/" + card.path("id").asString() + "/interviews"),
                 interviewRequest(tenant.adminId().toString()), 201);
+        evaluate(tenant, offer.path("id").asString(), card.path("id").asString(), card.path("stageId").asString());
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
                 detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
-                interview.path("slots").path(0).path("id").asString(), card.path("candidateId").asString());
+                interview.path("slots").path(0).path("id").asString(), card.path("candidateId").asString(),
+                offer.path("id").asString());
+    }
+
+    /** Une grille et un avis, dont les textes ne doivent jamais sortir de l'entreprise. */
+    private void evaluate(Tenant tenant, String offer, String application, String stage) throws Exception {
+        var grid = send(tenant, request(HttpMethod.PUT,
+                "/api/v1/offers/" + offer + "/stages/" + stage + "/scorecard"),
+                "{\"criteria\":[{\"label\":\"Critère Secrete\",\"weight\":3}]}", 200);
+        send(tenant, request(HttpMethod.POST,
+                "/api/v1/applications/" + application + "/evaluations/" + stage + "/submit"), """
+                        {"ratings":[{"criterionId":"%s","score":3}],"comment":"Avis Secrete",
+                         "recommendation":"YES"}""".formatted(grid.path("criteria").path(0).path("id").asString()), 200);
     }
 
     @Test
@@ -373,6 +389,24 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack(interview + "/accept-change", "{\"userId\":\"%s\"}".formatted(victim.adminId()), 404));
         attacks.put("POST /api/v1/interviews/{id}/keep", new Attack(interview + "/keep", null, 404));
         attacks.put("POST /api/v1/interviews/{id}/sync", new Attack(interview + "/sync", null, 404));
+
+        String grid = "/api/v1/offers/" + candidature.offer() + "/stages/" + candidature.stage() + "/scorecard";
+        attacks.put("GET /api/v1/offers/{offerId}/stages/{stageId}/scorecard", new Attack(grid, null, 404));
+        attacks.put("PUT /api/v1/offers/{offerId}/stages/{stageId}/scorecard",
+                new Attack(grid, "{\"criteria\":[{\"label\":\"Intrus\",\"weight\":1}]}", 404));
+        String evaluations = application + "/evaluations";
+        String evaluation = evaluations + "/" + candidature.stage();
+        String sheet = "{\"ratings\":[],\"comment\":\"Intrus\",\"recommendation\":\"NO\"}";
+        attacks.put("GET /api/v1/applications/{applicationId}/evaluations", new Attack(evaluations, null, 404));
+        attacks.put("PUT /api/v1/applications/{applicationId}/evaluations/{stageId}",
+                new Attack(evaluation, sheet, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/evaluations/{stageId}/submit",
+                new Attack(evaluation + "/submit", sheet, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/evaluations/{stageId}/reveal",
+                new Attack(evaluation + "/reveal", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/evaluations/{stageId}/requests",
+                new Attack(evaluation + "/requests", "{\"userIds\":[\"%s\"]}".formatted(victim.adminId()), 404));
+        attacks.put("GET /api/v1/evaluations/pending", new Attack("/api/v1/evaluations/pending", null, 200));
         return attacks;
     }
 

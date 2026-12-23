@@ -2,6 +2,7 @@ import AddRounded from '@mui/icons-material/AddRounded';
 import ArrowDownwardRounded from '@mui/icons-material/ArrowDownwardRounded';
 import ArrowUpwardRounded from '@mui/icons-material/ArrowUpwardRounded';
 import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
+import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -45,9 +46,11 @@ interface Props {
   saving: boolean;
   error?: unknown;
   onSave: (stages: StageInput[]) => void;
+  /** Ouvre la grille d'évaluation d'une étape enregistrée. */
+  onScorecard?: (stage: { id: string; name: string }) => void;
 }
 
-export function PipelineEditor({ stages, readOnly, saving, error, onSave }: Props) {
+export function PipelineEditor({ stages, readOnly, saving, error, onSave, onScorecard }: Props) {
   const { t, i18n } = useTranslation();
   const [rows, setRows] = useState(() => toRows(stages));
   const { data: templates = [] } = useMessageTemplatesQuery();
@@ -145,6 +148,16 @@ export function PipelineEditor({ stages, readOnly, saving, error, onSave }: Prop
                   </Box>
                 )}
               </Box>
+              {onScorecard && row.id && (
+                <Button
+                  size="small"
+                  startIcon={<FactCheckOutlined />}
+                  onClick={() => onScorecard({ id: row.id!, name: row.name })}
+                  sx={{ justifySelf: 'start', marginInlineStart: 3 }}
+                >
+                  {t('evaluations.grid.button')}
+                </Button>
+              )}
               {isReachable(rows, index) && (
                 <FormControlLabel
                   sx={{ marginInlineStart: 3 }}

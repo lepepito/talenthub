@@ -8,6 +8,7 @@ import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import PersonSearchOutlined from '@mui/icons-material/PersonSearchOutlined';
+import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import WorkOutlineRounded from '@mui/icons-material/WorkOutlineRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -18,7 +19,7 @@ import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { useLogoutMutation } from '../../api/api';
+import { useLogoutMutation, usePendingEvaluationsQuery } from '../../api/api';
 import { useAppSelector } from '../../app/store';
 import { Highlight } from '../../ui/Highlight';
 import { LanguageSelect } from '../../ui/LanguageSelect';
@@ -86,12 +87,15 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const user = useAppSelector((s) => s.auth.user);
   const company = useAppSelector((s) => s.auth.company);
   const [logout] = useLogoutMutation();
+  // Relu de temps en temps : une demande d'avis doit apparaître sans recharger la page.
+  const { data: pending } = usePendingEvaluationsQuery(undefined, { pollingInterval: 60_000 });
 
   const links = [
     { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
     { to: '/candidats', label: t('nav.candidates'), icon: PersonSearchOutlined, visible: user?.role !== 'HIRING_MANAGER' },
     { to: '/entretiens', label: t('nav.interviews'), icon: EventOutlined, visible: true },
+    { to: '/avis', label: t('nav.evaluations'), icon: RateReviewOutlined, visible: true, count: pending?.length },
     { to: '/agenda', label: t('nav.agenda'), icon: EventAvailableOutlined, visible: true },
     { to: '/modeles', label: t('nav.templates'), icon: MailOutlineRounded, visible: user?.role !== 'HIRING_MANAGER' },
     { to: '/equipe', label: t('nav.team'), icon: GroupOutlined, visible: true },
@@ -117,7 +121,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 0.25 }}>
           {links
             .filter((link) => link.visible)
-            .map(({ to, label, icon: Icon }) => (
+            .map(({ to, label, icon: Icon, count }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -143,6 +147,14 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
                       <Typography component="span" sx={{ fontWeight: 'inherit', fontSize: '0.9375rem' }}>
                         {isActive ? <Highlight>{label}</Highlight> : label}
                       </Typography>
+                      {!!count && (
+                        <Box
+                          component="span"
+                          sx={{ marginInlineStart: 'auto', minWidth: 22, px: 0.75, borderRadius: 1, bgcolor: 'secondary.main', color: 'secondary.contrastText', fontSize: '0.75rem', fontWeight: 700, textAlign: 'center' }}
+                        >
+                          {count}
+                        </Box>
+                      )}
                     </Box>
                   )}
                 </NavLink>

@@ -1,0 +1,7 @@
+Votre avis est demandé : {{candidate.firstName}} {{candidate.lastName}}
+
+{{sender.name}} vous demande d'évaluer {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}) à l'étape « {{stage.name}} ».
+
+Les avis des autres évaluateurs s'afficheront une fois le vôtre envoyé.
+
+Donner mon avis : {{recruiterUrl}}
