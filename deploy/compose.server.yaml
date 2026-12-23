@@ -1,0 +1,94 @@
+# Surcouche des serveurs (recette et production), à utiliser par-dessus compose.yaml :
+#   docker compose --env-file deploy/env/recette.env -p talenthub-recette \
+#     -f compose.yaml -f deploy/compose.server.yaml up -d --build --wait
+# Seul le proxy est exposé (HTTPS automatique) ; les secrets sont obligatoires.
+
+x-serveur: &serveur
+  restart: unless-stopped
+  ports: !reset []
+
+x-application: &application
+  SPRING_PROFILES_ACTIVE: api,prod
+  APP_URL: https://${APP_DOMAIN:?APP_DOMAIN manquant}
+  CAREERS_URL: https://${CAREERS_DOMAIN:?CAREERS_DOMAIN manquant}
+  SECURE_COOKIES: "true"
+  CALENDAR_ALLOW_PRIVATE_HOSTS: "false"
+  RATE_LIMIT_ENABLED: "true"
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant}
+  STORAGE_KEY: ${STORAGE_KEY:?STORAGE_KEY manquant}
+  LINK_KEY: ${LINK_KEY:?LINK_KEY manquant}
+  DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?DB_OWNER_PASSWORD manquant}
+  DB_APP_PASSWORD: ${DB_APP_PASSWORD:?DB_APP_PASSWORD manquant}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY manquant}
+  SMTP_HOST: ${SMTP_HOST:?SMTP_HOST manquant}
+  MAIL_FROM: ${MAIL_FROM:?MAIL_FROM manquant}
+
+services:
+  api:
+    <<: *serveur
+    environment: *application
+
+  worker:
+    <<: *serveur
+    environment:
+      <<: *application
+      SPRING_PROFILES_ACTIVE: worker,prod
+
+  web:
+    <<: *serveur
+
+  careers:
+    <<: *serveur
+
+  postgres:
+    <<: *serveur
+    command: ["postgres", "-c", "shared_buffers=${DB_SHARED_BUFFERS:-512MB}", "-c", "max_wal_size=4GB"]
+
+  redis:
+    <<: *serveur
+    # Les tâches de fond et les limites de débit survivent à un redémarrage.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+
+  elasticsearch:
+    <<: *serveur
+
+  storage:
+    <<: *serveur
+
+  clamav:
+    restart: unless-stopped
+
+  # Outils de démonstration, jamais sur un serveur.
+  mailpit:
+    ports: !reset []
+    profiles: ["outils"]
+
+  radicale:
+    ports: !reset []
+    profiles: ["outils"]
+
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      CAREERS_DOMAIN: ${CAREERS_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      careers:
+        condition: service_healthy
+
+volumes:
+  redis:
+  caddy_data:
+  caddy_config:

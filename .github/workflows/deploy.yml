@@ -1,0 +1,60 @@
+# Recette : automatiquement après une CI verte sur main. Production : à la main, sur une version choisie.
+# Chaque serveur a un clone du dépôt dans /opt/talenthub et ses secrets dans deploy/env/.
+# Secrets GitHub : RECETTE_SSH_HOST, RECETTE_SSH_USER, RECETTE_SSH_KEY, RECETTE_SSH_KNOWN_HOSTS (et les
+# mêmes avec PRODUCTION_). Sans serveur configuré, le déploiement est simplement ignoré.
+name: Déploiement
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environnement:
+        description: Environnement
+        type: choice
+        options: [recette, production]
+        default: recette
+      reference:
+        description: Branche, étiquette ou commit à déployer
+        default: main
+
+concurrency:
+  group: deploiement-${{ inputs.environnement || 'recette' }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Déployer en ${{ inputs.environnement || 'recette' }}
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ENVIRONNEMENT: ${{ inputs.environnement || 'recette' }}
+      REFERENCE: ${{ inputs.reference || github.event.workflow_run.head_sha }}
+      SSH_HOST: ${{ secrets[format('{0}_SSH_HOST', inputs.environnement == 'production' && 'PRODUCTION' || 'RECETTE')] }}
+      SSH_USER: ${{ secrets[format('{0}_SSH_USER', inputs.environnement == 'production' && 'PRODUCTION' || 'RECETTE')] }}
+      SSH_KEY: ${{ secrets[format('{0}_SSH_KEY', inputs.environnement == 'production' && 'PRODUCTION' || 'RECETTE')] }}
+      SSH_KNOWN_HOSTS: ${{ secrets[format('{0}_SSH_KNOWN_HOSTS', inputs.environnement == 'production' && 'PRODUCTION' || 'RECETTE')] }}
+    steps:
+      - name: Serveur configuré ?
+        id: serveur
+        run: |
+          if [ -z "$SSH_HOST" ]; then
+            echo "::notice::Aucun serveur de $ENVIRONNEMENT configuré : rien à déployer."
+          else
+            echo "pret=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Déploiement par SSH
+        if: steps.serveur.outputs.pret == 'true'
+        run: |
+          [[ "$REFERENCE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "Référence invalide"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploiement && chmod 600 ~/.ssh/deploiement
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploiement "$SSH_USER@$SSH_HOST" "cd /opt/talenthub && ./deploy/deploy.sh '$ENVIRONNEMENT' '$REFERENCE'"

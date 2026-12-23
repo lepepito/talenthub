@@ -23,3 +23,7 @@ test-results/
 .vscode/
 *.iml
 .DS_Store
+
+# Secrets des serveurs et sauvegardes
+deploy/env/*.env
+backups/

@@ -22,6 +22,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -116,14 +118,22 @@ class SecurityConfig {
     }
 
     @Bean
-    SecretKey jwtKey(SecurityProperties properties) {
+    SecretKey jwtKey(SecurityProperties properties, Environment environment) {
         byte[] secret;
         if (properties.jwtSecret() == null || properties.jwtSecret().isBlank()) {
+            // Plusieurs instances de l'API doivent reconnaître les mêmes jetons.
+            if (environment.acceptsProfiles(Profiles.of("prod"))) {
+                throw new IllegalStateException("JWT_SECRET est obligatoire en production (32 caractères au moins)");
+            }
             secret = new byte[32];
             new SecureRandom().nextBytes(secret);
             log.warn("JWT_SECRET absent : clé aléatoire générée, les sessions seront perdues au redémarrage");
         } else {
             secret = properties.jwtSecret().getBytes(StandardCharsets.UTF_8);
+            // Refusé dès le démarrage plutôt qu'à la première connexion.
+            if (secret.length < 32) {
+                throw new IllegalStateException("JWT_SECRET trop court : 32 caractères au moins");
+            }
         }
         return new SecretKeySpec(secret, "HmacSHA256");
     }

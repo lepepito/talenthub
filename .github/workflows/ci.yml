@@ -26,6 +26,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng tesseract-ocr-ara
       - run: mvn -B verify
         working-directory: backend
+      - name: Tests de charge (compilation)
+        run: mvn -B -q test-compile
+        working-directory: load
 
   frontend:
     name: Interface (types, lint, tests, build)
@@ -81,6 +84,26 @@ jobs:
           npm test
       - name: Chargement du jeu de démonstration
         run: node data/demo/charger.mjs
+      - name: Configuration des serveurs (profil de production, secrets obligatoires, proxy HTTPS)
+        run: |
+          docker compose down
+          sed -e 's/^APP_DOMAIN=.*/APP_DOMAIN=localhost/' -e 's/^CAREERS_DOMAIN=.*/CAREERS_DOMAIN=carrieres.localhost/' \
+              -e 's/^SMTP_HOST=.*/SMTP_HOST=smtp.invalid/' -e 's/^ANTIVIRUS_MODE=.*/ANTIVIRUS_MODE=basic/' \
+              -e 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=/' deploy/env/recette.env.example > essai.env
+          for secret in JWT_SECRET STORAGE_KEY LINK_KEY DB_OWNER_PASSWORD DB_APP_PASSWORD S3_SECRET_KEY; do
+            sed -i "s|^$secret=.*|$secret=$(openssl rand -base64 32 | tr -d '/+=' | head -c 32)|" essai.env
+          done
+          for secret in STORAGE_KEY LINK_KEY; do
+            sed -i "s|^$secret=.*|$secret=$(openssl rand -base64 32)|" essai.env
+          done
+          serveur="docker compose --env-file essai.env -p essai -f compose.yaml -f deploy/compose.server.yaml"
+          $serveur up --detach --build --wait --wait-timeout 300
+          curl -kfsS -D entetes.txt -X POST https://localhost/api/v1/auth/register \
+            -H 'Content-Type: application/json' \
+            -d '{"companyName":"Essai Prod","companyType":"EMPLOYER","fullName":"Essai","email":"prod@exemple.ma","password":"essai-automatique-123"}' \
+            | grep -q accessToken
+          grep -qi '^set-cookie:.*; secure' entetes.txt
+          curl -kfsS --resolve carrieres.localhost:443:127.0.0.1 https://carrieres.localhost/essai-prod | grep -q 'Essai Prod'
       - name: Rapport Playwright
         if: failure()
         uses: actions/upload-artifact@v7
@@ -92,4 +115,6 @@ jobs:
           retention-days: 7
       - name: Journaux en cas d'échec
         if: failure()
-        run: docker compose logs --no-color --tail 200
+        run: |
+          docker compose logs --no-color --tail 200
+          [ -f essai.env ] && docker compose --env-file essai.env -p essai -f compose.yaml -f deploy/compose.server.yaml logs --no-color --tail 200

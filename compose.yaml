@@ -50,6 +50,8 @@ x-backend: &backend
       condition: service_healthy
     mailpit:
       condition: service_started
+      # Absent sur les serveurs, qui envoient par un vrai serveur d'e-mails.
+      required: false
   healthcheck:
     # L'image Java n'a ni curl ni wget : requête HTTP faite par bash.
     test:
@@ -102,7 +104,8 @@ services:
       action.auto_create_index: "false"
       # Évite qu'un disque presque plein sur une machine de développement ne bloque les index.
       cluster.routing.allocation.disk.threshold_enabled: "false"
-      ES_JAVA_OPTS: -Xms512m -Xmx512m
+      # Mémoire du moteur : 512 Mo suffisent en développement ; prévoir plusieurs Go à grande échelle.
+      ES_JAVA_OPTS: -Xms${ES_HEAP:-512m} -Xmx${ES_HEAP:-512m}
     volumes:
       - search:/usr/share/elasticsearch/data
     ports:
