@@ -13,6 +13,9 @@ public interface CompanyDirectory {
 
     Optional<CompanyView> findByCareerDomain(String domain);
 
+    /** Image du logo de l'entreprise courante (contexte de l'entreprise requis). */
+    Optional<byte[]> logo();
+
     /** Toutes les entreprises clientes, pour les traitements planifiés du worker. */
     List<UUID> allCompanyIds();
 }

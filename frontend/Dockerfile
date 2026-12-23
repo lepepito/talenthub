@@ -3,6 +3,7 @@ FROM node:22-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY apps/recruiter/package.json apps/recruiter/
+COPY apps/careers/package.json apps/careers/
 RUN npm ci
 COPY . .
 RUN npm run build -w @talenthub/recruiter

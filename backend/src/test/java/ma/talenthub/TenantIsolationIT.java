@@ -40,7 +40,8 @@ class TenantIsolationIT extends IntegrationTest {
     private static final Set<String> CAREER_SITE = Set.of(
             "GET /api/v1/public/companies/{company}", "GET /api/v1/public/companies/by-domain",
             "GET /api/v1/public/companies/{company}/offers",
-            "GET /api/v1/public/companies/{company}/offers/{offer}");
+            "GET /api/v1/public/companies/{company}/offers/{offer}",
+            "GET /api/v1/public/companies/{company}/logo");
 
     /**
      * Routes publiques du site carrière et liens signés (suivi, fichiers) : le jeton désigne les
@@ -95,8 +96,12 @@ class TenantIsolationIT extends IntegrationTest {
             HttpMethod method = HttpMethod.valueOf(route.substring(0, route.indexOf(' ')));
             RequestBuilder builder;
             if (attack.multipart()) {
-                builder = as(a, multipart(method, attack.path()).file(new MockMultipartFile("application", "",
-                        MediaType.APPLICATION_JSON_VALUE, attack.body().getBytes(StandardCharsets.UTF_8))));
+                var upload = multipart(method, attack.path());
+                if (attack.body() != null) {
+                    upload.file(new MockMultipartFile("application", "", MediaType.APPLICATION_JSON_VALUE,
+                            attack.body().getBytes(StandardCharsets.UTF_8)));
+                }
+                builder = as(a, upload);
             } else {
                 var plain = as(a, request(method, attack.path()));
                 if (attack.body() != null) {
@@ -193,6 +198,9 @@ class TenantIsolationIT extends IntegrationTest {
         attacks.put("PUT /api/v1/company", new Attack("/api/v1/company", """
                 {"name":"Entreprise A","defaultLocale":"fr","timezone":"Africa/Casablanca",
                  "brandColor":"#112233","retentionMonths":12}""", 200));
+        // Le logo déposé est toujours celui de sa propre entreprise.
+        attacks.put("PUT /api/v1/company/logo", new Attack("/api/v1/company/logo", null, 400, true));
+        attacks.put("DELETE /api/v1/company/logo", new Attack("/api/v1/company/logo", null, 200));
         attacks.put("GET /api/v1/users", new Attack("/api/v1/users", null, 200));
         attacks.put("POST /api/v1/users", new Attack("/api/v1/users", """
                 {"email":"intrus@exemple.ma","fullName":"Intrus","role":"RECRUITER",

@@ -7,9 +7,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import ma.talenthub.identity.CompanyType;
 import ma.talenthub.identity.CompanyView;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** Entreprise cliente (le « locataire »). Table globale : elle n'appartient à personne d'autre. */
 @Entity
@@ -28,6 +33,11 @@ public class Company {
     private String careerDomain;
     private String careerIntro;
     private int retentionMonths;
+    private String careerLocales;
+    @JdbcTypeCode(SqlTypes.JSON)
+    private Map<String, String> careerTranslations = new LinkedHashMap<>();
+    private String logoKey;
+    private String logoType;
     private Instant createdAt;
     @Version
     private Long version;
@@ -49,7 +59,8 @@ public class Company {
     }
 
     public void update(String name, String defaultLocale, String timezone, String brandColor, String careerDomain,
-            String careerIntro, int retentionMonths) {
+            String careerIntro, int retentionMonths, List<String> careerLocales,
+            Map<String, String> careerTranslations) {
         this.name = name;
         this.defaultLocale = defaultLocale;
         this.timezone = timezone;
@@ -57,11 +68,23 @@ public class Company {
         this.careerDomain = careerDomain;
         this.careerIntro = careerIntro;
         this.retentionMonths = retentionMonths;
+        this.careerLocales = careerLocales.isEmpty() ? null : String.join(",", careerLocales);
+        this.careerTranslations = new LinkedHashMap<>(careerTranslations);
+    }
+
+    public void setLogo(String logoKey, String logoType) {
+        this.logoKey = logoKey;
+        this.logoType = logoType;
+    }
+
+    public String getLogoKey() {
+        return logoKey;
     }
 
     public CompanyView toView() {
         return new CompanyView(id, name, slug, type, defaultLocale, timezone, brandColor, careerDomain, careerIntro,
-                retentionMonths);
+                retentionMonths, careerLocales == null ? List.of() : List.of(careerLocales.split(",")),
+                Map.copyOf(careerTranslations), logoType, version == null ? 0 : version);
     }
 
     public UUID getId() {

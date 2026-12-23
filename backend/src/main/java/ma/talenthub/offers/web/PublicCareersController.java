@@ -1,6 +1,7 @@
 package ma.talenthub.offers.web;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.Duration;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -12,6 +13,9 @@ import ma.talenthub.offers.domain.OfferService;
 import ma.talenthub.shared.tenant.TenantScope;
 import ma.talenthub.shared.web.ApiException;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 class PublicCareersController {
 
     record PublicCompany(String name, String slug, String brandColor, String intro, String defaultLocale,
-            List<String> locales) {
+            List<String> locales, String logoUrl, String careerDomain, int retentionMonths) {
     }
 
     private final CompanyDirectory companies;
@@ -40,13 +44,26 @@ class PublicCareersController {
     }
 
     @GetMapping("/{company}")
-    PublicCompany company(@PathVariable("company") String slug) {
-        return describe(require(slug));
+    PublicCompany company(@PathVariable("company") String slug, @RequestParam(required = false) String lang) {
+        return describe(require(slug), lang);
     }
 
     @GetMapping("/by-domain")
-    PublicCompany byDomain(@RequestParam String domain) {
-        return describe(companies.findByCareerDomain(domain).orElseThrow(PublicCareersController::unknownCompany));
+    PublicCompany byDomain(@RequestParam String domain, @RequestParam(required = false) String lang) {
+        return describe(companies.findByCareerDomain(domain).orElseThrow(PublicCareersController::unknownCompany),
+                lang);
+    }
+
+    /** L'adresse porte la version de l'entreprise : le navigateur peut garder l'image longtemps. */
+    @GetMapping("/{company}/logo")
+    ResponseEntity<byte[]> logo(@PathVariable("company") String slug) {
+        CompanyView company = require(slug);
+        byte[] image = tenantScope.execute(company.id(), companies::logo)
+                .orElseThrow(() -> ApiException.notFound("company.no_logo", "Pas de logo"));
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(company.logoType()))
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+                .body(image);
     }
 
     @GetMapping("/{company}/offers")
@@ -66,15 +83,24 @@ class PublicCareersController {
                 .orElseThrow(() -> ApiException.notFound("offer.not_found", "Offre introuvable ou clôturée")));
     }
 
-    /** Langues proposées : celle de l'entreprise, puis celles des offres ouvertes. */
-    private PublicCompany describe(CompanyView company) {
-        Set<String> locales = new LinkedHashSet<>(List.of(company.defaultLocale()));
-        tenantScope.execute(company.id(), () -> offers.openOffers().stream()
-                .flatMap(o -> offerLanguages(o).stream())
-                .toList())
-                .forEach(locales::add);
-        return new PublicCompany(company.name(), company.slug(), company.brandColor(), company.careerIntro(),
-                company.defaultLocale(), List.copyOf(locales));
+    /** Langues choisies par l'entreprise ; à défaut, la sienne puis celles des offres ouvertes. */
+    private PublicCompany describe(CompanyView company, String lang) {
+        Set<String> locales = new LinkedHashSet<>(company.careerLocales());
+        if (locales.isEmpty()) {
+            locales.add(company.defaultLocale());
+            tenantScope.execute(company.id(), () -> offers.openOffers().stream()
+                    .flatMap(o -> offerLanguages(o).stream())
+                    .toList())
+                    .forEach(locales::add);
+        }
+        String intro = lang == null || lang.equals(company.defaultLocale())
+                ? company.careerIntro()
+                : company.careerTranslations().getOrDefault(lang, company.careerIntro());
+        String logoUrl = company.hasLogo()
+                ? "/api/v1/public/companies/" + company.slug() + "/logo?v=" + company.version()
+                : null;
+        return new PublicCompany(company.name(), company.slug(), company.brandColor(), intro, company.defaultLocale(),
+                List.copyOf(locales), logoUrl, company.careerDomain(), company.retentionMonths());
     }
 
     private static List<String> offerLanguages(OfferView offer) {

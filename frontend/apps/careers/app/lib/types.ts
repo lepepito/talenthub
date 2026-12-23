@@ -1,0 +1,82 @@
+export type Locale = 'fr' | 'en' | 'ar';
+
+export interface Company {
+  name: string;
+  slug: string;
+  brandColor: string;
+  intro: string | null;
+  defaultLocale: Locale;
+  locales: Locale[];
+  logoUrl: string | null;
+  careerDomain: string | null;
+  retentionMonths: number;
+}
+
+export type WorkMode = 'ONSITE' | 'HYBRID' | 'REMOTE';
+export type ContractType = 'CDI' | 'CDD' | 'INTERNSHIP' | 'APPRENTICESHIP' | 'ANAPEC' | 'FREELANCE';
+export type EducationLevel = 'NONE' | 'BAC' | 'BAC2' | 'BAC3' | 'BAC5' | 'DOCTORATE';
+
+export interface OfferSummary {
+  slug: string;
+  title: string;
+  summary: string | null;
+  department: string | null;
+  city: string | null;
+  country: string;
+  workMode: WorkMode;
+  contractType: ContractType;
+  publishedAt: string;
+  closesOn: string | null;
+}
+
+export interface Question {
+  id: string;
+  label: string;
+  type: 'YES_NO' | 'CHOICE' | 'NUMBER' | 'TEXT';
+  options: string[];
+  required: boolean;
+}
+
+export interface Offer extends OfferSummary {
+  description: string;
+  language: Locale;
+  languages: Locale[];
+  durationMonths: number | null;
+  salary: { min: number | null; max: number | null; currency: string; period: 'MONTH' | 'YEAR' } | null;
+  minExperienceYears: number;
+  educationLevel: EducationLevel;
+  skills: string[];
+  requiredLanguages: { code: string; level: string; required: boolean }[];
+  questions: Question[];
+}
+
+export type PublicStatus =
+  | 'RECEIVED'
+  | 'IN_REVIEW'
+  | 'ASSESSMENT'
+  | 'INTERVIEW'
+  | 'OFFER'
+  | 'HIRED'
+  | 'NOT_SELECTED'
+  | 'WITHDRAWN';
+
+export interface Tracking {
+  companyName: string;
+  companySlug: string;
+  brandColor: string;
+  offerTitle: string;
+  offerSlug: string;
+  offerOpen: boolean;
+  firstName: string;
+  status: PublicStatus;
+  steps: PublicStatus[];
+  appliedAt: string;
+  updatedAt: string;
+  canWithdraw: boolean;
+  locale: Locale;
+}
+
+export interface Problem {
+  code?: string;
+  errors?: { field: string; code: string; message: string }[];
+}

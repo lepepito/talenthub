@@ -58,6 +58,8 @@ jobs:
             -H 'Content-Type: application/json' \
             -d '{"companyName":"Essai CI","companyType":"EMPLOYER","fullName":"Essai","email":"ci@exemple.ma","password":"essai-automatique-123"}' \
             | grep -q accessToken
+          # Le site carrière est rendu par le serveur à partir de l'API.
+          curl -fsS http://localhost:3001/essai-ci | grep -q 'Essai CI'
       - name: Journaux en cas d'échec
         if: failure()
         run: docker compose logs --no-color --tail 200

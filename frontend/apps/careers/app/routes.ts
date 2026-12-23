@@ -1,0 +1,15 @@
+import { index, route, type RouteConfig } from '@react-router/dev/routes';
+
+// Chaque entreprise est servie sous /son-nom, ou à la racine de son propre domaine.
+export default [
+  index('routes/company.tsx', { id: 'company-on-domain' }),
+  route('offres/:offer', 'routes/offer.tsx', { id: 'offer-on-domain' }),
+  route('sitemap.xml', 'routes/sitemap.ts', { id: 'sitemap-on-domain' }),
+  route('robots.txt', 'routes/robots.ts'),
+  route('suivi/:token', 'routes/tracking.tsx'),
+  route('logo/:company', 'routes/logo.ts'),
+  route(':company', 'routes/company.tsx', { id: 'company' }),
+  route(':company/offres/:offer', 'routes/offer.tsx', { id: 'offer' }),
+  route(':company/sitemap.xml', 'routes/sitemap.ts', { id: 'sitemap' }),
+  route('*', 'routes/not-found.tsx'),
+] satisfies RouteConfig;

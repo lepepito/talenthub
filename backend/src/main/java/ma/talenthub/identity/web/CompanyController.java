@@ -8,16 +8,24 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import ma.talenthub.identity.CompanyView;
 import ma.talenthub.identity.domain.CompanyService;
 import ma.talenthub.shared.security.CurrentUser;
+import ma.talenthub.shared.upload.DocumentType;
+import ma.talenthub.shared.upload.Uploads;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @Profile("api")
@@ -29,13 +37,17 @@ class CompanyController {
             @NotBlank @Pattern(regexp = "fr|ar|en") String defaultLocale, @NotBlank @Size(max = 60) String timezone,
             @NotBlank @Pattern(regexp = "#[0-9A-Fa-f]{6}") String brandColor,
             @Size(max = 190) @Pattern(regexp = "^$|^(?=.{4,190}$)([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,}$") String careerDomain,
-            @Size(max = 2000) String careerIntro, @Min(1) @Max(60) int retentionMonths) {
+            @Size(max = 2000) String careerIntro, @Min(1) @Max(60) int retentionMonths,
+            @Size(max = 3) List<@Pattern(regexp = "fr|ar|en") String> careerLocales,
+            @Size(max = 3) Map<@Pattern(regexp = "fr|ar|en") String, @Size(max = 2000) String> careerTranslations) {
     }
 
     private final CompanyService companies;
+    private final Uploads uploads;
 
-    CompanyController(CompanyService companies) {
+    CompanyController(CompanyService companies, Uploads uploads) {
         this.companies = companies;
+        this.uploads = uploads;
     }
 
     @GetMapping("/company")
@@ -48,7 +60,20 @@ class CompanyController {
     CompanyView update(@Valid @RequestBody UpdateCompanyRequest request) {
         return companies.update(new CompanyService.UpdateCompany(request.name(), request.defaultLocale(),
                 request.timezone(), request.brandColor(), request.careerDomain(), request.careerIntro(),
-                request.retentionMonths()));
+                request.retentionMonths(), request.careerLocales(), request.careerTranslations()));
+    }
+
+    @PutMapping(path = "/company/logo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('COMPANY_ADMIN')")
+    CompanyView replaceLogo(@RequestPart(name = "logo", required = false) MultipartFile logo) {
+        // Pas de SVG : un fichier qui peut contenir des scripts.
+        return companies.replaceLogo(uploads.check(logo, Set.of(DocumentType.PNG, DocumentType.JPEG)));
+    }
+
+    @DeleteMapping("/company/logo")
+    @PreAuthorize("hasRole('COMPANY_ADMIN')")
+    CompanyView removeLogo() {
+        return companies.removeLogo();
     }
 
     /** Console de l'éditeur : liste des entreprises clientes. */
