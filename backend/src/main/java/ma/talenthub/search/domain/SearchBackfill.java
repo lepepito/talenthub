@@ -9,6 +9,7 @@ import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.tenant.TenantScope;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -38,6 +39,7 @@ class SearchBackfill {
         this.candidates = candidates;
     }
 
+    @SchedulerLock(name = "search-backfill", lockAtMostFor = "PT10M")
     @Scheduled(initialDelayString = "PT15S", fixedDelayString = "PT5M")
     void run() {
         for (UUID company : companies.allCompanyIds()) {

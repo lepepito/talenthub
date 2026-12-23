@@ -5,6 +5,7 @@ import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.shared.tenant.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -24,6 +25,7 @@ class ReminderTask {
         this.reminders = reminders;
     }
 
+    @SchedulerLock(name = "reminders", lockAtMostFor = "PT30M", lockAtLeastFor = "PT5M")
     @Scheduled(initialDelayString = "PT4M", fixedDelayString = "PT1H")
     void remind() {
         for (UUID companyId : companies.allCompanyIds()) {

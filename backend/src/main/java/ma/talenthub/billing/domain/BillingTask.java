@@ -6,6 +6,7 @@ import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.shared.tenant.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -27,6 +28,7 @@ class BillingTask {
         this.alerts = alerts;
     }
 
+    @SchedulerLock(name = "invoicing", lockAtMostFor = "PT30M", lockAtLeastFor = "PT5M")
     @Scheduled(initialDelayString = "PT2M", fixedDelayString = "PT1H")
     void invoice() {
         forEachCompany("Facturation", companyId -> {
@@ -37,6 +39,7 @@ class BillingTask {
         });
     }
 
+    @SchedulerLock(name = "quota-alerts", lockAtMostFor = "PT10M", lockAtLeastFor = "PT5M")
     @Scheduled(initialDelayString = "PT3M", fixedDelayString = "PT15M")
     void alert() {
         forEachCompany("Alertes de quota", companyId -> alerts.check());

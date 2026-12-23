@@ -6,6 +6,7 @@ import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.shared.tenant.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -27,6 +28,7 @@ class RetentionTask {
         this.clock = clock;
     }
 
+    @SchedulerLock(name = "retention", lockAtMostFor = "PT2H", lockAtLeastFor = "PT5M")
     @Scheduled(cron = "0 40 2 * * *")
     void run() {
         for (UUID companyId : companies.allCompanyIds()) {

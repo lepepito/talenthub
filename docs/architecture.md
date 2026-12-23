@@ -69,6 +69,9 @@ changement qui la demande, puis signalée par Redis pour être prise aussitôt. 
 une mise à jour atomique, la réessaie avec un délai croissant en cas d'échec et reprend les tâches d'un
 worker disparu. Redis peut être perdu sans perdre de travail.
 
+Les traitements planifiés (purge des données, clôture des offres, rappels, factures, agendas) prennent
+d'abord un verrou dans Redis (ShedLock) : avec plusieurs workers, un seul les exécute à la fois.
+
 ## Parcours d'une candidature
 
 1. Le formulaire du site carrière (ou un partenaire) envoie les champs et le CV.

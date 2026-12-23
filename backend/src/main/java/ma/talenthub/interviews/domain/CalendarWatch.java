@@ -9,6 +9,7 @@ import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.tenant.TenantScope;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -37,6 +38,7 @@ class CalendarWatch {
         this.clock = clock;
     }
 
+    @SchedulerLock(name = "calendar-watch", lockAtMostFor = "PT10M")
     @Scheduled(fixedDelayString = "${talenthub.calendar.sync-interval}",
             initialDelayString = "${talenthub.calendar.sync-interval}")
     void run() {
