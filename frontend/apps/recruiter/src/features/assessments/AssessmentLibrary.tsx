@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -33,28 +34,29 @@ export function AssessmentLibrary() {
         <Paper variant="outlined">
           <List disablePadding aria-label={t('templates.kinds.tests')}>
             {assessments.map((assessment, index) => (
-              <ListItemButton
-                key={assessment.id}
-                component={Link}
-                to={`/modeles/tests/${assessment.id}`}
-                divider={index < assessments.length - 1}
-                sx={{ display: 'block', py: 1.5 }}
-              >
-                <Typography sx={{ fontWeight: 700 }}>
-                  <bdi>{assessment.title}</bdi>
-                </Typography>
-                <Typography variant="body2" color="textSecondary">
-                  {[
-                    languageName(assessment.language, i18n.language),
-                    t('assessments.questions', { count: assessment.questionCount }),
-                    t('assessments.minutes', { count: assessment.durationMinutes }),
-                    assessment.passScore !== null && t('assessments.passFrom', { score: assessment.passScore }),
-                    t(assessment.automatic ? 'assessments.automatic' : 'assessments.manual'),
-                  ]
-                    .filter(Boolean)
-                    .join(comma(i18n.language))}
-                </Typography>
-              </ListItemButton>
+              <ListItem key={assessment.id} disablePadding>
+                <ListItemButton
+                  component={Link}
+                  to={`/modeles/tests/${assessment.id}`}
+                  divider={index < assessments.length - 1}
+                  sx={{ display: 'block', py: 1.5 }}
+                >
+                  <Typography sx={{ fontWeight: 700 }}>
+                    <bdi>{assessment.title}</bdi>
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary">
+                    {[
+                      languageName(assessment.language, i18n.language),
+                      t('assessments.questions', { count: assessment.questionCount }),
+                      t('assessments.minutes', { count: assessment.durationMinutes }),
+                      assessment.passScore !== null && t('assessments.passFrom', { score: assessment.passScore }),
+                      t(assessment.automatic ? 'assessments.automatic' : 'assessments.manual'),
+                    ]
+                      .filter(Boolean)
+                      .join(comma(i18n.language))}
+                  </Typography>
+                </ListItemButton>
+              </ListItem>
             ))}
           </List>
         </Paper>

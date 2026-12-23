@@ -37,6 +37,8 @@ x-backend: &backend
     LINK_KEY: ${LINK_KEY:-}
     PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
     PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+    # Limitation de débit (connexion, candidatures…). Désactivée seulement pour les tests de bout en bout.
+    RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
   depends_on:
     postgres:
       condition: service_healthy

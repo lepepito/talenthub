@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import LinearProgress from '@mui/material/LinearProgress';
 import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
@@ -60,22 +61,23 @@ export function LetterTemplates() {
         <Paper variant="outlined">
           <List disablePadding aria-label={t('templates.kinds.letters')}>
             {templates.map((item) => (
-              <ListItemButton
-                key={keyOf(item)}
-                selected={selection.key === keyOf(item)}
-                onClick={() => setSelection({ key: keyOf(item) })}
-                sx={{ display: 'flex', gap: 1, justifyContent: 'space-between' }}
-              >
-                <Box>
-                  <Typography variant="body2" sx={{ fontWeight: selection.key === keyOf(item) ? 700 : 500 }}>
-                    <bdi>{item.name}</bdi>
-                  </Typography>
-                  <Typography variant="body2" color="textSecondary">
-                    <bdi>{LANGUAGES.find((language) => language.code === item.locale)?.label}</bdi>
-                  </Typography>
-                </Box>
-                {item.id === null && <Chip size="small" variant="outlined" label={t('letterTemplates.builtIn')} />}
-              </ListItemButton>
+              <ListItem key={keyOf(item)} disablePadding>
+                <ListItemButton
+                  selected={selection.key === keyOf(item)}
+                  onClick={() => setSelection({ key: keyOf(item) })}
+                  sx={{ display: 'flex', gap: 1, justifyContent: 'space-between' }}
+                >
+                  <Box>
+                    <Typography variant="body2" sx={{ fontWeight: selection.key === keyOf(item) ? 700 : 500 }}>
+                      <bdi>{item.name}</bdi>
+                    </Typography>
+                    <Typography variant="body2" color="textSecondary">
+                      <bdi>{LANGUAGES.find((language) => language.code === item.locale)?.label}</bdi>
+                    </Typography>
+                  </Box>
+                  {item.id === null && <Chip size="small" variant="outlined" label={t('letterTemplates.builtIn')} />}
+                </ListItemButton>
+              </ListItem>
             ))}
           </List>
         </Paper>

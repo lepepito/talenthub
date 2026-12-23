@@ -137,6 +137,18 @@ cd backend && mvn verify     # unitaires, intégration (conteneurs), isolation, 
 cd frontend && npm test && npm run typecheck && npm run lint
 ```
 
+### De bout en bout et accessibilité
+
+Des parcours joués dans un vrai navigateur (Playwright), avec un contrôle WCAG 2.1 AA (axe) du site
+carrière et de l'espace recruteur, sur la plateforme démarrée par Docker :
+
+```bash
+RATE_LIMIT_ENABLED=false docker compose up --build --detach --wait
+cd e2e && npm ci && npx playwright install chromium && npm test
+```
+
+Contre les serveurs de développement : `RECRUITER_URL=http://localhost:5173 npm test`.
+
 ### Pertinence du classement
 
 La recette « 500 CV annotés analysés et classés en moins de 10 minutes » est un test à part :
@@ -157,6 +169,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
+| `e2e/` | Tests de bout en bout et d'accessibilité (Playwright, axe) |
 | `docs/` | Abonnements, conservation, diffusion, doublons, embauche, équité, évaluations, partage avec les clients, recherche, tableaux de bord, pertinence |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 

@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import LinearProgress from '@mui/material/LinearProgress';
 import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import Paper from '@mui/material/Paper';
 import Tab from '@mui/material/Tab';
@@ -116,17 +117,18 @@ function EmailTemplates() {
               const shown = list.find((item) => item.locale === i18n.language) ?? list[0]!;
               const state = !shown.system ? 'custom' : list.some((item) => item.customized) ? 'customized' : 'provided';
               return (
-                <ListItemButton
-                  key={key}
-                  selected={choice.key === key}
-                  onClick={() => setChoice({ key, locale: choice.locale })}
-                  sx={{ display: 'flex', gap: 1, justifyContent: 'space-between' }}
-                >
-                  <Typography variant="body2" sx={{ fontWeight: choice.key === key ? 700 : 500 }}>
-                    <bdi>{shown.name}</bdi>
-                  </Typography>
-                  {state !== 'provided' && <Chip size="small" variant="outlined" label={t(`templates.${state}`)} />}
-                </ListItemButton>
+                <ListItem key={key} disablePadding>
+                  <ListItemButton
+                    selected={choice.key === key}
+                    onClick={() => setChoice({ key, locale: choice.locale })}
+                    sx={{ display: 'flex', gap: 1, justifyContent: 'space-between' }}
+                  >
+                    <Typography variant="body2" sx={{ fontWeight: choice.key === key ? 700 : 500 }}>
+                      <bdi>{shown.name}</bdi>
+                    </Typography>
+                    {state !== 'provided' && <Chip size="small" variant="outlined" label={t(`templates.${state}`)} />}
+                  </ListItemButton>
+                </ListItem>
               );
             })}
           </List>
