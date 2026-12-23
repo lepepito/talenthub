@@ -60,6 +60,14 @@ class SearchIT extends IntegrationTest {
         assertThat(cities.path("total").asInt()).isEqualTo(2);
         assertThat(counts(cities, "cities")).containsKey("Rabat");
         assertThat(counts(cities, "skills")).containsKey("Java").doesNotContainKey("Python");
+        // Deux facettes cochées : chacune compte sans sa propre sélection, mais avec celle de l'autre.
+        JsonNode both = search(company, "city=Safi&city=Casablanca&experience=SENIOR");
+        assertThat(names(both)).containsExactly("Nadia");
+        assertThat(counts(both, "cities")).containsOnly(Map.entry("Safi", 1));
+        assertThat(counts(both, "experience")).containsOnly(Map.entry("JUNIOR", 1), Map.entry("SENIOR", 1));
+        assertThat(counts(both, "languages")).containsKey("fr").doesNotContainKey("ar");
+        assertThat(both.path("facets").propertyNames()).containsExactly("skills", "cities", "availability",
+                "experience", "education", "languages", "tags", "pools");
         // Les compétences se cumulent.
         assertThat(names(search(company, "skill=Java&skill=PostgreSQL"))).containsExactly("Nadia");
         assertThat(search(company, "skill=Java&skill=Python").path("total").asInt()).isZero();

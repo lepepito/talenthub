@@ -35,6 +35,9 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      repositories:
+        # Redis sert aux notifications et aux limites de débit ; aucun dépôt de données n'y est rangé.
+        enabled: false
   servlet:
     multipart:
       max-file-size: 10MB

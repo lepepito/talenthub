@@ -9,6 +9,8 @@ import co.elastic.clients.elasticsearch._types.query_dsl.Operator;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
+import co.elastic.clients.elasticsearch.core.msearch.MultiSearchResponseItem;
+import co.elastic.clients.elasticsearch.core.msearch.RequestItem;
 import co.elastic.clients.elasticsearch.core.search.HighlightField;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.util.NamedValue;
@@ -66,9 +68,60 @@ public class SearchService {
             Pattern.compile("(?i)c#"), "csharp",
             Pattern.compile("(?i)\\.net\\b"), "dotnet");
 
-    /** Facettes dont les valeurs s'ajoutent les unes aux autres. */
-    private enum Choice {
-        cities, availability, experience, education, pools
+    /** Les facettes, dans l'ordre de la réponse. Les « au choix » ne comptent pas leur propre sélection. */
+    private enum Facet {
+        skills("skills", 40),
+        cities("city", 30),
+        availability("availability", 10),
+        experience("experienceMonths", 0),
+        education("education", 10),
+        languages("languages", 10),
+        tags("tags", 40),
+        pools("pools", 50);
+
+        private final String field;
+        private final int size;
+
+        Facet(String field, int size) {
+            this.field = field;
+            this.size = size;
+        }
+
+        /**
+         * Sans filtre autour : Elasticsearch compte alors d'après les statistiques de l'index au lieu de
+         * parcourir les fiches une par une (15 ms au lieu d'une seconde sur cinq millions).
+         */
+        Aggregation aggregation() {
+            if (this != experience) {
+                return Aggregation.of(a -> a.terms(t -> t.field(field).size(size)));
+            }
+            return Aggregation.of(a -> a.range(r -> {
+                r.field(field);
+                for (ExperienceBand band : ExperienceBand.values()) {
+                    r.ranges(range -> {
+                        range.key(band.name()).from((double) band.fromMonths());
+                        if (band.toMonths() != null) {
+                            range.to((double) band.toMonths());
+                        }
+                        return range;
+                    });
+                }
+                return r;
+            }));
+        }
+    }
+
+    /** Ce qui est cherché : le texte, les critères tous exigés et les sélections « au choix ». */
+    private record Criteria(String text, List<Query> required, Map<Facet, Query> chosen) {
+
+        /** La requête avec toutes les sélections, sauf celle de {@code except}. */
+        Query query(Facet except) {
+            List<Query> selected = chosen.entrySet().stream()
+                    .filter(e -> e.getKey() != except)
+                    .map(Map.Entry::getValue)
+                    .toList();
+            return Query.of(q -> q.bool(b -> b.must(textQuery(text)).filter(required).filter(selected)));
+        }
     }
 
     private final CandidateIndex index;
@@ -86,15 +139,48 @@ public class SearchService {
     @Transactional(readOnly = true)
     public SearchResult search(CandidateSearch search) {
         try {
-            SearchRequest request = request(index.ensure(), search);
-            @SuppressWarnings("unchecked")
+            String name = index.ensure();
+            Criteria criteria = criteria(search);
             SearchResponse<Map<String, Object>> response =
-                    index.client().search(request, (Class<Map<String, Object>>) (Class<?>) Map.class);
-            return result(search, response);
+                    index.client().search(request(name, search, criteria), document());
+            Map<Facet, Aggregate> facets = new EnumMap<>(Facet.class);
+            response.aggregations().forEach((facet, aggregate) -> facets.put(Facet.valueOf(facet), aggregate));
+            if (!criteria.chosen().isEmpty()) {
+                facets.putAll(countWithoutOwnSelection(name, criteria));
+            }
+            return result(search, response, facets);
         } catch (IOException | ElasticsearchException e) {
             log.warn("Recherche impossible : {}", e.getMessage());
             throw ApiException.unavailable("search.unavailable", "La recherche est momentanément indisponible");
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Class<Map<String, Object>> document() {
+        return (Class<Map<String, Object>>) (Class<?>) Map.class;
+    }
+
+    /** Pour chaque sélection « au choix », une recherche sans elle, qui ne fait que compter sa facette. */
+    private Map<Facet, Aggregate> countWithoutOwnSelection(String name, Criteria criteria) throws IOException {
+        List<Facet> selected = List.copyOf(criteria.chosen().keySet());
+        List<RequestItem> searches = selected.stream()
+                .map(facet -> RequestItem.of(item -> item
+                        .header(h -> h)
+                        .body(b -> b.size(0).query(criteria.query(facet))
+                                .aggregations(facet.name(), facet.aggregation()))))
+                .toList();
+        List<MultiSearchResponseItem<Void>> responses =
+                index.client().msearch(m -> m.index(name).searches(searches), Void.class).responses();
+        Map<Facet, Aggregate> facets = new EnumMap<>(Facet.class);
+        for (int i = 0; i < selected.size(); i++) {
+            var response = responses.get(i);
+            if (response.isFailure()) {
+                throw new IOException("Comptage impossible : " + response.failure().error().reason());
+            }
+            Facet facet = selected.get(i);
+            facets.put(facet, response.result().aggregations().get(facet.name()));
+        }
+        return facets;
     }
 
     /** Repart d'un index vide et le remplit en tâche de fond. */
@@ -106,64 +192,50 @@ public class SearchService {
         jobs.enqueue(ReindexJob.TYPE, Map.of());
     }
 
-    private SearchRequest request(String name, CandidateSearch search) {
+    private static Criteria criteria(CandidateSearch search) {
         String text = search.q() == null ? "" : search.q().strip();
         List<Query> required = new ArrayList<>();
         search.skills().forEach(s -> required.add(term("skills", s)));
         search.languages().forEach(l -> required.add(term("languages", l)));
         search.tags().forEach(t -> required.add(term("tags", t)));
 
-        Map<Choice, Query> chosen = new EnumMap<>(Choice.class);
+        Map<Facet, Query> chosen = new EnumMap<>(Facet.class);
         if (!search.cities().isEmpty()) {
-            chosen.put(Choice.cities, terms("city", search.cities()));
+            chosen.put(Facet.cities, terms("city", search.cities()));
         }
         if (!search.availability().isEmpty()) {
-            chosen.put(Choice.availability,
+            chosen.put(Facet.availability,
                     terms("availability", search.availability().stream().map(Availability::name).toList()));
         }
         if (!search.education().isEmpty()) {
-            chosen.put(Choice.education,
+            chosen.put(Facet.education,
                     terms("education", search.education().stream().map(EducationLevel::name).toList()));
         }
         if (!search.pools().isEmpty()) {
-            chosen.put(Choice.pools, terms("pools", search.pools().stream().map(UUID::toString).toList()));
+            chosen.put(Facet.pools, terms("pools", search.pools().stream().map(UUID::toString).toList()));
         }
         if (!search.experience().isEmpty()) {
-            chosen.put(Choice.experience, Query.of(q -> q.bool(b -> b
+            chosen.put(Facet.experience, Query.of(q -> q.bool(b -> b
                     .should(search.experience().stream().map(SearchService::band).toList())
                     .minimumShouldMatch("1"))));
         }
+        return new Criteria(text, required, chosen);
+    }
 
+    private SearchRequest request(String name, CandidateSearch search, Criteria criteria) {
+        String text = criteria.text();
         var request = new SearchRequest.Builder()
                 .index(name)
                 .from(search.page() * search.size())
                 .size(search.size())
                 .trackTotalHits(t -> t.enabled(true))
-                .query(q -> q.bool(b -> b.must(textQuery(text)).filter(required)))
-                .postFilter(all(chosen, null))
+                .query(criteria.query(null))
                 .source(s -> s.filter(f -> f.excludes("text", "letters")));
-        request.aggregations("skills", facet(all(chosen, null), "skills", 40));
-        request.aggregations("languages", facet(all(chosen, null), "languages", 10));
-        request.aggregations("tags", facet(all(chosen, null), "tags", 40));
-        request.aggregations("pools", facet(all(chosen, Choice.pools), "pools", 50));
-        request.aggregations("cities", facet(all(chosen, Choice.cities), "city", 30));
-        request.aggregations("availability", facet(all(chosen, Choice.availability), "availability", 10));
-        request.aggregations("education", facet(all(chosen, Choice.education), "education", 10));
-        request.aggregations("experience", Aggregation.of(a -> a
-                .filter(all(chosen, Choice.experience))
-                .aggregations("values", v -> v.range(r -> {
-                    r.field("experienceMonths");
-                    for (ExperienceBand band : ExperienceBand.values()) {
-                        r.ranges(range -> {
-                            range.key(band.name()).from((double) band.fromMonths());
-                            if (band.toMonths() != null) {
-                                range.to((double) band.toMonths());
-                            }
-                            return range;
-                        });
-                    }
-                    return r;
-                }))));
+        for (Facet facet : Facet.values()) {
+            if (!criteria.chosen().containsKey(facet)) {
+                request.aggregations(facet.name(), facet.aggregation());
+            }
+        }
         if (!text.isEmpty()) {
             request.highlight(h -> h
                     .preTags(MARK_START)
@@ -215,22 +287,8 @@ public class SearchService {
         })));
     }
 
-    /** Toutes les sélections « au choix », sauf celle de {@code except}. */
-    private static Query all(Map<Choice, Query> chosen, Choice except) {
-        List<Query> filters = chosen.entrySet().stream()
-                .filter(e -> e.getKey() != except)
-                .map(Map.Entry::getValue)
-                .toList();
-        return Query.of(q -> q.bool(b -> b.filter(filters)));
-    }
-
-    private static Aggregation facet(Query filter, String field, int size) {
-        return Aggregation.of(a -> a
-                .filter(filter)
-                .aggregations("values", v -> v.terms(t -> t.field(field).size(size))));
-    }
-
-    private SearchResult result(CandidateSearch search, SearchResponse<Map<String, Object>> response) {
+    private SearchResult result(CandidateSearch search, SearchResponse<Map<String, Object>> response,
+            Map<Facet, Aggregate> counts) {
         List<Hit<Map<String, Object>>> hits = response.hits().hits();
         // La base fait foi : une personne effacée à l'instant n'apparaît pas, même si l'index la garde
         // encore quelques secondes.
@@ -246,27 +304,23 @@ public class SearchService {
                 .toList();
 
         Map<String, List<FacetValue>> facets = new LinkedHashMap<>();
-        for (String name : List.of("skills", "cities", "availability", "experience", "education", "languages",
-                "tags", "pools")) {
-            facets.put(name, values(response.aggregations().get(name)));
-        }
+        counts.forEach((facet, aggregate) -> facets.put(facet.name(), values(aggregate)));
         long total = response.hits().total() == null ? found.size() : response.hits().total().value();
         return new SearchResult(total, search.page(), search.size(), found, facets);
     }
 
     private static List<FacetValue> values(Aggregate aggregate) {
-        Aggregate inner = aggregate.filter().aggregations().get("values");
-        if (inner.isRange()) {
-            return inner.range().buckets().array().stream()
+        if (aggregate.isRange()) {
+            return aggregate.range().buckets().array().stream()
                     .filter(b -> b.docCount() > 0)
                     .map(b -> new FacetValue(b.key(), b.docCount()))
                     .toList();
         }
         // Un champ jamais rempli donne un résultat « non typé », sans valeurs.
-        if (!inner.isSterms()) {
+        if (!aggregate.isSterms()) {
             return List.of();
         }
-        return inner.sterms().buckets().array().stream()
+        return aggregate.sterms().buckets().array().stream()
                 .map(b -> new FacetValue(b.key().stringValue(), b.docCount()))
                 .toList();
     }
