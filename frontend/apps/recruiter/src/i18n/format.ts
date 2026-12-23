@@ -11,6 +11,11 @@ export function formatDateTime(value: string, language: string, timeZone?: strin
   }).format(new Date(value));
 }
 
+/** Heure seule, dans le fuseau de la personne connectée. */
+export function formatTime(value: number, language: string): string {
+  return new Intl.DateTimeFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', { timeStyle: 'short' }).format(value);
+}
+
 /** Date seule ; « 2026-12-23 » est lu comme une date, sans décalage de fuseau. */
 export function formatDate(value: string, language: string): string {
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -27,6 +32,13 @@ export function formatMoney(amount: number, currency: string, language: string):
     currency,
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+/** Montant d'une facture, avec les centimes. */
+export function formatAmount(amount: number, language: string, currency = 'MAD'): string {
+  return new Intl.NumberFormat(INTL_LOCALES[language as Locale] ?? 'fr-FR', { style: 'currency', currency }).format(
+    amount,
+  );
 }
 
 export function formatNumber(value: number, language: string): string {

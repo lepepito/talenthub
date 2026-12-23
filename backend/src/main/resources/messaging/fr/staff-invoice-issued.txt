@@ -1,0 +1,5 @@
+Facture {{invoice.number}} : {{invoice.amount}} à régler avant le {{invoice.due}}
+
+La facture {{invoice.number}} du forfait {{plan.name}} est disponible : {{invoice.amount}} à régler avant le {{invoice.due}}.
+
+La consulter : {{recruiterUrl}}

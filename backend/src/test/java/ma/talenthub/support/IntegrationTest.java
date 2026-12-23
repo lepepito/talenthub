@@ -98,6 +98,31 @@ public abstract class IntegrationTest {
                 () -> "http://" + S3.getHost() + ":" + S3.getMappedPort(8333));
         registry.add("spring.mail.host", MAILPIT::getHost);
         registry.add("spring.mail.port", () -> MAILPIT.getMappedPort(1025));
+        registry.add("talenthub.platform-admin.email", () -> PLATFORM_ADMIN);
+        registry.add("talenthub.platform-admin.password", () -> PLATFORM_PASSWORD);
+    }
+
+    /** Compte de l'éditeur, créé au démarrage de l'application de test. */
+    protected static final String PLATFORM_ADMIN = "editeur@talenthub.test";
+    protected static final String PLATFORM_PASSWORD = "motdepasse-editeur";
+    private static Tenant platform;
+
+    /** Une seule connexion pour tous les tests : les connexions sont limitées par adresse. */
+    protected synchronized Tenant platformAdmin() throws Exception {
+        if (platform == null) {
+            var response = mvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsString(Map.of("email", PLATFORM_ADMIN,
+                                    "password", PLATFORM_PASSWORD))))
+                    .andReturn().getResponse();
+            assertThat(response.getStatus()).as("%s", response.getContentAsString()).isEqualTo(200);
+            JsonNode body = json.readTree(response.getContentAsString());
+            platform = new Tenant(UUID.fromString(body.path("company").path("id").asString()),
+                    body.path("company").path("slug").asString(),
+                    UUID.fromString(body.path("user").path("id").asString()), PLATFORM_ADMIN,
+                    body.path("accessToken").asString(), null);
+        }
+        return platform;
     }
 
     @Autowired

@@ -23,6 +23,7 @@ import ma.talenthub.messaging.Messaging;
 import ma.talenthub.offers.OfferCatalog;
 import ma.talenthub.offers.OfferView;
 import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.quota.Quotas;
 import ma.talenthub.shared.upload.Uploads;
 import ma.talenthub.shared.web.ApiException;
 import org.springframework.context.ApplicationEventPublisher;
@@ -45,11 +46,12 @@ public class ApplyService {
     private final ApplicationNotifier notifier;
     private final ApplicationEventPublisher publisher;
     private final AuditTrail audit;
+    private final Quotas quotas;
     private final Clock clock;
 
     ApplyService(OfferCatalog offers, Candidates candidates, Consents consents, PipelineService pipeline,
             JobApplicationRepository applications, ApplicationEventRepository events, ApplicationNotifier notifier,
-            ApplicationEventPublisher publisher, AuditTrail audit, Clock clock) {
+            ApplicationEventPublisher publisher, AuditTrail audit, Quotas quotas, Clock clock) {
         this.offers = offers;
         this.candidates = candidates;
         this.consents = consents;
@@ -59,6 +61,7 @@ public class ApplyService {
         this.notifier = notifier;
         this.publisher = publisher;
         this.audit = audit;
+        this.quotas = quotas;
         this.clock = clock;
     }
 
@@ -73,6 +76,9 @@ public class ApplyService {
             UUID signedIn) {
         OfferView offer = offers.findOpen(offerSlug)
                 .orElseThrow(() -> ApiException.notFound("offer.not_found", "Offre introuvable ou clôturée"));
+        if (!quotas.acceptingApplications()) {
+            throw ApiException.conflict("applications.paused", "Les candidatures sont momentanément fermées");
+        }
         if (!request.consent()) {
             throw ApiException.badRequest("application.consent_required",
                     "Votre accord est nécessaire pour traiter la candidature");

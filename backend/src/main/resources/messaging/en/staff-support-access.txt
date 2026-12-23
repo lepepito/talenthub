@@ -1,0 +1,7 @@
+TalentHub support access to your workspace
+
+The TalentHub team opened read-only access to your company's workspace, until {{support.until}}.
+
+Reason: {{support.reason}}
+
+Every page they view is recorded in your audit log: {{recruiterUrl}}

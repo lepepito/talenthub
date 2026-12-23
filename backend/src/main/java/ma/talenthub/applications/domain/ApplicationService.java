@@ -46,6 +46,7 @@ import ma.talenthub.offers.OfferStatus;
 import ma.talenthub.offers.OfferView;
 import ma.talenthub.offers.Translation;
 import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.quota.Quotas;
 import ma.talenthub.shared.security.CurrentUser;
 import ma.talenthub.shared.security.Role;
 import ma.talenthub.shared.tenant.TenantContext;
@@ -116,13 +117,14 @@ public class ApplicationService implements Applications {
     private final AuditTrail audit;
     private final CompanyDirectory companies;
     private final TrackingLinks links;
+    private final Quotas quotas;
     private final Clock clock;
 
     ApplicationService(JobApplicationRepository applications, ApplicationEventRepository events,
             StageRepository stages, PipelineService pipeline, OfferCatalog offers, Candidates candidates,
             Consents consents, Messaging messaging, UserDirectory users, ApplicationNotifier notifier,
             ApplicationEventPublisher publisher, AuditTrail audit, CompanyDirectory companies, TrackingLinks links,
-            Clock clock) {
+            Quotas quotas, Clock clock) {
         this.applications = applications;
         this.events = events;
         this.stages = stages;
@@ -137,6 +139,7 @@ public class ApplicationService implements Applications {
         this.audit = audit;
         this.companies = companies;
         this.links = links;
+        this.quotas = quotas;
         this.clock = clock;
     }
 
@@ -450,6 +453,9 @@ public class ApplicationService implements Applications {
         OfferView offer = offers.get(offerId);
         if (offer.status() == OfferStatus.ARCHIVED) {
             throw ApiException.conflict("offer.archived", "Cette offre est archivée");
+        }
+        if (!quotas.acceptingApplications()) {
+            throw ApiException.conflict("applications.paused", "Les candidatures sont momentanément fermées");
         }
         CandidateView candidate = candidates.register(input.candidate());
         String locale = input.candidate().locale() == null

@@ -51,7 +51,7 @@ export interface AuditEvent {
   action: string;
   entityType: string;
   entityId: string | null;
-  actorType: 'USER' | 'ANONYMOUS' | 'SYSTEM';
+  actorType: 'USER' | 'ANONYMOUS' | 'SYSTEM' | 'SUPPORT';
   actorId: string | null;
   actorName: string | null;
   ip: string | null;
@@ -883,4 +883,107 @@ export interface ExpenseInput {
   label: string;
   amount: number;
   spentOn: string;
+}
+
+export type SubscriptionStatus = 'TRIAL' | 'ACTIVE' | 'SUSPENDED';
+export type InvoiceStatus = 'ISSUED' | 'PAID' | 'CANCELLED';
+
+export interface Plan {
+  code: string;
+  name: string;
+  /** Sans limite quand la valeur est absente. */
+  maxActiveOffers: number | null;
+  maxUsers: number | null;
+  maxMonthlyApplications: number | null;
+  monthlyPrice: number;
+  active: boolean;
+}
+
+export interface Usage {
+  offers: number;
+  users: number;
+  applications: number;
+}
+
+export interface SubscriptionDetails {
+  id: string;
+  planCode: string;
+  status: SubscriptionStatus;
+  trialEndsOn: string | null;
+  trialExpired: boolean;
+  nextInvoiceOn: string | null;
+  suspensionReason: string | null;
+  billingName: string | null;
+  billingAddress: string | null;
+  billingTaxId: string | null;
+}
+
+export interface SubscriptionOverview {
+  subscription: SubscriptionDetails;
+  plan: Plan;
+  usage: Usage;
+  plans: Plan[];
+}
+
+export interface BillingDetails {
+  name: string;
+  address: string;
+  taxId: string;
+}
+
+export interface Invoice {
+  id: string;
+  number: string;
+  planCode: string;
+  planName: string;
+  periodStart: string;
+  periodEnd: string;
+  amountExclTax: number;
+  taxRate: number;
+  taxAmount: number;
+  amountInclTax: number;
+  status: InvoiceStatus;
+  issuedOn: string;
+  dueOn: string;
+  paidOn: string | null;
+  paymentReference: string | null;
+  cancellationReason: string | null;
+  billingName: string;
+  billingAddress: string | null;
+  billingTaxId: string | null;
+  overdue: boolean;
+}
+
+export interface CompanyRow {
+  id: string;
+  name: string;
+  slug: string;
+  type: CompanyType;
+  planCode: string | null;
+  status: SubscriptionStatus | null;
+  trialEndsOn: string | null;
+  trialExpired: boolean;
+  usage: Usage;
+  unpaid: number;
+}
+
+export interface CompanyDetail {
+  company: Company;
+  subscription: SubscriptionOverview;
+  invoices: Invoice[];
+  compliance: { retentionMonths: number; expiringSoon: number; erased: number };
+}
+
+export interface SubscriptionAdjustment {
+  planCode?: string;
+  status?: SubscriptionStatus;
+  trialEndsOn?: string;
+  reason: string;
+}
+
+export interface SupportSession {
+  accessToken: string;
+  expiresInSeconds: number;
+  user: User;
+  company: Company;
 }

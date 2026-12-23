@@ -90,11 +90,4 @@ class CompanyController {
     CompanyView removeLogo() {
         return companies.removeLogo();
     }
-
-    /** Console de l'éditeur : liste des entreprises clientes. */
-    @GetMapping("/platform/companies")
-    @PreAuthorize("hasRole('SERVICE_ADMIN')")
-    List<CompanyView> allClients() {
-        return companies.clients();
-    }
 }

@@ -1,4 +1,6 @@
+import BusinessOutlined from '@mui/icons-material/BusinessOutlined';
 import CorporateFareOutlined from '@mui/icons-material/CorporateFareOutlined';
+import CreditCardOutlined from '@mui/icons-material/CreditCardOutlined';
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
 import EventOutlined from '@mui/icons-material/EventOutlined';
 import GroupOutlined from '@mui/icons-material/GroupOutlined';
@@ -10,6 +12,7 @@ import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import PersonSearchOutlined from '@mui/icons-material/PersonSearchOutlined';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
+import SellOutlined from '@mui/icons-material/SellOutlined';
 import WorkOutlineRounded from '@mui/icons-material/WorkOutlineRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -25,6 +28,7 @@ import { useAppSelector } from '../../app/store';
 import { Highlight } from '../../ui/Highlight';
 import { LanguageSelect } from '../../ui/LanguageSelect';
 import { Logo } from '../../ui/Logo';
+import { SupportBanner } from '../support/SupportBanner';
 
 const WIDTH = 248;
 
@@ -44,6 +48,7 @@ export function AppShell() {
           bgcolor: 'background.paper',
           borderBottom: 1,
           borderColor: 'divider',
+          '@media print': { display: 'none' },
         }}
       >
         <IconButton onClick={() => setOpen(true)} aria-label={t('nav.menu')}>
@@ -65,6 +70,7 @@ export function AppShell() {
           bgcolor: 'background.paper',
           borderRight: 1,
           borderColor: 'divider',
+          '@media print': { display: 'none' },
         }}
       >
         <Navigation />
@@ -75,7 +81,11 @@ export function AppShell() {
         </Box>
       </Drawer>
 
-      <Box component="main" sx={{ flex: 1, minWidth: 0, px: { xs: 2, md: 5 }, py: { xs: 3, md: 4 } }}>
+      <Box
+        component="main"
+        sx={{ flex: 1, minWidth: 0, px: { xs: 2, md: 5 }, py: { xs: 3, md: 4 }, '@media print': { p: 0 } }}
+      >
+        <SupportBanner />
         <Outlet />
       </Box>
     </Box>
@@ -87,23 +97,37 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
   const company = useAppSelector((s) => s.auth.company);
+  const support = useAppSelector((s) => Boolean(s.auth.support));
   const [logout] = useLogoutMutation();
-  // Relu de temps en temps : une demande d'avis doit apparaître sans recharger la page.
-  const { data: pending } = usePendingEvaluationsQuery(undefined, { pollingInterval: 60_000 });
+  const platform = user?.role === 'SERVICE_ADMIN';
+  // Relu de temps en temps : une demande d'avis doit apparaître sans recharger la page. Ni l'éditeur ni
+  // son support n'ont d'avis à donner.
+  const { data: pending } = usePendingEvaluationsQuery(undefined, {
+    pollingInterval: 60_000,
+    skip: platform || support,
+  });
 
-  const links = [
+  const platformLinks = [
+    { to: '/plateforme/entreprises', label: t('nav.companies'), icon: BusinessOutlined, visible: true },
+    { to: '/plateforme/forfaits', label: t('nav.plans'), icon: SellOutlined, visible: true },
+    { to: '/plateforme/journal', label: t('nav.audit'), icon: HistoryOutlined, visible: true },
+  ];
+  const companyLinks = [
     { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true },
     { to: '/pilotage', label: t('nav.dashboard'), icon: InsightsOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
     { to: '/candidats', label: t('nav.candidates'), icon: PersonSearchOutlined, visible: user?.role !== 'HIRING_MANAGER' },
     { to: '/entretiens', label: t('nav.interviews'), icon: EventOutlined, visible: true },
-    { to: '/avis', label: t('nav.evaluations'), icon: RateReviewOutlined, visible: true, count: pending?.length },
-    { to: '/agenda', label: t('nav.agenda'), icon: EventAvailableOutlined, visible: true },
+    { to: '/avis', label: t('nav.evaluations'), icon: RateReviewOutlined, visible: !support, count: pending?.length },
+    { to: '/agenda', label: t('nav.agenda'), icon: EventAvailableOutlined, visible: !support },
     { to: '/modeles', label: t('nav.templates'), icon: MailOutlineRounded, visible: user?.role !== 'HIRING_MANAGER' },
     { to: '/equipe', label: t('nav.team'), icon: GroupOutlined, visible: true },
     { to: '/entreprise', label: t('nav.company'), icon: CorporateFareOutlined, visible: true },
+    { to: '/abonnement', label: t('nav.subscription'), icon: CreditCardOutlined, visible: user?.role === 'COMPANY_ADMIN' },
     { to: '/journal', label: t('nav.audit'), icon: HistoryOutlined, visible: user?.role === 'COMPANY_ADMIN' },
   ];
+  const links: { to: string; label: string; icon: typeof HomeOutlined; visible: boolean; count?: number }[] =
+    platform ? platformLinks : companyLinks;
 
   const signOut = async () => {
     await logout();
@@ -178,15 +202,18 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
           )}
         </Box>
         <LanguageSelect />
-        <Button
-          color="secondary"
-          size="small"
-          startIcon={<LogoutOutlined />}
-          onClick={() => void signOut()}
-          sx={{ ml: -0.5 }}
-        >
-          {t('nav.logout')}
-        </Button>
+        {/* Pendant un accès de support, on revient d'abord à sa propre session (bandeau du haut). */}
+        {!support && (
+          <Button
+            color="secondary"
+            size="small"
+            startIcon={<LogoutOutlined />}
+            onClick={() => void signOut()}
+            sx={{ ml: -0.5 }}
+          >
+            {t('nav.logout')}
+          </Button>
+        )}
       </Box>
     </Box>
   );

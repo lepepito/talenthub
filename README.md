@@ -62,6 +62,12 @@ Grilles pondérées par étape et avis indépendants, masqués tant qu'on n'a pa
 Délais, parcours des candidatures, sources, coûts et charge de l'équipe :
 [docs/pilotage.md](docs/pilotage.md).
 
+## Abonnements et console d'administration
+
+Forfaits avec quotas et alertes, factures mensuelles, console de l'éditeur et accès de support tracé
+en lecture seule : [docs/abonnements.md](docs/abonnements.md). Pour créer le compte de l'éditeur,
+renseigner `PLATFORM_ADMIN_EMAIL` et `PLATFORM_ADMIN_PASSWORD` (dans `.env` avec Docker).
+
 ## Données personnelles
 
 Durée de conservation, purge, export et droits des candidats : [docs/conservation.md](docs/conservation.md).
@@ -106,7 +112,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
-| `docs/` | Conservation des données, recherche, évaluations, tableaux de bord, pertinence |
+| `docs/` | Abonnements, conservation des données, recherche, évaluations, tableaux de bord, pertinence |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises

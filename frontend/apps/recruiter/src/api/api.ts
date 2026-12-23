@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery, refreshSession } from './baseQuery';
-import { companyChanged, sessionClosed, sessionOpened } from './session';
+import { companyChanged, sessionClosed, sessionOpened, supportOpened } from './session';
 import type {
   ActionResult,
   Agenda,
@@ -11,9 +11,12 @@ import type {
   Scorecard,
   SheetInput,
   AuditEvent,
+  BillingDetails,
   Board,
   CalendarInfo,
   Company,
+  CompanyDetail,
+  CompanyRow,
   CvAnalysis,
   CvCorrection,
   Dashboard,
@@ -24,6 +27,7 @@ import type {
   CreateUserRequest,
   Interview,
   Interviewer,
+  Invoice,
   LoginRequest,
   MatchScore,
   MessagePreview,
@@ -34,6 +38,7 @@ import type {
   OfferData,
   OfferStatus,
   Page,
+  Plan,
   RegisterRequest,
   RejectionReason,
   Retention,
@@ -43,8 +48,12 @@ import type {
   SkillOption,
   Stage,
   StageInput,
+  SubscriptionAdjustment,
+  SubscriptionOverview,
+  SubscriptionStatus,
   SuggestRequest,
   Suggestions,
+  SupportSession,
   UpdateCompanyRequest,
   UpdateUserRequest,
   User,
@@ -73,7 +82,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -497,9 +506,97 @@ export const api = createApi({
       invalidatesTags: ['Agenda', 'Interviews', 'Audit'],
     }),
 
-    auditEvents: build.query<Page<AuditEvent>, { page: number; size: number; action?: string }>({
-      query: (params) => ({ url: '/audit-events', params }),
+    auditEvents: build.query<Page<AuditEvent>, { page: number; size: number; action?: string; platform?: boolean }>({
+      query: ({ platform, ...params }) => ({ url: platform ? '/platform/audit-events' : '/audit-events', params }),
       providesTags: ['Audit'],
+    }),
+
+    subscription: build.query<SubscriptionOverview, void>({
+      query: () => '/subscription',
+      providesTags: ['Subscription'],
+    }),
+    choosePlan: build.mutation<SubscriptionOverview, string>({
+      query: (planCode) => ({ url: '/subscription/plan', method: 'PUT', body: { planCode } }),
+      invalidatesTags: ['Subscription', 'Audit'],
+    }),
+    saveBillingDetails: build.mutation<SubscriptionOverview, BillingDetails>({
+      query: (body) => ({ url: '/subscription/billing', method: 'PUT', body }),
+      invalidatesTags: ['Subscription', 'Audit'],
+    }),
+    invoices: build.query<Invoice[], void>({
+      query: () => '/subscription/invoices',
+      providesTags: ['Invoices'],
+    }),
+    invoice: build.query<Invoice, string>({
+      query: (id) => `/subscription/invoices/${id}`,
+      providesTags: ['Invoices'],
+    }),
+
+    platformCompanies: build.query<
+      Page<CompanyRow>,
+      { query?: string; status?: SubscriptionStatus; page: number; size: number }
+    >({
+      query: (params) => ({ url: '/platform/companies', params }),
+      providesTags: ['Platform'],
+    }),
+    platformCompany: build.query<CompanyDetail, string>({
+      query: (companyId) => `/platform/companies/${companyId}`,
+      providesTags: ['Platform'],
+    }),
+    adjustSubscription: build.mutation<SubscriptionOverview, SubscriptionAdjustment & { companyId: string }>({
+      query: ({ companyId, ...body }) => ({
+        url: `/platform/companies/${companyId}/subscription`,
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: ['Platform', 'Audit'],
+    }),
+    recordPayment: build.mutation<Invoice, { companyId: string; invoiceId: string; paidOn: string; reference: string }>({
+      query: ({ companyId, invoiceId, ...body }) => ({
+        url: `/platform/companies/${companyId}/invoices/${invoiceId}/payment`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Platform', 'Audit'],
+    }),
+    cancelInvoice: build.mutation<Invoice, { companyId: string; invoiceId: string; reason: string }>({
+      query: ({ companyId, invoiceId, reason }) => ({
+        url: `/platform/companies/${companyId}/invoices/${invoiceId}/cancel`,
+        method: 'POST',
+        body: { reason },
+      }),
+      invalidatesTags: ['Platform', 'Audit'],
+    }),
+    platformPlans: build.query<Plan[], void>({
+      query: () => '/platform/plans',
+      providesTags: ['Plans'],
+    }),
+    updatePlan: build.mutation<Plan, Plan>({
+      query: ({ code, ...body }) => ({ url: `/platform/plans/${code}`, method: 'PUT', body }),
+      invalidatesTags: ['Plans', 'Platform', 'Audit'],
+    }),
+    openSupport: build.mutation<SupportSession, { companyId: string; reason: string }>({
+      query: ({ companyId, reason }) => ({
+        url: `/platform/companies/${companyId}/support-session`,
+        method: 'POST',
+        body: { reason },
+      }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null);
+        if (result) {
+          // Rien de la console ni d'un accès précédent ne doit se mélanger à l'espace consulté.
+          dispatch(api.util.resetApiState());
+          dispatch(supportOpened(result.data));
+        }
+      },
+    }),
+    // Le cookie de l'éditeur est resté en place : on rouvre sa propre session.
+    endSupport: build.mutation<boolean, void>({
+      queryFn: async (_, queryApi) => {
+        const restored = await refreshSession(queryApi);
+        queryApi.dispatch(api.util.resetApiState());
+        return { data: restored };
+      },
     }),
   }),
 });
@@ -578,4 +675,18 @@ export const {
   useExpensesQuery,
   useCreateExpenseMutation,
   useDeleteExpenseMutation,
+  useSubscriptionQuery,
+  useChoosePlanMutation,
+  useSaveBillingDetailsMutation,
+  useInvoicesQuery,
+  useInvoiceQuery,
+  usePlatformCompaniesQuery,
+  usePlatformCompanyQuery,
+  useAdjustSubscriptionMutation,
+  useRecordPaymentMutation,
+  useCancelInvoiceMutation,
+  usePlatformPlansQuery,
+  useUpdatePlanMutation,
+  useOpenSupportMutation,
+  useEndSupportMutation,
 } = api;

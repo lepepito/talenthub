@@ -18,4 +18,7 @@ public interface CompanyDirectory {
 
     /** Toutes les entreprises clientes, pour les traitements planifiés du worker. */
     List<UUID> allCompanyIds();
+
+    /** Les entreprises clientes, par nom, pour la console de l'éditeur. */
+    List<CompanyView> clients();
 }

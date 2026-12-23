@@ -135,13 +135,19 @@ export default function OfferPage({ loaderData, actionData }: Route.ComponentPro
               {facts.map(([term, value]) => (
                 <div key={term}>
                   <dt>{term}</dt>
-                  <dd dir="auto">{value}</dd>
+                  <dd>
+                    <bdi>{value}</bdi>
+                  </dd>
                 </div>
               ))}
             </dl>
-            <a href="#postuler" className="button button--primary button--wide offer__cta">
-              {t.apply}
-            </a>
+            {offer.acceptingApplications ? (
+              <a href="#postuler" className="button button--primary button--wide offer__cta">
+                {t.apply}
+              </a>
+            ) : (
+              <p className="muted">{t.pausedTitle}</p>
+            )}
           </aside>
 
           <div className="offer__main">
@@ -200,19 +206,30 @@ export default function OfferPage({ loaderData, actionData }: Route.ComponentPro
             </section>
 
             <section id="postuler" className="sheet apply">
-              <ApplyForm
-                offer={offer}
-                company={company}
-                locale={locale}
-                base={base}
-                result={actionData as ApplyResult | undefined}
-                profile={profile}
-              />
+              {/* La réponse à un envoi reste affichée même si le quota vient d'être atteint. */}
+              {offer.acceptingApplications || actionData ? (
+                <ApplyForm
+                  offer={offer}
+                  company={company}
+                  locale={locale}
+                  base={base}
+                  result={actionData as ApplyResult | undefined}
+                  profile={profile}
+                />
+              ) : (
+                <>
+                  <h2>{t.pausedTitle}</h2>
+                  <p className="muted">{t.pausedBody}</p>
+                  <Link to={home} className="button button--quiet">
+                    {t.otherRoles}
+                  </Link>
+                </>
+              )}
             </section>
           </div>
         </div>
       </main>
-      <StickyApply label={t.apply} />
+      {offer.acceptingApplications && <StickyApply label={t.apply} />}
       <script
         type="application/ld+json"
         nonce={nonce}

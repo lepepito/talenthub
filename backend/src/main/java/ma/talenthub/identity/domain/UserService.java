@@ -11,6 +11,8 @@ import ma.talenthub.identity.UserDirectory;
 import ma.talenthub.identity.UserView;
 import ma.talenthub.shared.Emails;
 import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.quota.Metric;
+import ma.talenthub.shared.quota.Quotas;
 import ma.talenthub.shared.security.CurrentUser;
 import ma.talenthub.shared.security.Role;
 import ma.talenthub.shared.tenant.TenantContext;
@@ -35,15 +37,17 @@ public class UserService implements UserDirectory {
     private final RefreshTokenRepository refreshTokens;
     private final PasswordEncoder passwordEncoder;
     private final AuditTrail audit;
+    private final Quotas quotas;
     private final Clock clock;
 
     UserService(UserAccountRepository users, LoginIdentityRepository identities, RefreshTokenRepository refreshTokens,
-            PasswordEncoder passwordEncoder, AuditTrail audit, Clock clock) {
+            PasswordEncoder passwordEncoder, AuditTrail audit, Quotas quotas, Clock clock) {
         this.users = users;
         this.identities = identities;
         this.refreshTokens = refreshTokens;
         this.passwordEncoder = passwordEncoder;
         this.audit = audit;
+        this.quotas = quotas;
         this.clock = clock;
     }
 
@@ -73,6 +77,7 @@ public class UserService implements UserDirectory {
         if (identities.existsById(email)) {
             throw ApiException.conflict("auth.email_taken", "Un compte existe déjà avec cette adresse e-mail");
         }
+        quotas.requireRoom(Metric.USERS);
         UserAccount user = users.save(new UserAccount(email, passwordEncoder.encode(command.password()),
                 command.fullName().strip(), command.role(), command.locale()));
         identities.save(new LoginIdentity(email, user.getId(), TenantContext.require()));
@@ -103,6 +108,9 @@ public class UserService implements UserDirectory {
             user.changeRole(command.role());
         }
         if (activeChange) {
+            if (command.active()) {
+                quotas.requireRoom(Metric.USERS);
+            }
             user.setActive(command.active());
             audit.record(command.active() ? "user.reactivated" : "user.deactivated", "user", id);
         }

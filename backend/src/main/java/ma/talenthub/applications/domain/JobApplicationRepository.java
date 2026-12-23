@@ -1,5 +1,6 @@
 package ma.talenthub.applications.domain;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -20,6 +21,8 @@ interface JobApplicationRepository extends JpaRepository<JobApplication, UUID> {
     List<JobApplication> findByCandidateIdOrderByAppliedAtDesc(UUID candidateId);
 
     List<JobApplication> findByMergedIntoIn(Collection<UUID> ids);
+
+    long countByAppliedAtGreaterThanEqualAndStatusNot(Instant since, ApplicationStatus status);
 
     /**
      * Ces candidatures et celles que des fusions leur ont rattachées, avec pour chacune la candidature

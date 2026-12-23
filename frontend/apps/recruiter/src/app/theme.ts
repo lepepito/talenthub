@@ -57,6 +57,7 @@ export function buildTheme(direction: 'ltr' | 'rtl') {
       MuiCssBaseline: {
         styleOverrides: {
           body: { backgroundColor: colors.paper },
+          '@media print': { body: { backgroundColor: '#FFFFFF' } },
           ':focus-visible': { outline: `2px solid ${colors.pen}`, outlineOffset: 2 },
           '@media (prefers-reduced-motion: reduce)': {
             '*, *::before, *::after': { animationDuration: '0.01ms !important', transitionDuration: '0.01ms !important' },

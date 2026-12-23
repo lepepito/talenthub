@@ -8,11 +8,13 @@ import { Link } from 'react-router';
 import { useOffersQuery, useUsersQuery } from '../../api/api';
 import { useAppSelector } from '../../app/store';
 import { PageHeader } from '../../ui/PageHeader';
+import { BillingAlert } from '../billing/BillingAlert';
 
 export function HomePage() {
   const { t } = useTranslation();
   const user = useAppSelector((s) => s.auth.user);
   const company = useAppSelector((s) => s.auth.company);
+  const support = useAppSelector((s) => Boolean(s.auth.support));
   const { data: users = [] } = useUsersQuery();
   const isAdmin = user?.role === 'COMPANY_ADMIN';
   const canWrite = user?.role !== 'HIRING_MANAGER';
@@ -27,7 +29,11 @@ export function HomePage() {
 
   return (
     <>
-      <PageHeader title={t('home.greeting', { name: firstName })} description={isAdmin ? t('home.intro') : undefined} />
+      <PageHeader
+        title={support ? (company?.name ?? '') : t('home.greeting', { name: firstName })}
+        description={support ? t('home.supportIntro') : isAdmin ? t('home.intro') : undefined}
+      />
+      {isAdmin && <BillingAlert />}
       {steps.length > 0 && (
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, maxWidth: 760, borderTop: 1, borderColor: 'divider' }}>
           {steps.map((step) => (
@@ -57,9 +63,11 @@ export function HomePage() {
                   {t(`home.${step.key}.text`)}
                 </Typography>
               </Box>
-              <Button component={Link} to={step.to} variant={step.done ? 'text' : 'contained'}>
-                {t(`home.${step.key}.action`)}
-              </Button>
+              {!support && (
+                <Button component={Link} to={step.to} variant={step.done ? 'text' : 'contained'}>
+                  {t(`home.${step.key}.action`)}
+                </Button>
+              )}
             </Box>
           ))}
         </Box>

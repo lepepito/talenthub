@@ -1,0 +1,5 @@
+Your TalentHub trial ends on {{trial.end}}
+
+Your company's free trial ends on {{trial.end}}. After that date, you will need a plan to publish an offer or add an account. Your data stays available.
+
+Choose a plan: {{recruiterUrl}}

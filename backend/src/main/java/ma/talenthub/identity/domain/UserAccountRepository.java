@@ -14,4 +14,6 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     List<UserAccount> findByActiveTrueOrderByFullNameAsc();
 
     long countByRoleAndActiveTrue(Role role);
+
+    long countByActiveTrue();
 }

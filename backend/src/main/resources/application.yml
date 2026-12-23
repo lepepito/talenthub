@@ -112,6 +112,12 @@ talenthub:
     # 32 octets en base64 (openssl rand -base64 32). Obligatoires avec le profil « prod ».
     storage-key: ${STORAGE_KEY:}
     link-key: ${LINK_KEY:}
+  billing:
+    # Essai gratuit à l'inscription, avec les limites de ce forfait.
+    trial-plan: CROISSANCE
+    trial-days: 14
+    # TVA appliquée aux factures (Maroc).
+    vat-rate: 20
   storage:
     endpoint: ${S3_ENDPOINT:http://localhost:8333}
     region: ${S3_REGION:us-east-1}

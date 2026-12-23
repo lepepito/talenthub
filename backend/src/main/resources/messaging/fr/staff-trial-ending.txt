@@ -1,0 +1,5 @@
+Votre essai de TalentHub se termine le {{trial.end}}
+
+L'essai gratuit de votre entreprise se termine le {{trial.end}}. Après cette date, il faudra choisir un forfait pour publier une offre ou ajouter un compte. Vos données restent consultables.
+
+Choisir un forfait : {{recruiterUrl}}

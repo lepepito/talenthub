@@ -11,6 +11,7 @@ import ma.talenthub.identity.CompanyView;
 import ma.talenthub.offers.OfferView;
 import ma.talenthub.offers.domain.OfferService;
 import ma.talenthub.shared.tenant.TenantScope;
+import ma.talenthub.shared.quota.Quotas;
 import ma.talenthub.shared.web.ApiException;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
@@ -36,11 +37,13 @@ class PublicCareersController {
     private final CompanyDirectory companies;
     private final OfferService offers;
     private final TenantScope tenantScope;
+    private final Quotas quotas;
 
-    PublicCareersController(CompanyDirectory companies, OfferService offers, TenantScope tenantScope) {
+    PublicCareersController(CompanyDirectory companies, OfferService offers, TenantScope tenantScope, Quotas quotas) {
         this.companies = companies;
         this.offers = offers;
         this.tenantScope = tenantScope;
+        this.quotas = quotas;
     }
 
     @GetMapping("/{company}")
@@ -79,7 +82,7 @@ class PublicCareersController {
             @RequestParam(required = false) String lang) {
         CompanyView company = require(slug);
         return tenantScope.execute(company.id(), () -> offers.findOpen(offerSlug)
-                .map(o -> PublicOffers.detail(o, lang))
+                .map(o -> PublicOffers.detail(o, lang, quotas.acceptingApplications()))
                 .orElseThrow(() -> ApiException.notFound("offer.not_found", "Offre introuvable ou clôturée")));
     }
 

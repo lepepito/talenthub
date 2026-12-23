@@ -97,6 +97,7 @@ public class CompanyService implements CompanyDirectory {
         return companies.findClientIds();
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<CompanyView> clients() {
         return companies.findByTypeNotOrderByName(CompanyType.PLATFORM).stream().map(Company::toView).toList();

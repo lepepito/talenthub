@@ -1,0 +1,7 @@
+{{plan.name}} plan: {{quota.percent}}% of the limit reached ({{quota.label}})
+
+Your company has {{quota.used}} {{quota.label}}, for a limit of {{quota.limit}} on the {{plan.name}} plan.
+
+{{quota.consequence}}
+
+See your subscription: {{recruiterUrl}}

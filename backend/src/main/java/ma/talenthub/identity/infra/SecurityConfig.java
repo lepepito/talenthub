@@ -7,6 +7,7 @@ import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import ma.talenthub.identity.domain.SecurityProperties;
+import ma.talenthub.shared.audit.AuditTrail;
 import ma.talenthub.shared.ratelimit.RateLimitFilter;
 import ma.talenthub.shared.ratelimit.RateLimitProperties;
 import ma.talenthub.shared.ratelimit.RateLimiter;
@@ -50,7 +51,7 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, ProblemWriter problems, RateLimiter limiter,
-            RateLimitProperties limits) throws Exception {
+            RateLimitProperties limits, AuditTrail audit) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable) // API sans session : le jeton est envoyé explicitement
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -69,7 +70,8 @@ class SecurityConfig {
                         .accessDeniedHandler(problems))
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(problems).accessDeniedHandler(problems))
                 .addFilterAfter(new TenantBindingFilter(), BearerTokenAuthenticationFilter.class)
-                .addFilterAfter(new RateLimitFilter(limiter, limits, problems), TenantBindingFilter.class);
+                .addFilterAfter(new RateLimitFilter(limiter, limits, problems), TenantBindingFilter.class)
+                .addFilterAfter(new SupportAccessFilter(audit, problems), RateLimitFilter.class);
         return http.build();
     }
 

@@ -48,6 +48,8 @@ export interface Offer extends OfferSummary {
   skills: string[];
   requiredLanguages: { code: string; level: string; required: boolean }[];
   questions: Question[];
+  /** Faux quand l'abonnement de l'entreprise est suspendu. */
+  acceptingApplications: boolean;
 }
 
 export type PublicStatus =

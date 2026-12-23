@@ -1,0 +1,5 @@
+Invoice {{invoice.number}}: {{invoice.amount}} due by {{invoice.due}}
+
+Invoice {{invoice.number}} for the {{plan.name}} plan is available: {{invoice.amount}} due by {{invoice.due}}.
+
+View it: {{recruiterUrl}}

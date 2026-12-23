@@ -11,6 +11,7 @@ import java.util.HexFormat;
 import java.util.UUID;
 import ma.talenthub.shared.Ids;
 import ma.talenthub.shared.security.CurrentUser;
+import ma.talenthub.shared.security.Role;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -44,6 +45,23 @@ class TokenService {
                 .claim(CurrentUser.TENANT_CLAIM, tenantId.toString())
                 .claim(CurrentUser.ROLE_CLAIM, user.getRole().name())
                 .claim(CurrentUser.NAME_CLAIM, user.getFullName())
+                .build();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
+
+    /** Jeton de support : lecture seule dans l'entreprise visée, sans rafraîchissement possible. */
+    String supportToken(UUID adminId, UUID tenantId, String name, Instant expiresAt) {
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(SecurityProperties.ISSUER)
+                .issuedAt(clock.instant())
+                .expiresAt(expiresAt)
+                .subject(adminId.toString())
+                .id(Ids.next().toString())
+                .claim(CurrentUser.TENANT_CLAIM, tenantId.toString())
+                .claim(CurrentUser.ROLE_CLAIM, Role.COMPANY_ADMIN.name())
+                .claim(CurrentUser.NAME_CLAIM, name)
+                .claim(CurrentUser.SUPPORT_CLAIM, true)
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

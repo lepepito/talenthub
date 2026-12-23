@@ -19,12 +19,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import ma.talenthub.billing.domain.SubscriptionService;
+import ma.talenthub.shared.tenant.TenantScope;
 import ma.talenthub.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -84,7 +87,14 @@ class TenantIsolationIT extends IntegrationTest {
     private static final Set<String> SHARED = Set.of("GET /api/v1/referential/skills");
 
     /** Réservées à l'éditeur du service : un client doit recevoir 403. */
-    private static final Set<String> PLATFORM_ONLY = Set.of("GET /api/v1/platform/companies");
+    private static final Set<String> PLATFORM_ONLY = Set.of("GET /api/v1/platform/companies",
+            "GET /api/v1/platform/companies/{companyId}",
+            "PUT /api/v1/platform/companies/{companyId}/subscription",
+            "POST /api/v1/platform/companies/{companyId}/invoices/{invoiceId}/payment",
+            "POST /api/v1/platform/companies/{companyId}/invoices/{invoiceId}/cancel",
+            "POST /api/v1/platform/companies/{companyId}/support-session",
+            "GET /api/v1/platform/plans", "PUT /api/v1/platform/plans/{code}",
+            "GET /api/v1/platform/audit-events");
 
     /** Appel d'une route avec le jeton de A : chemin visant B, corps éventuel, statut attendu. */
     private record Attack(String path, String body, int expectedStatus, boolean multipart) {
@@ -107,6 +117,15 @@ class TenantIsolationIT extends IntegrationTest {
     @Qualifier("requestMappingHandlerMapping")
     private RequestMappingHandlerMapping mappings;
 
+    @Autowired
+    private TenantScope tenants;
+
+    @Autowired
+    private JdbcClient jdbc;
+
+    @Autowired
+    private SubscriptionService subscriptions;
+
     @Test
     void noRouteExposesAnotherCompanysData() throws Exception {
         Tenant a = registerCompany("Entreprise A");
@@ -114,10 +133,11 @@ class TenantIsolationIT extends IntegrationTest {
         String victimTemplate = createCustomTemplate(b, "Modèle Secrete");
         String victimOffer = createOffer(b, "Offre Secrete");
         Victim victim = applicationOf(b);
+        String invoice = invoiceOf(b);
         List<String> secrets = List.of(b.companyId().toString(), b.adminId().toString(), b.email(), victimOffer,
                 victim.application(), victim.email(), victim.interview(), "Secrete");
 
-        Map<String, Attack> attacks = attacksAgainst(b, victimTemplate, victimOffer, victim);
+        Map<String, Attack> attacks = attacksAgainst(b, victimTemplate, victimOffer, victim, invoice);
         Set<String> declared = new TreeSet<>(attacks.keySet());
         declared.addAll(ANONYMOUS);
         declared.addAll(CAREER_SITE);
@@ -158,7 +178,13 @@ class TenantIsolationIT extends IntegrationTest {
             }
         }
         for (String route : PLATFORM_ONLY) {
-            var response = mvc.perform(as(a, request(HttpMethod.GET, route.substring(route.indexOf(' ') + 1))))
+            String path = route.substring(route.indexOf(' ') + 1)
+                    .replace("{companyId}", b.companyId().toString())
+                    .replace("{invoiceId}", invoice)
+                    .replace("{code}", "ENTREPRISE");
+            var response = mvc.perform(as(a, request(HttpMethod.valueOf(route.substring(0, route.indexOf(' '))), path))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
                     .andReturn().getResponse();
             assertThat(response.getStatus()).as(route).isEqualTo(403);
         }
@@ -274,9 +300,27 @@ class TenantIsolationIT extends IntegrationTest {
                 managerId == null ? "" : ",\"managerId\":\"" + managerId + "\"");
     }
 
+    /** Une facture de B, que A ne doit pas pouvoir lire. */
+    private String invoiceOf(Tenant tenant) throws Exception {
+        send(tenant, request(HttpMethod.PUT, "/api/v1/subscription/plan"), "{\"planCode\":\"CROISSANCE\"}", 200);
+        tenants.run(tenant.companyId(),
+                () -> jdbc.sql("update subscription set next_invoice_on = current_date").update());
+        tenants.execute(tenant.companyId(), subscriptions::issueDueInvoices);
+        return send(tenant, request(HttpMethod.GET, "/api/v1/subscription/invoices"), null, 200)
+                .path(0).path("id").asString();
+    }
+
     private Map<String, Attack> attacksAgainst(Tenant victim, String victimTemplate, String victimOffer,
-            Victim candidature) {
+            Victim candidature, String invoice) {
         Map<String, Attack> attacks = new LinkedHashMap<>();
+        attacks.put("GET /api/v1/subscription", new Attack("/api/v1/subscription", null, 200));
+        attacks.put("PUT /api/v1/subscription/plan",
+                new Attack("/api/v1/subscription/plan", "{\"planCode\":\"CROISSANCE\"}", 200));
+        attacks.put("PUT /api/v1/subscription/billing",
+                new Attack("/api/v1/subscription/billing", "{\"name\":\"Entreprise A\"}", 200));
+        attacks.put("GET /api/v1/subscription/invoices", new Attack("/api/v1/subscription/invoices", null, 200));
+        attacks.put("GET /api/v1/subscription/invoices/{id}",
+                new Attack("/api/v1/subscription/invoices/" + invoice, null, 404));
         attacks.put("GET /api/v1/me", new Attack("/api/v1/me", null, 200));
         attacks.put("GET /api/v1/company", new Attack("/api/v1/company", null, 200));
         attacks.put("GET /api/v1/company/site", new Attack("/api/v1/company/site", null, 200));

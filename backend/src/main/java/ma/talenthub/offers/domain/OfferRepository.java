@@ -16,6 +16,8 @@ interface OfferRepository extends JpaRepository<Offer, UUID> {
 
     boolean existsBySlug(String slug);
 
+    long countByStatus(OfferStatus status);
+
     Optional<Offer> findBySlug(String slug);
 
     @Query("""

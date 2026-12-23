@@ -4,10 +4,15 @@ import { AppShell } from '../shell/AppShell';
 
 export function RequireAuth() {
   const status = useAppSelector((s) => s.auth.status);
+  const role = useAppSelector((s) => s.auth.user?.role);
   const location = useLocation();
   if (status !== 'authenticated') {
     return <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
   }
+  // La console est réservée à l'éditeur, qui n'a pas d'espace d'entreprise à lui.
+  const console = /^\/plateforme(\/|$)/.test(location.pathname);
+  if (role === 'SERVICE_ADMIN' && !console) return <Navigate to="/plateforme/entreprises" replace />;
+  if (role !== 'SERVICE_ADMIN' && console) return <Navigate to="/" replace />;
   return <AppShell />;
 }
 

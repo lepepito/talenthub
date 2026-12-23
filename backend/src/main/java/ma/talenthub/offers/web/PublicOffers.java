@@ -35,7 +35,7 @@ final class PublicOffers {
             List<String> languages, String department, String city, String country, WorkMode workMode,
             ContractType contractType, Integer durationMonths, Salary salary, int minExperienceYears,
             EducationLevel educationLevel, List<String> skills, List<LanguageRequirement> requiredLanguages,
-            List<Question> questions, Instant publishedAt, LocalDate closesOn) {
+            List<Question> questions, Instant publishedAt, LocalDate closesOn, boolean acceptingApplications) {
     }
 
     static Summary summary(OfferView offer, String locale) {
@@ -44,7 +44,7 @@ final class PublicOffers {
                 offer.country(), offer.workMode(), offer.contractType(), offer.publishedAt(), offer.closesOn());
     }
 
-    static Detail detail(OfferView offer, String locale) {
+    static Detail detail(OfferView offer, String locale, boolean acceptingApplications) {
         Translation text = translation(offer, locale);
         String language = offer.translations().containsKey(locale) ? locale : offer.language();
         List<String> available = new ArrayList<>(List.of(offer.language()));
@@ -61,7 +61,7 @@ final class PublicOffers {
                 offer.questions().stream()
                         .map(q -> new Question(q.id(), q.label(), q.type(), q.options(), q.required()))
                         .toList(),
-                offer.publishedAt(), offer.closesOn());
+                offer.publishedAt(), offer.closesOn(), acceptingApplications);
     }
 
     private static Translation translation(OfferView offer, String locale) {

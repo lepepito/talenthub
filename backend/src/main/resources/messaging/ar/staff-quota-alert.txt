@@ -1,0 +1,7 @@
+باقة {{plan.name}}: بلغتم {{quota.percent}}% من الحد ({{quota.label}})
+
+لدى مقاولتكم {{quota.used}} ({{quota.label}}) من أصل {{quota.limit}} تسمح بها باقة {{plan.name}}.
+
+{{quota.consequence}}
+
+الاطلاع على الاشتراك: {{recruiterUrl}}

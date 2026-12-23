@@ -33,6 +33,8 @@ import ma.talenthub.offers.EducationLevel;
 import ma.talenthub.shared.Ids;
 import ma.talenthub.shared.Slugs;
 import ma.talenthub.shared.audit.AuditTrail;
+import ma.talenthub.shared.quota.Metric;
+import ma.talenthub.shared.quota.Quotas;
 import ma.talenthub.shared.security.CurrentUser;
 import ma.talenthub.shared.security.Role;
 import ma.talenthub.shared.tenant.TenantContext;
@@ -52,15 +54,17 @@ public class OfferService implements OfferCatalog {
     private final UserDirectory users;
     private final AuditTrail audit;
     private final ApplicationEventPublisher events;
+    private final Quotas quotas;
     private final Clock clock;
 
     OfferService(OfferRepository offers, CompanyDirectory companies, UserDirectory users, AuditTrail audit,
-            ApplicationEventPublisher events, Clock clock) {
+            ApplicationEventPublisher events, Quotas quotas, Clock clock) {
         this.offers = offers;
         this.companies = companies;
         this.users = users;
         this.audit = audit;
         this.events = events;
+        this.quotas = quotas;
         this.clock = clock;
     }
 
@@ -161,6 +165,7 @@ public class OfferService implements OfferCatalog {
             throw ApiException.conflict("offer.archived", "Une offre archivée n'est plus modifiable");
         }
         requirePublishable(offer.toView());
+        quotas.requireRoom(Metric.OFFERS);
         offer.publish(clock.instant());
         offers.flush();
         audit.record("offer.published", "offer", id);

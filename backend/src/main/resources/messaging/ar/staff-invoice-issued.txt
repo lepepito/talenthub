@@ -1,0 +1,5 @@
+الفاتورة {{invoice.number}}: {{invoice.amount}} تؤدى قبل {{invoice.due}}
+
+فاتورة باقة {{plan.name}} رقم {{invoice.number}} متاحة: {{invoice.amount}} تؤدى قبل {{invoice.due}}.
+
+الاطلاع عليها: {{recruiterUrl}}

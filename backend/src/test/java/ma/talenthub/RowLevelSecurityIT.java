@@ -49,6 +49,28 @@ class RowLevelSecurityIT extends IntegrationTest {
     }
 
     @Test
+    void billingIsVisibleToItsCompanyAndToTheServiceEditorOnly() throws Exception {
+        Tenant a = registerCompany("RLS Zeta");
+        Tenant b = registerCompany("RLS Eta");
+        String platform = platformAdmin().companyId().toString();
+
+        try (Connection connection = appConnection()) {
+            connection.setAutoCommit(false);
+            assertThat(count(connection, "select count(*) from subscription")).isZero();
+            use(connection, a.companyId());
+            assertThat(count(connection, "select count(*) from subscription")).isEqualTo(1);
+            try (Statement statement = connection.createStatement()) {
+                assertThat(statement.executeUpdate("update subscription set plan_code = 'ENTREPRISE' "
+                        + "where company_id = '" + b.companyId() + "'")).isZero();
+            }
+            use(connection, UUID.fromString(platform));
+            assertThat(count(connection, "select count(*) from subscription where company_id in ('"
+                    + a.companyId() + "', '" + b.companyId() + "')")).isEqualTo(2);
+            connection.rollback();
+        }
+    }
+
+    @Test
     void aRowCannotBeWrittenForAnotherCompany() throws Exception {
         Tenant a = registerCompany("RLS Gamma");
         Tenant b = registerCompany("RLS Delta");

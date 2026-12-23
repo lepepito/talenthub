@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { PublicOnly, RequireAuth } from '../features/auth/guards';
@@ -53,6 +53,31 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('../features/company/CompanyPage')).CompanyPage }),
       },
       { path: '/journal', lazy: async () => ({ Component: (await import('../features/audit/AuditPage')).AuditPage }) },
+      {
+        path: '/abonnement',
+        lazy: async () => ({ Component: (await import('../features/billing/SubscriptionPage')).SubscriptionPage }),
+      },
+      {
+        path: '/abonnement/factures/:id',
+        lazy: async () => ({ Component: (await import('../features/billing/InvoicePage')).InvoicePage }),
+      },
+      { path: '/plateforme', element: <Navigate to="/plateforme/entreprises" replace /> },
+      {
+        path: '/plateforme/entreprises',
+        lazy: async () => ({ Component: (await import('../features/console/CompaniesPage')).CompaniesPage }),
+      },
+      {
+        path: '/plateforme/entreprises/:id',
+        lazy: async () => ({ Component: (await import('../features/console/CompanyDetailPage')).CompanyDetailPage }),
+      },
+      {
+        path: '/plateforme/forfaits',
+        lazy: async () => ({ Component: (await import('../features/console/PlansPage')).PlansPage }),
+      },
+      {
+        path: '/plateforme/journal',
+        lazy: async () => ({ Component: (await import('../features/audit/AuditPage')).PlatformAuditPage }),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -66,7 +66,7 @@ class PlatformBootstrap implements ApplicationRunner {
                         "Africa/Casablanca", clock.instant()));
             }
             UserAccount admin = users.save(new UserAccount(normalized, passwordEncoder.encode(password),
-                    "Administrateur du service", Role.SERVICE_ADMIN, "fr"));
+                    "Équipe TalentHub", Role.SERVICE_ADMIN, "fr"));
             identities.save(new LoginIdentity(normalized, admin.getId(), companyId));
             log.info("Compte administrateur du service créé");
         });

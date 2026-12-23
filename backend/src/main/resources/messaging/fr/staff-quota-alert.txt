@@ -1,0 +1,7 @@
+Forfait {{plan.name}} : {{quota.percent}} % de la limite atteinte ({{quota.label}})
+
+Votre entreprise compte {{quota.used}} {{quota.label}}, pour une limite de {{quota.limit}} avec le forfait {{plan.name}}.
+
+{{quota.consequence}}
+
+Voir l'abonnement : {{recruiterUrl}}

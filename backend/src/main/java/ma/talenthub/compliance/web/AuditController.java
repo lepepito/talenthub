@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Profile("api")
-@RequestMapping("/api/v1/audit-events")
+@RequestMapping("/api/v1")
 @Tag(name = "Journal d'audit")
 class AuditController {
 
@@ -38,7 +38,15 @@ class AuditController {
         this.users = users;
     }
 
-    @GetMapping
+    /** Journal de la console : les décisions de l'éditeur, dans son propre espace. */
+    @GetMapping("/platform/audit-events")
+    @PreAuthorize("hasRole('SERVICE_ADMIN')")
+    PageResponse<AuditEventResponse> platform(@RequestParam(required = false) String action,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "25") int size) {
+        return list(action, null, null, page, size);
+    }
+
+    @GetMapping("/audit-events")
     @PreAuthorize("hasRole('COMPANY_ADMIN')")
     PageResponse<AuditEventResponse> list(@RequestParam(required = false) String action,
             @RequestParam(required = false) String entityType, @RequestParam(required = false) UUID entityId,

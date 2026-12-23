@@ -1,0 +1,7 @@
+Accès du support TalentHub à votre espace
+
+L'équipe TalentHub a ouvert un accès en lecture seule à l'espace de votre entreprise, jusqu'au {{support.until}}.
+
+Motif : {{support.reason}}
+
+Chaque consultation est inscrite dans votre journal d'audit : {{recruiterUrl}}

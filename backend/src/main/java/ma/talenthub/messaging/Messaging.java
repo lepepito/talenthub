@@ -36,6 +36,13 @@ public interface Messaging {
     /** Un candidat a répondu : le message n'est pas recopié dans l'e-mail, seulement un lien. */
     String STAFF_CANDIDATE_MESSAGE = "staff-candidate-message";
 
+    /** Abonnement, pour les administrateurs de l'entreprise : quota, fin d'essai, nouvelle facture. */
+    String STAFF_QUOTA_ALERT = "staff-quota-alert";
+    String STAFF_TRIAL_ENDING = "staff-trial-ending";
+    String STAFF_INVOICE_ISSUED = "staff-invoice-issued";
+    /** L'éditeur a ouvert un accès de support en lecture seule. */
+    String STAFF_SUPPORT_ACCESS = "staff-support-access";
+
     /** Lien de connexion à l'espace candidat. Fourni par la plateforme, comme les liens de données. */
     String PORTAL_LOGIN = "portal-login";
 
