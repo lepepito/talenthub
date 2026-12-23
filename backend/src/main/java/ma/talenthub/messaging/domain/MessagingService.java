@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.identity.CompanyView;
 import ma.talenthub.identity.UserDirectory;
@@ -95,7 +96,8 @@ public class MessagingService implements Messaging {
     public TemplateDefinition saveTemplate(String key, String locale, String name, String subject, String body) {
         MessageTemplate template = templates.findByTemplateKeyAndLocale(key, locale).orElse(null);
         if (template == null) {
-            if (!DefaultTemplates.KEYS.contains(key)) {
+            // Nouvelle langue : d'un modèle fourni, ou d'un modèle personnalisé qui existe déjà.
+            if (!templateExists(key)) {
                 throw ApiException.notFound("template.not_found", "Modèle introuvable");
             }
             template = new MessageTemplate(key, locale);
@@ -157,8 +159,12 @@ public class MessagingService implements Messaging {
 
     private DefaultTemplates.Template resolve(String key, String locale) {
         String language = DefaultTemplates.LOCALES.contains(locale) ? locale : "fr";
-        return templates.findByTemplateKeyAndLocale(key, language)
-                .or(() -> templates.findByTemplateKeyAndLocale(key, "fr").filter(t -> !DefaultTemplates.KEYS.contains(key)))
+        // Un modèle personnalisé n'a pas forcément toutes les langues : le français, puis l'anglais.
+        Stream<String> languages = DefaultTemplates.KEYS.contains(key)
+                ? Stream.of(language)
+                : Stream.of(language, "fr", "en", "ar").distinct();
+        return languages.flatMap(l -> templates.findByTemplateKeyAndLocale(key, l).stream())
+                .findFirst()
                 .map(t -> new DefaultTemplates.Template(t.name(), t.subject(), t.body()))
                 .or(() -> DefaultTemplates.find(key, language))
                 .orElseThrow(() -> ApiException.notFound("template.not_found", "Modèle introuvable"));

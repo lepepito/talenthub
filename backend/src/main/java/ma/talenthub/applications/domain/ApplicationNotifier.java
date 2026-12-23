@@ -29,6 +29,13 @@ class ApplicationNotifier {
         }
     }
 
+    /** E-mail d'arrivée dans une étape ; un modèle supprimé depuis son réglage est ignoré. */
+    void notifyStage(Stage stage, JobApplication application, CandidateView candidate, OfferView offer, UUID sentBy) {
+        if (stage.getEmailTemplate() != null && messaging.templateExists(stage.getEmailTemplate())) {
+            notify(stage.getEmailTemplate(), application, candidate, offer, stage.getName(), sentBy);
+        }
+    }
+
     void write(String subject, String body, JobApplication application, CandidateView candidate, OfferView offer,
             String stageName, UUID sentBy) {
         messaging.send(subject, body, envelope(application, candidate, offer, stageName, sentBy));

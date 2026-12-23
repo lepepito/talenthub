@@ -192,8 +192,8 @@ public class ApplicationService {
             audit.record("application.stage_changed", "application", application.getId(),
                     Map.of("stageId", stageId.toString()));
             if (target.getEmailTemplate() != null) {
-                notifier.notify(target.getEmailTemplate(), application,
-                        candidates.get(application.getCandidateId()), offer, target.getName(), user.userId());
+                notifier.notifyStage(target, application, candidates.get(application.getCandidateId()), offer,
+                        user.userId());
             }
             updated++;
         }

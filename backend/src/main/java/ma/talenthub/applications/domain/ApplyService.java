@@ -112,9 +112,7 @@ public class ApplyService {
             application.moveTo(next, clock.instant());
             record(application, ApplicationEvent.Type.STAGE_CHANGED,
                     Map.of("from", stages.get(index - 1).getName(), "to", next.getName(), "rule", "knockout"));
-            if (next.getEmailTemplate() != null) {
-                notifier.notify(next.getEmailTemplate(), application, candidate, offer, next.getName(), null);
-            }
+            notifier.notifyStage(next, application, candidate, offer, null);
         }
     }
 

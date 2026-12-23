@@ -195,6 +195,7 @@ class TenantIsolationIT extends IntegrationTest {
         Map<String, Attack> attacks = new LinkedHashMap<>();
         attacks.put("GET /api/v1/me", new Attack("/api/v1/me", null, 200));
         attacks.put("GET /api/v1/company", new Attack("/api/v1/company", null, 200));
+        attacks.put("GET /api/v1/company/site", new Attack("/api/v1/company/site", null, 200));
         attacks.put("PUT /api/v1/company", new Attack("/api/v1/company", """
                 {"name":"Entreprise A","defaultLocale":"fr","timezone":"Africa/Casablanca",
                  "brandColor":"#112233","retentionMonths":12}""", 200));

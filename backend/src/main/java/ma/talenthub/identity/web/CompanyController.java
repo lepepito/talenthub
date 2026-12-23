@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import ma.talenthub.identity.CompanyView;
 import ma.talenthub.identity.domain.CompanyService;
+import ma.talenthub.shared.UrlProperties;
 import ma.talenthub.shared.security.CurrentUser;
 import ma.talenthub.shared.upload.DocumentType;
 import ma.talenthub.shared.upload.Uploads;
@@ -42,17 +43,31 @@ class CompanyController {
             @Size(max = 3) Map<@Pattern(regexp = "fr|ar|en") String, @Size(max = 2000) String> careerTranslations) {
     }
 
+    record Site(String url) {
+    }
+
     private final CompanyService companies;
     private final Uploads uploads;
+    private final UrlProperties urls;
 
-    CompanyController(CompanyService companies, Uploads uploads) {
+    CompanyController(CompanyService companies, Uploads uploads, UrlProperties urls) {
         this.companies = companies;
         this.uploads = uploads;
+        this.urls = urls;
     }
 
     @GetMapping("/company")
     CompanyView get(CurrentUser current) {
         return companies.get(current.tenantId());
+    }
+
+    /** Adresse publique du site carrière, pour les liens de l'espace recruteur. */
+    @GetMapping("/company/site")
+    Site site(CurrentUser current) {
+        CompanyView company = companies.get(current.tenantId());
+        return new Site(company.careerDomain() != null
+                ? "https://" + company.careerDomain()
+                : urls.careers() + "/" + company.slug());
     }
 
     @PutMapping("/company")
