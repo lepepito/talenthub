@@ -26,6 +26,17 @@ export const VARIABLES = [
   'sender.name',
 ].map((name) => `{{${name}}}`);
 
+/** Variables propres aux messages d'entretien. */
+export const INTERVIEW_VARIABLES = [
+  'interview.date',
+  'interview.duration',
+  'interview.mode',
+  'interview.place',
+  'interview.slots',
+  'interview.note',
+  'interview.reason',
+].map((name) => `{{${name}}}`);
+
 export function MessageDialog({ applicationId, onClose }: { applicationId: string; onClose: () => void }) {
   const { t } = useTranslation();
   const { data: application, error } = useApplicationQuery(applicationId);
@@ -37,7 +48,8 @@ export function MessageDialog({ applicationId, onClose }: { applicationId: strin
         <MessageForm
           application={application}
           // Le message part dans la langue dans laquelle la personne a candidaté.
-          templates={templates.filter((template) => template.locale === application.locale)}
+          // Les messages d'entretien partent avec leurs créneaux depuis « Planifier un entretien ».
+          templates={templates.filter((template) => template.locale === application.locale && !template.key.startsWith('interview-'))}
           onClose={onClose}
         />
       ) : error ? (

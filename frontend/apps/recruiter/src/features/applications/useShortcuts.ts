@@ -22,6 +22,8 @@ export function useShortcuts(handler: (key: string, event: KeyboardEvent) => boo
     if (!enabled) return;
     const listen = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
+      // Une fenêtre ouverte garde le clavier, d'où qu'elle vienne : la fiche ne change pas dessous.
+      if (document.querySelector('.MuiDialog-root')) return;
       if (latest.current(event.key, event)) event.preventDefault();
     };
     window.addEventListener('keydown', listen);

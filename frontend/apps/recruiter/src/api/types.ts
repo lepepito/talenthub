@@ -283,7 +283,12 @@ export type ApplicationEventType =
   | 'WITHDRAWN'
   | 'MESSAGE_SENT'
   | 'DUPLICATE_MERGED'
-  | 'MERGED_INTO';
+  | 'MERGED_INTO'
+  | 'INTERVIEW_PROPOSED'
+  | 'INTERVIEW_CONFIRMED'
+  | 'INTERVIEW_CHANGED'
+  | 'INTERVIEW_CANCELLED'
+  | 'INTERVIEW_DECLINED';
 
 export interface ApplicationEvent {
   id: string;
@@ -506,4 +511,127 @@ export interface MatchScore {
   modelVersion: number;
   computedAt: string;
   criteria: Criterion[];
+}
+
+export type InterviewMode = 'VIDEO' | 'ONSITE' | 'PHONE';
+export type InterviewStatus = 'PROPOSED' | 'CONFIRMED' | 'CANCELLED';
+export type InterviewAttention =
+  | 'EVENT_MOVED'
+  | 'EVENT_DELETED'
+  | 'CONFLICT'
+  | 'CALENDAR_UNAVAILABLE'
+  | 'SLOTS_DECLINED'
+  | 'CANDIDATE_UNAVAILABLE'
+  | 'NO_SLOT_LEFT';
+export type CalendarState = 'NONE' | 'PENDING' | 'OK' | 'MOVED' | 'DELETED' | 'CONFLICT' | 'ERROR';
+export type AgendaStatus = 'NOT_CONNECTED' | 'CONNECTED' | 'ERROR';
+
+export interface TimeRange {
+  start: string;
+  end: string;
+}
+
+export interface InterviewParticipant {
+  userId: string;
+  name: string;
+  mandatory: boolean;
+  calendarState: CalendarState;
+  observedStart: string | null;
+  observedEnd: string | null;
+  conflicts: TimeRange[];
+}
+
+export interface InterviewSlot extends TimeRange {
+  id: string;
+  status: 'OFFERED' | 'CHOSEN' | 'UNAVAILABLE' | 'DISCARDED';
+}
+
+export interface Interview {
+  id: string;
+  applicationId: string;
+  offerId: string;
+  offerTitle: string;
+  candidateName: string;
+  mode: InterviewMode;
+  location: string | null;
+  durationMinutes: number;
+  note: string | null;
+  status: InterviewStatus;
+  attention: InterviewAttention | null;
+  candidateMessage: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  createdAt: string;
+  createdBy: string | null;
+  participants: InterviewParticipant[];
+  slots: InterviewSlot[];
+}
+
+export interface Member {
+  userId: string;
+  mandatory: boolean;
+}
+
+export interface Interviewer {
+  userId: string;
+  name: string;
+  role: Role;
+  status: AgendaStatus;
+}
+
+export interface SuggestedSlot extends TimeRange {
+  recommended: boolean;
+  optionalFree: number;
+}
+
+export interface Suggestions {
+  timeZone: string;
+  slots: SuggestedSlot[];
+  calendars: { userId: string; name: string; connected: boolean; reachable: boolean }[];
+}
+
+export interface SuggestRequest {
+  participants: Member[];
+  durationMinutes: number;
+  from?: string;
+  days?: number;
+  /** Entretien dont on change les créneaux : les siens ne bloquent personne. */
+  replacing?: string;
+}
+
+export interface ScheduleRequest {
+  participants: Member[];
+  mode: InterviewMode;
+  location: string;
+  durationMinutes: number;
+  note: string;
+  slots: string[];
+}
+
+export type Weekday = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+
+export interface WorkingHours {
+  timeZone: string;
+  days: Weekday[];
+  start: string;
+  end: string;
+  breakStart: string | null;
+  breakEnd: string | null;
+}
+
+export interface Agenda {
+  hours: WorkingHours;
+  calendar: {
+    url: string;
+    name: string;
+    username: string;
+    status: AgendaStatus;
+    lastSyncAt: string | null;
+    lastError: string | null;
+  } | null;
+}
+
+export interface CalendarInfo {
+  url: string;
+  name: string;
 }

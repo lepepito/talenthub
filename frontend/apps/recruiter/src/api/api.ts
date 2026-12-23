@@ -3,14 +3,18 @@ import { baseQuery, refreshSession } from './baseQuery';
 import { companyChanged, sessionClosed, sessionOpened } from './session';
 import type {
   ActionResult,
+  Agenda,
   ApplicationDetail,
   AuditEvent,
   Board,
+  CalendarInfo,
   Company,
   CvAnalysis,
   CvCorrection,
   DuplicateProfile,
   CreateUserRequest,
+  Interview,
+  Interviewer,
   LoginRequest,
   MatchScore,
   MessagePreview,
@@ -23,14 +27,24 @@ import type {
   Page,
   RegisterRequest,
   RejectionReason,
+  ScheduleRequest,
   Session,
   SkillOption,
   Stage,
   StageInput,
+  SuggestRequest,
+  Suggestions,
   UpdateCompanyRequest,
   UpdateUserRequest,
   User,
+  WorkingHours,
 } from './types';
+
+export type InterviewActionBody =
+  | { action: 'sync' | 'keep' | `slots/${string}/confirm`; body?: undefined }
+  | { action: 'cancel'; body: { notifyCandidate: boolean } }
+  | { action: 'accept-change'; body: { userId: string } }
+  | { action: 'slots'; body: { slots: string[]; note?: string } };
 
 /** Après une correction, la fiche, le score et le tableau changent ensemble. */
 function rescored(offerId: string, id: string) {
@@ -45,7 +59,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -297,6 +311,69 @@ export const api = createApi({
       keepUnusedDataFor: 3600,
     }),
 
+    interviewers: build.query<Interviewer[], void>({
+      query: () => '/interviewers',
+      providesTags: ['Users', 'Agenda'],
+    }),
+    interviews: build.query<Interview[], void>({
+      query: () => '/interviews',
+      providesTags: ['Interviews'],
+    }),
+    applicationInterviews: build.query<Interview[], string>({
+      query: (applicationId) => `/applications/${applicationId}/interviews`,
+      providesTags: ['Interviews'],
+    }),
+    // Lecture des agendas : toujours refaite, jamais servie d'un ancien résultat.
+    suggestSlots: build.query<Suggestions, { applicationId: string; request: SuggestRequest }>({
+      query: ({ applicationId, request }) => ({
+        url: `/applications/${applicationId}/interviews/suggestions`,
+        method: 'POST',
+        body: request,
+      }),
+      keepUnusedDataFor: 0,
+    }),
+    scheduleInterview: build.mutation<Interview, { applicationId: string; request: ScheduleRequest }>({
+      query: ({ applicationId, request }) => ({
+        url: `/applications/${applicationId}/interviews`,
+        method: 'POST',
+        body: request,
+      }),
+      invalidatesTags: (_result, _error, { applicationId }) => [
+        'Interviews',
+        { type: 'Application', id: applicationId },
+        'Audit',
+      ],
+    }),
+    interviewAction: build.mutation<Interview, { id: string; applicationId: string } & InterviewActionBody>({
+      query: ({ id, action, body }) => ({ url: `/interviews/${id}/${action}`, method: 'POST', body }),
+      // Même refusée (créneau pris, agenda illisible), l'action a pu changer l'entretien : on relit.
+      invalidatesTags: (_result, _error, { applicationId }) => [
+        'Interviews',
+        { type: 'Application', id: applicationId },
+        'Audit',
+      ],
+    }),
+
+    agenda: build.query<Agenda, void>({
+      query: () => '/me/agenda',
+      providesTags: ['Agenda'],
+    }),
+    saveWorkingHours: build.mutation<Agenda, WorkingHours>({
+      query: (body) => ({ url: '/me/agenda/hours', method: 'PUT', body }),
+      invalidatesTags: ['Agenda', 'Audit'],
+    }),
+    discoverCalendars: build.mutation<CalendarInfo[], { address: string; username: string; password: string }>({
+      query: (body) => ({ url: '/me/agenda/discover', method: 'POST', body }),
+    }),
+    connectCalendar: build.mutation<Agenda, { url: string; username: string; password: string }>({
+      query: (body) => ({ url: '/me/agenda/calendar', method: 'PUT', body }),
+      invalidatesTags: ['Agenda', 'Interviews', 'Audit'],
+    }),
+    disconnectCalendar: build.mutation<void, void>({
+      query: () => ({ url: '/me/agenda/calendar', method: 'DELETE' }),
+      invalidatesTags: ['Agenda', 'Interviews', 'Audit'],
+    }),
+
     auditEvents: build.query<Page<AuditEvent>, { page: number; size: number; action?: string }>({
       query: (params) => ({ url: '/audit-events', params }),
       providesTags: ['Audit'],
@@ -350,4 +427,15 @@ export const {
   useScoreQuery,
   useCorrectScoreMutation,
   useSkillsQuery,
+  useInterviewersQuery,
+  useInterviewsQuery,
+  useApplicationInterviewsQuery,
+  useSuggestSlotsQuery,
+  useScheduleInterviewMutation,
+  useInterviewActionMutation,
+  useAgendaQuery,
+  useSaveWorkingHoursMutation,
+  useDiscoverCalendarsMutation,
+  useConnectCalendarMutation,
+  useDisconnectCalendarMutation,
 } = api;

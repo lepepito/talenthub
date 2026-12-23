@@ -26,7 +26,7 @@ import { LANGUAGES } from '../../i18n';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { PageHeader } from '../../ui/PageHeader';
 import { useToast } from '../../ui/Toast';
-import { VARIABLES } from '../applications/MessageDialog';
+import { INTERVIEW_VARIABLES, VARIABLES } from '../applications/MessageDialog';
 
 /** Modèle choisi ; `key` nul tant qu'un nouveau modèle n'est pas enregistré. */
 interface Choice {
@@ -195,7 +195,7 @@ function TemplateForm({ choice, template, fallbackName, readOnly, onSaved, onDel
           {t('templates.variables')}
         </Typography>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 0.5 }} dir="ltr">
-          {VARIABLES.map((variable) => (
+          {(choice.key?.startsWith('interview-') ? [...VARIABLES, ...INTERVIEW_VARIABLES] : VARIABLES).map((variable) => (
             <Chip key={variable} size="small" label={variable} />
           ))}
         </Box>

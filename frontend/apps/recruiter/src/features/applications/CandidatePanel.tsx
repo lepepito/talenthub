@@ -1,5 +1,6 @@
 import CloseRounded from '@mui/icons-material/CloseRounded';
 import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
+import EventOutlined from '@mui/icons-material/EventOutlined';
 import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -18,6 +19,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
+  useApplicationInterviewsQuery,
   useApplicationQuery,
   useDocumentLinkMutation,
   useDuplicatesQuery,
@@ -36,6 +38,8 @@ import type {
 } from '../../api/types';
 import { useAppSelector } from '../../app/store';
 import { formatDate, formatDateTime } from '../../i18n/format';
+import { ApplicationInterviews } from '../interviews/ApplicationInterviews';
+import { ScheduleDialog } from '../interviews/ScheduleDialog';
 import { useToast } from '../../ui/Toast';
 import { CvPanel } from '../matching/CvPanel';
 import { formatPay, levelName } from '../matching/format';
@@ -83,8 +87,8 @@ export function CandidatePanel({ applicationId, ...actions }: PanelActions & { a
   );
 }
 
-type PanelTab = 'file' | 'match' | 'followUp';
-const TABS: PanelTab[] = ['file', 'match', 'followUp'];
+type PanelTab = 'file' | 'match' | 'interviews' | 'followUp';
+const TABS: PanelTab[] = ['file', 'match', 'interviews', 'followUp'];
 
 type ProfileProps = PanelActions & { application: ApplicationDetail; tab: PanelTab; onTab: (tab: PanelTab) => void };
 
@@ -104,6 +108,10 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
   const timeZone = useAppSelector((s) => s.auth.company?.timezone);
   const { data: templates = [] } = useMessageTemplatesQuery();
   const [review, { isLoading: reviewing }] = useReviewApplicationMutation();
+  // La fenêtre vaut pour la candidature où on l'a ouverte, pas pour la suivante.
+  const [planning, setPlanning] = useState<string | null>(null);
+  const { currentData: interviews = [] } = useApplicationInterviewsQuery(application.id);
+  const pendingDecision = interviews.some((interview) => interview.attention && interview.status !== 'CANCELLED');
   const { candidate, status } = application;
   const open = status === 'ACTIVE' || status === 'HIRED';
   // Comparer des profils montre des candidatures d'autres offres : réservé à qui peut écrire.
@@ -156,6 +164,11 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
               ))}
             </TextField>
           )}
+          {canWrite && status === 'ACTIVE' && (
+            <Button variant="contained" startIcon={<EventOutlined />} onClick={() => setPlanning(application.id)}>
+              {t('interviews.plan')}
+            </Button>
+          )}
           {canWrite && candidate.email && status !== 'MERGED' && (
             <Button variant="outlined" startIcon={<MailOutlineRounded />} onClick={onMessage}>
               {t('applications.panel.write')}
@@ -181,7 +194,14 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
         sx={{ px: 1.5, borderBottom: 1, borderColor: 'divider' }}
       >
         {TABS.map((value) => (
-          <Tab key={value} value={value} id={`panel-tab-${value}`} aria-controls="panel-content" label={t(`applications.panel.tabs.${value}`)} />
+          <Tab
+            key={value}
+            value={value}
+            id={`panel-tab-${value}`}
+            aria-controls="panel-content"
+            label={t(`applications.panel.tabs.${value}`)}
+            sx={{ minWidth: 0, px: 1.5 }}
+          />
         ))}
       </Tabs>
 
@@ -194,6 +214,19 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                 {t('duplicates.openKept')}
               </Button>
             </Box>
+          </Alert>
+        )}
+        {pendingDecision && tab !== 'interviews' && (
+          <Alert
+            severity="warning"
+            sx={{ mt: 2 }}
+            action={
+              <Button color="inherit" size="small" onClick={() => onTab('interviews')}>
+                {t('interviews.see')}
+              </Button>
+            }
+          >
+            {t('interviews.needsDecision')}
           </Alert>
         )}
         {tab === 'file' && duplicates.length > 0 && (
@@ -327,6 +360,8 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
           </>
         )}
 
+        {tab === 'interviews' && <ApplicationInterviews applicationId={application.id} canWrite={canWrite} />}
+
         {tab === 'followUp' && (
           <>
             <Part title={t('applications.panel.messages')}>
@@ -357,7 +392,7 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
                 {application.events.map((event) => (
                   <li key={event.id}>
                     <Typography variant="body2" dir="auto">
-                      {eventText(event, templates, i18n.language, t)}
+                      {eventText(event, templates, i18n.language, t, timeZone)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                       {dateTime(event.at)}
@@ -370,6 +405,15 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
           </>
         )}
       </Box>
+      {planning === application.id && (
+        <ScheduleDialog
+          applicationId={application.id}
+          offerId={application.offerId}
+          candidateName={`${candidate.firstName} ${candidate.lastName}`}
+          onSent={() => onTab('interviews')}
+          onClose={() => setPlanning(null)}
+        />
+      )}
     </>
   );
 }
@@ -465,9 +509,26 @@ function knockoutText(reason: KnockoutReason, t: TFunction): string {
   return `${t('applications.panel.answered', { answer })}. ${t('applications.panel.expected', { expected })}.`;
 }
 
-function eventText(event: ApplicationEvent, templates: MessageTemplate[], language: string, t: TFunction): string {
+function eventText(
+  event: ApplicationEvent,
+  templates: MessageTemplate[],
+  language: string,
+  t: TFunction,
+  timeZone?: string,
+): string {
   const { details } = event;
   switch (event.type) {
+    case 'INTERVIEW_PROPOSED':
+      return t('applications.events.INTERVIEW_PROPOSED', { count: Number(details.slots) });
+    case 'INTERVIEW_CONFIRMED':
+      return t('applications.events.INTERVIEW_CONFIRMED', { date: formatDateTime(String(details.startsAt), language, timeZone) });
+    case 'INTERVIEW_CHANGED':
+      if (details.startsAt) {
+        return t('applications.events.INTERVIEW_MOVED', { date: formatDateTime(String(details.startsAt), language, timeZone) });
+      }
+      return details.reason === 'PROPOSED_AGAIN'
+        ? t('applications.events.INTERVIEW_PROPOSED_AGAIN')
+        : t('applications.events.INTERVIEW_CALENDAR', { what: t(`interviews.changes.${details.reason}`) });
     case 'STAGE_CHANGED':
       return t(details.rule ? 'applications.events.autoMoved' : 'applications.events.STAGE_CHANGED', {
         from: details.from,

@@ -1,4 +1,6 @@
 import CorporateFareOutlined from '@mui/icons-material/CorporateFareOutlined';
+import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
+import EventOutlined from '@mui/icons-material/EventOutlined';
 import GroupOutlined from '@mui/icons-material/GroupOutlined';
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
@@ -87,6 +89,8 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const links = [
     { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
+    { to: '/entretiens', label: t('nav.interviews'), icon: EventOutlined, visible: true },
+    { to: '/agenda', label: t('nav.agenda'), icon: EventAvailableOutlined, visible: true },
     { to: '/modeles', label: t('nav.templates'), icon: MailOutlineRounded, visible: user?.role !== 'HIRING_MANAGER' },
     { to: '/equipe', label: t('nav.team'), icon: GroupOutlined, visible: true },
     { to: '/entreprise', label: t('nav.company'), icon: CorporateFareOutlined, visible: true },
