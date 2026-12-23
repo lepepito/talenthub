@@ -1,11 +1,8 @@
 # TalentHub
 
-Projet **Java EE** (aujourd'hui Jakarta EE) réalisé avec le framework Spring Boot, qui s'appuie sur JPA,
-Bean Validation et les servlets.
-
 Plateforme de recrutement multi-entreprises (SaaS) : offres et site carrière, classement expliqué des
-CV, entretiens, évaluations et conformité. Java 25 et Spring Boot 4.1 côté serveur, React 18 et
-TypeScript côté interface, PostgreSQL 15 et Redis.
+CV, entretiens, évaluations et conformité. Java 25, Jakarta EE (ex-Java EE) et Spring Boot 4.1 côté
+serveur, React 18 et TypeScript côté interface, PostgreSQL 15 et Redis.
 
 ![Le pipeline d'une offre : les candidatures par étape, triées par adéquation au poste](docs/captures/pipeline.png)
 
