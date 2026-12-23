@@ -5,6 +5,15 @@
       "nom": "Atlas Numérique",
       "type": "EMPLOYER",
       "admin": { "cle": "yasmine", "nom": "Yasmine Alami", "email": "yasmine.alami@atlas-numerique.example.com" },
+      "site": {
+        "couleur": "#A2432B",
+        "logo": "logo-atlas-numerique.png",
+        "presentation": {
+          "fr": "À Casablanca, nous construisons des solutions de paiement utilisées par des milliers de commerçants. Rejoignez une équipe qui soigne son code, relit celui des autres et livre toutes les deux semaines.",
+          "en": "In Casablanca, we build payment products used by thousands of shops. Join a team that cares about its code, reviews each other's work and ships every two weeks.",
+          "ar": "نطوّر من الدار البيضاء حلول دفع يستعملها آلاف التجّار. التحق بفريق يعتني بشيفرته ويراجع أعمال زملائه ويُصدر نسخة جديدة كل أسبوعين."
+        }
+      },
       "equipe": [
         { "cle": "omar", "nom": "Omar Benali", "email": "omar.benali@atlas-numerique.example.com", "role": "RECRUITER" },
         { "cle": "karim", "nom": "Karim Tazi", "email": "karim.tazi@atlas-numerique.example.com", "role": "HIRING_MANAGER" },

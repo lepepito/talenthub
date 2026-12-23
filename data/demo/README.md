@@ -3,7 +3,7 @@
 Deux entreprises fictives et un recrutement déjà en route, pour essayer la plateforme ou la montrer :
 
 - **Atlas Numérique** (employeur) : quatre personnes, huit offres (publiées, close, brouillon en attente
-  de validation) ;
+  de validation), et un site carrière à ses couleurs : logo, présentation en français, anglais et arabe ;
 - **Oasis Conseil RH** (cabinet) : trois offres, dont deux pour son client Atlas Numérique ;
 - **56 candidatures** avec des CV variés (PDF, Word, scans ; français, anglais, arabe ; plusieurs
   mises en page), analysés et classés par la plateforme ;

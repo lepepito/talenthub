@@ -92,6 +92,25 @@ async function createCompany(definition) {
   return { ...definition, token, slug: session.company.slug, members, clientIds: {}, offers: {} };
 }
 
+/** Le site carrière aux couleurs de l'entreprise : logo, couleur et présentation dans chaque langue. */
+async function brandCareerSite({ token, site }) {
+  const current = await api(token, 'GET', '/company');
+  const { fr, ...translations } = site.presentation;
+  await api(token, 'PUT', '/company', {
+    name: current.name,
+    defaultLocale: current.defaultLocale,
+    timezone: current.timezone,
+    retentionMonths: current.retentionMonths,
+    brandColor: site.couleur,
+    careerIntro: fr,
+    careerLocales: Object.keys(site.presentation),
+    careerTranslations: translations,
+  });
+  const logo = new FormData();
+  logo.set('logo', new Blob([await readFile(new URL(site.logo, import.meta.url))], { type: TYPES.png }), site.logo);
+  await api(token, 'PUT', '/company/logo', logo);
+}
+
 async function createOffers(company) {
   for (const name of company.clients ?? []) {
     company.clientIds[name] = (await api(company.token, 'POST', '/clients', { name })).id;
@@ -434,6 +453,7 @@ async function main() {
       }
       throw error;
     }
+    if (definition.site) await brandCareerSite(companies.at(-1));
     await createOffers(companies.at(-1));
     step(`  ${definition.nom} : équipe et offres créées`);
   }
