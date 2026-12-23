@@ -11,6 +11,8 @@ public record UnmetCriterion(Kind kind, String label, String expected) {
 
     public enum Kind {
         SKILL,
+        /** Compétence exigée dont le CV ne montre que des notions. */
+        SKILL_BASIC,
         LANGUAGE
     }
 }

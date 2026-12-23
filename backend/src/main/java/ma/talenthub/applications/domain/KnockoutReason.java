@@ -19,6 +19,7 @@ public record KnockoutReason(UUID questionId, String label, QuestionType type, S
     public enum Kind {
         QUESTION,
         SKILL,
+        SKILL_BASIC,
         LANGUAGE
     }
 

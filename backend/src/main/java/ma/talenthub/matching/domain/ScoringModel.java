@@ -1,6 +1,7 @@
 package ma.talenthub.matching.domain;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -26,7 +27,7 @@ import org.springframework.stereotype.Component;
 class ScoringModel {
 
     /** À incrémenter à chaque changement de règle ou de poids : chaque score garde sa version. */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
 
     private static final int EXPERIENCE_WEIGHT = 4;
     private static final int EDUCATION_WEIGHT = 3;
@@ -75,18 +76,33 @@ class ScoringModel {
         Optional<Referential.Skill> known = referential.skill(wanted.name());
         String id = known.map(Referential.Skill::id).orElse("custom:" + TextFolding.key(wanted.name()));
         List<CvProfile.SkillMention> mentions = candidate.profile().skills();
+        Optional<CvProfile.SkillMention> named = mentions.stream().filter(m -> m.id().equals(id)).findFirst();
         // Une compétence hors référentiel est aussi cherchée telle qu'elle est écrite dans l'offre.
-        boolean direct = mentions.stream().anyMatch(m -> m.id().equals(id))
-                || known.isEmpty() && candidate.text() != null
-                        && referential.mentions(candidate.text(), wanted.name());
-        // Sinon, une autre compétence du CV peut l'impliquer : « Spring Boot » répond à « Java ».
-        Optional<String> via = direct || known.isEmpty() ? Optional.empty() : mentions.stream()
+        boolean written = known.isEmpty() && candidate.text() != null
+                && referential.mentions(candidate.text(), wanted.name());
+        // Une autre compétence pratiquée peut aussi l'impliquer : « Spring Boot » répond à « Java ».
+        Optional<CvProfile.SkillMention> via = known.isEmpty() ? Optional.empty() : mentions.stream()
                 .filter(m -> referential.implied(m.id()).contains(id))
-                .map(CvProfile.SkillMention::name)
-                .findFirst();
+                .min(Comparator.comparing(CvProfile.SkillMention::basic));
+        double ratio;
+        String found = null;
+        Criterion.Note note = null;
+        if (written || named.isPresent() && !named.get().basic()) {
+            ratio = 1;
+            found = wanted.name();
+        } else if (via.isPresent() && !via.get().basic()) {
+            ratio = 1;
+            found = via.get().name();
+            note = Criterion.Note.IMPLIED;
+        } else if (named.isPresent() || via.isPresent()) {
+            ratio = 0.5;
+            found = named.isPresent() ? wanted.name() : via.get().name();
+            note = Criterion.Note.BASIC;
+        } else {
+            ratio = 0;
+        }
         return new Criterion("skill:" + id, Criterion.Kind.SKILL, wanted.name(), wanted.weight(), wanted.required(),
-                direct || via.isPresent() ? 1.0 : 0.0, null, direct ? wanted.name() : via.orElse(null),
-                via.isPresent() ? Criterion.Note.IMPLIED : null);
+                ratio, null, found, note);
     }
 
     private static Optional<Criterion> experience(OfferView offer, Candidate candidate) {

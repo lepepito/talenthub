@@ -95,9 +95,9 @@ public class MatchingService {
 
     private void publish(UUID applicationId, MatchScore score) {
         applications.applyScore(applicationId, score.getScore(), score.unmet().stream()
-                .map(c -> new UnmetCriterion(c.kind() == Criterion.Kind.LANGUAGE
-                        ? UnmetCriterion.Kind.LANGUAGE : UnmetCriterion.Kind.SKILL, c.label(),
-                        c.kind() == Criterion.Kind.LANGUAGE ? c.expected() : null))
+                .map(c -> new UnmetCriterion(c.kind() == Criterion.Kind.LANGUAGE ? UnmetCriterion.Kind.LANGUAGE
+                        : c.note() == Criterion.Note.BASIC ? UnmetCriterion.Kind.SKILL_BASIC : UnmetCriterion.Kind.SKILL,
+                        c.label(), c.kind() == Criterion.Kind.LANGUAGE ? c.expected() : null))
                 .toList());
     }
 

@@ -1,0 +1,501 @@
+cv,format,langue,mise_en_page,parcours,mois_de_metier,francais,pretentions,competences,retenu,raison,score,rang
+cv-001,PDF,fr,une colonne,FULLSTACK_JAVA,123,B2,22500,java spring-boot angular javascript sql postgresql rest git,non,"prétentions hors budget",81,96
+cv-002,PDF,en,deux colonnes,QA,121,C1,21500,testing playwright jira git,non,"pas un parcours Java/Spring côté serveur",40,441
+cv-003,PDF,fr,une colonne,DOTNET,14,C1,8500,csharp dotnet aspnet sqlserver sql angular javascript git,non,"pas un parcours Java/Spring côté serveur",48,329
+cv-004,PNG,fr,une colonne,JAVA_BACKEND,26,C1,10500,java spring-boot spring hibernate rest docker git maven,oui,"parcours Java/Spring confirmé",94,28
+cv-005,DOCX,fr,une colonne,DEVOPS,12,B2,10000,docker linux jenkins cicd,non,"pas un parcours Java/Spring côté serveur",31,490
+cv-006,PDF,fr,une colonne,DEVOPS,28,B2,11500,docker kubernetes linux jenkins ansible aws git python,non,"pas un parcours Java/Spring côté serveur",53,280
+cv-007,PDF,en,une colonne,JAVA_EE,52,C1,13000,java javaee spring oracle sql maven,oui,"parcours Java/Spring confirmé",69,149
+cv-008,PDF,en,une colonne,NON_IT,65,C1,15000,word marketing communication sales,non,"pas un parcours Java/Spring côté serveur",44,395
+cv-009,PDF,en,une colonne,KOTLIN,73,C2,16000,kotlin java postgresql rest docker git,non,"pas un parcours Java/Spring côté serveur",81,95
+cv-010,DOCX,ar,deux colonnes,DEVOPS,27,C2,9000,docker linux jenkins terraform git python,non,"pas un parcours Java/Spring côté serveur",45,368
+cv-011,DOCX,en,une colonne,FULLSTACK_JAVA,89,C1,16500,java spring-boot sql git,oui,"parcours Java/Spring confirmé",84,76
+cv-012,PDF,en,une colonne,FULLSTACK_JAVA,90,C2,17500,java angular javascript sql postgresql rest,oui,"parcours Java/Spring confirmé",75,127
+cv-013,PDF,fr,une colonne,STUDENT,0,B1,6000,java spring-boot react git,non,"pas un parcours Java/Spring côté serveur",63,183
+cv-014,DOCX,en,une colonne,DEVOPS,30,C2,17000,docker kubernetes linux jenkins ansible azure,non,"pas un parcours Java/Spring côté serveur",49,322
+cv-015,PDF,fr,deux colonnes,MOBILE,74,B2,15500,android flutter kotlin rest git,non,"pas un parcours Java/Spring côté serveur",61,190
+cv-016,PNG,ar,une colonne,JAVA_BACKEND,89,B2,15000,java spring-boot postgresql sql hibernate rest docker git,oui,"parcours Java/Spring confirmé",94,27
+cv-017,PDF,en,une colonne,JAVA_BACKEND,90,C2,17000,java spring-boot spring postgresql oracle sql hibernate docker git maven kafka,oui,"parcours Java/Spring confirmé",91,42
+cv-018,PDF,en,une colonne,NON_IT,52,B2,10500,word,non,"pas un parcours Java/Spring côté serveur",34,480
+cv-019,DOCX,ar,une colonne,NODE,28,B2,7500,javascript node express typescript rest git,non,"pas un parcours Java/Spring côté serveur",50,319
+cv-020,DOCX,ar,deux colonnes,DOTNET,41,B2,9000,csharp sqlserver sql angular azure,non,"pas un parcours Java/Spring côté serveur",53,279
+cv-021,PDF,fr,une colonne,JAVA_BACKEND,29,C1,10000,java mysql hibernate rest docker git maven microservices spring-boot,oui,"parcours Java/Spring confirmé",100,5
+cv-022,PDF,fr,une colonne,MOBILE,27,C1,9500,flutter java firebase,non,"pas un parcours Java/Spring côté serveur",58,215
+cv-023,PDF,fr,une colonne,PHP,98,C1,17000,php laravel javascript git html rest,non,"pas un parcours Java/Spring côté serveur",56,237
+cv-024,PDF,fr,une colonne,STUDENT,0,C1,9500,java react docker,non,"pas un parcours Java/Spring côté serveur",61,189
+cv-025,PNG,fr,une colonne,PYTHON_DATA,2,C1,7000,python sql powerbi machinelearning postgresql,non,"pas un parcours Java/Spring côté serveur",34,479
+cv-026,PDF,fr,une colonne,FRONTEND,48,C1,13500,javascript react vue typescript html css git figma,non,"pas un parcours Java/Spring côté serveur",50,318
+cv-027,PNG,ar,une colonne,DOTNET,17,A2,9500,csharp dotnet sqlserver javascript git azure docker,non,"pas un parcours Java/Spring côté serveur",43,400
+cv-028,PDF,fr,une colonne,DOTNET,50,C1,20500,csharp sqlserver sql javascript git azure rest,non,"pas un parcours Java/Spring côté serveur",53,278
+cv-029,PNG,ar,une colonne,FULLSTACK_JAVA,18,C2,7500,java spring-boot angular javascript typescript sql rest git,non,"moins de 2 ans de métier",88,61
+cv-030,PDF,fr,une colonne,FULLSTACK_JAVA,15,A2,6000,java spring-boot angular javascript mysql rest docker git,non,"moins de 2 ans de métier",83,80
+cv-031,DOCX,en,une colonne,JAVA_BACKEND,7,B1,5500,java spring-boot oracle sql hibernate rest docker junit microservices,non,"moins de 2 ans de métier",57,219
+cv-032,DOCX,fr,une colonne,JAVA_BACKEND,18,C1,9000,java spring-boot hibernate rest git maven,non,"moins de 2 ans de métier",88,60
+cv-033,PDF,fr,une colonne,NON_IT,18,C2,10000,excel word sage accounting marketing,non,"pas un parcours Java/Spring côté serveur",34,478
+cv-034,PDF,fr,une colonne,STUDENT,0,A2,8000,java spring-boot javascript react sql mysql,non,"pas un parcours Java/Spring côté serveur",65,171
+cv-035,PDF,en,deux colonnes,FRONTEND,89,B1,17500,javascript typescript html css git,non,"pas un parcours Java/Spring côté serveur",39,447
+cv-036,DOCX,ar,une colonne,PYTHON_DATA,3,B1,6000,python pandas spark docker,non,"pas un parcours Java/Spring côté serveur",34,477
+cv-037,DOCX,ar,une colonne,PYTHON_DATA,63,B1,15000,python sql,non,"pas un parcours Java/Spring côté serveur",52,287
+cv-038,PDF,en,une colonne,NON_IT,12,C1,9500,excel word marketing,non,"pas un parcours Java/Spring côté serveur",34,476
+cv-039,PNG,ar,une colonne,FRONTEND,0,C1,6500,javascript angular vue html css git figma,non,"pas un parcours Java/Spring côté serveur",31,489
+cv-040,DOCX,ar,une colonne,FRONTEND,38,C1,12500,javascript react html figma,non,"pas un parcours Java/Spring côté serveur",29,496
+cv-041,PDF,en,une colonne,PHP,38,B2,9000,php symfony mysql javascript git html css,non,"pas un parcours Java/Spring côté serveur",63,182
+cv-042,PNG,en,une colonne,DOTNET,30,C1,8000,csharp dotnet sqlserver sql angular javascript git azure rest,non,"pas un parcours Java/Spring côté serveur",67,155
+cv-043,PNG,fr,une colonne,JAVA_BACKEND,74,C2,16500,java spring-boot mysql sql hibernate rest git maven microservices kubernetes jenkins,oui,"parcours Java/Spring confirmé",81,94
+cv-044,DOCX,ar,une colonne,PHP,24,C2,7500,php laravel git html rest,non,"pas un parcours Java/Spring côté serveur",44,394
+cv-045,PDF,fr,une colonne,PYTHON_DATA,65,C1,16000,python sql pandas docker,non,"pas un parcours Java/Spring côté serveur",55,252
+cv-046,PDF,fr,deux colonnes,MOBILE,50,B2,12500,android flutter java firebase git,non,"pas un parcours Java/Spring côté serveur",66,170
+cv-047,PDF,fr,une colonne,DEVOPS,28,B1,9500,docker kubernetes linux jenkins cicd git,non,"pas un parcours Java/Spring côté serveur",55,251
+cv-048,PDF,en,une colonne,PYTHON_DATA,63,C2,14000,python sql pandas machinelearning spark git,non,"pas un parcours Java/Spring côté serveur",50,317
+cv-049,PNG,ar,une colonne,MOBILE,98,C1,19000,android flutter kotlin java,non,"pas un parcours Java/Spring côté serveur",52,286
+cv-050,DOCX,fr,une colonne,FRONTEND,42,C1,11500,javascript react angular typescript html,non,"pas un parcours Java/Spring côté serveur",44,393
+cv-051,DOCX,fr,deux colonnes,NODE,39,C1,11500,javascript node express mongodb rest docker,non,"pas un parcours Java/Spring côté serveur",53,277
+cv-052,DOCX,fr,une colonne,JAVA_EE,24,C1,12000,java javaee oracle sql maven,non,"pas un parcours Java/Spring côté serveur",66,169
+cv-053,DOCX,fr,une colonne,STUDENT,0,B2,7500,java spring-boot javascript react sql,non,"pas un parcours Java/Spring côté serveur",77,115
+cv-054,PDF,fr,une colonne,KOTLIN,124,C2,20500,kotlin rest git,non,"pas un parcours Java/Spring côté serveur",53,276
+cv-055,PDF,en,une colonne,NON_IT,16,B2,7500,excel word sage accounting communication,non,"pas un parcours Java/Spring côté serveur",37,465
+cv-056,DOCX,fr,une colonne,JAVA_EE,65,C1,14500,java javaee spring oracle sql maven git,oui,"parcours Java/Spring confirmé",75,126
+cv-057,PDF,en,une colonne,STUDENT,0,B2,7500,java javascript sql git docker,non,"pas un parcours Java/Spring côté serveur",70,141
+cv-058,PDF,fr,une colonne,DOTNET,102,C1,19000,csharp dotnet aspnet sqlserver azure rest,non,"pas un parcours Java/Spring côté serveur",55,250
+cv-059,DOCX,fr,une colonne,JAVA_BACKEND,26,B2,10000,java spring-boot postgresql sql rest git kafka,oui,"parcours Java/Spring confirmé",91,41
+cv-060,PNG,fr,une colonne,PHP,18,C1,4500,php laravel mysql javascript git,non,"pas un parcours Java/Spring côté serveur",50,316
+cv-061,DOCX,en,une colonne,FRONTEND,78,B2,15000,javascript react angular typescript html css git,non,"pas un parcours Java/Spring côté serveur",44,392
+cv-062,PDF,fr,une colonne,PYTHON_DATA,87,B2,17000,python sql django,non,"pas un parcours Java/Spring côté serveur",55,249
+cv-063,PDF,en,une colonne,JAVA_EE,78,B1,16500,java javaee oracle sql hibernate git,non,"pas un parcours Java/Spring côté serveur",68,152
+cv-064,DOCX,fr,une colonne,DEVOPS,54,C1,12500,docker cicd aws git,non,"pas un parcours Java/Spring côté serveur",58,214
+cv-065,PDF,fr,deux colonnes,FRONTEND,87,C1,17500,javascript css git figma,non,"pas un parcours Java/Spring côté serveur",58,213
+cv-066,PDF,en,une colonne,KOTLIN,3,C2,5000,kotlin spring-boot java android postgresql rest docker,non,"moins de 3 ans de métier",91,40
+cv-067,PDF,fr,une colonne,FULLSTACK_JAVA,30,C1,8000,java spring-boot javascript typescript sql mysql rest git,oui,"parcours Java/Spring confirmé",91,39
+cv-068,PDF,fr,une colonne,FULLSTACK_JAVA,122,C2,20000,java spring-boot javascript typescript mysql git,non,"prétentions hors budget",78,111
+cv-069,DOCX,fr,une colonne,KOTLIN,78,B2,15000,kotlin spring-boot java docker git,oui,"parcours Java/Spring confirmé",83,79
+cv-070,DOCX,ar,une colonne,JAVA_EE,41,C2,9500,java javaee spring oracle sql,oui,"parcours Java/Spring confirmé",69,148
+cv-071,PDF,fr,une colonne,JAVA_BACKEND,64,C1,22500,java spring-boot postgresql rest git,non,"prétentions hors budget",84,75
+cv-072,DOCX,fr,deux colonnes,MOBILE,48,B2,13000,android firebase git,non,"pas un parcours Java/Spring côté serveur",55,248
+cv-073,DOCX,ar,une colonne,JAVA_BACKEND,123,B2,23000,java spring-boot maven junit microservices,non,"prétentions hors budget",69,147
+cv-074,PDF,fr,une colonne,NODE,50,C2,12000,javascript node express typescript mongodb rest git,non,"pas un parcours Java/Spring côté serveur",47,355
+cv-075,PNG,fr,une colonne,PHP,15,C2,7000,php laravel git css rest,non,"pas un parcours Java/Spring côté serveur",50,315
+cv-076,PDF,fr,une colonne,JAVA_EE,3,C1,7500,java javaee oracle sql hibernate maven,non,"pas un parcours Java/Spring côté serveur",55,247
+cv-077,DOCX,ar,une colonne,NON_IT,74,B2,15000,excel word,non,"pas un parcours Java/Spring côté serveur",44,391
+cv-078,PDF,fr,une colonne,FULLSTACK_JAVA,54,C1,12500,java spring-boot angular react javascript typescript sql mysql rest docker git,oui,"parcours Java/Spring confirmé",78,110
+cv-079,DOCX,en,une colonne,JAVA_EE,40,C1,11000,java javaee oracle sql maven,non,"pas un parcours Java/Spring côté serveur",66,168
+cv-080,DOCX,ar,une colonne,FULLSTACK_JAVA,24,C1,10000,java spring-boot angular react sql rest docker git,oui,"parcours Java/Spring confirmé",94,26
+cv-081,PDF,en,une colonne,NON_IT,53,C2,13500,excel word sales,non,"pas un parcours Java/Spring côté serveur",41,439
+cv-082,DOCX,fr,une colonne,FRONTEND,14,C1,8500,javascript react html css,non,"pas un parcours Java/Spring côté serveur",49,321
+cv-083,PDF,en,deux colonnes,FRONTEND,1,B2,7500,javascript react typescript html css,non,"pas un parcours Java/Spring côté serveur",30,493
+cv-084,DOCX,fr,une colonne,JAVA_BACKEND,27,B2,11500,java spring-boot postgresql sql hibernate docker git junit microservices,oui,"parcours Java/Spring confirmé",91,38
+cv-085,PDF,en,une colonne,NON_IT,73,C1,14000,excel word accounting marketing communication,non,"pas un parcours Java/Spring côté serveur",33,482
+cv-086,PDF,fr,une colonne,QA,36,B2,10500,testing cypress,non,"pas un parcours Java/Spring côté serveur",41,438
+cv-087,PDF,fr,une colonne,STUDENT,0,C1,7500,javascript sql,non,"pas un parcours Java/Spring côté serveur",59,206
+cv-088,PDF,en,une colonne,PHP,30,C1,9000,php laravel javascript css,non,"pas un parcours Java/Spring côté serveur",42,411
+cv-089,PDF,fr,une colonne,KOTLIN,40,B1,13000,kotlin spring-boot android rest docker git,non,"français insuffisant",88,59
+cv-090,PDF,en,une colonne,MOBILE,27,C2,7500,android flutter ios java firebase rest,non,"pas un parcours Java/Spring côté serveur",66,167
+cv-091,DOCX,en,une colonne,NODE,42,B2,20500,javascript node express typescript rest docker git,non,"pas un parcours Java/Spring côté serveur",59,205
+cv-092,PNG,fr,une colonne,PYTHON_DATA,18,C1,8500,python sql django spark git docker,non,"pas un parcours Java/Spring côté serveur",47,354
+cv-093,DOCX,en,une colonne,STUDENT,0,B1,5500,spring-boot mysql git,non,"pas un parcours Java/Spring côté serveur",66,166
+cv-094,DOCX,ar,une colonne,JAVA_BACKEND,40,B2,11500,java spring-boot postgresql sql rest docker git maven kafka jenkins,oui,"parcours Java/Spring confirmé",96,15
+cv-095,PDF,fr,une colonne,QA,100,C1,19500,testing selenium jira sql,non,"pas un parcours Java/Spring côté serveur",47,353
+cv-096,DOCX,fr,une colonne,FRONTEND,38,C1,13500,javascript typescript css,non,"pas un parcours Java/Spring côté serveur",44,390
+cv-097,DOCX,fr,une colonne,NON_IT,30,C2,11500,excel communication,non,"pas un parcours Java/Spring côté serveur",36,466
+cv-098,PDF,fr,deux colonnes,JAVA_BACKEND,122,C1,21000,java spring-boot sql rest git junit microservices,non,"prétentions hors budget",72,136
+cv-099,PDF,fr,une colonne,FRONTEND,15,B2,9000,javascript angular html css git,non,"pas un parcours Java/Spring côté serveur",42,410
+cv-100,PDF,fr,une colonne,FULLSTACK_JAVA,36,C1,15500,java spring-boot angular javascript typescript sql postgresql docker git,oui,"parcours Java/Spring confirmé",75,125
+cv-101,PDF,fr,une colonne,MOBILE,15,C1,7500,ios rest git,non,"pas un parcours Java/Spring côté serveur",45,367
+cv-102,PDF,fr,une colonne,STUDENT,0,B1,7000,java spring-boot react mysql git,non,"pas un parcours Java/Spring côté serveur",66,165
+cv-103,DOCX,fr,une colonne,FULLSTACK_JAVA,48,C1,12500,java spring-boot javascript rest git,oui,"parcours Java/Spring confirmé",81,93
+cv-104,PDF,fr,une colonne,JAVA_BACKEND,48,C1,12000,java spring-boot sql hibernate docker git maven kubernetes jenkins,oui,"parcours Java/Spring confirmé",94,25
+cv-105,DOCX,fr,une colonne,PHP,38,C1,11000,php laravel symfony javascript rest,non,"pas un parcours Java/Spring côté serveur",53,275
+cv-106,PDF,fr,deux colonnes,FRONTEND,65,C1,23000,javascript react typescript html css,non,"pas un parcours Java/Spring côté serveur",45,366
+cv-107,PNG,ar,une colonne,FULLSTACK_JAVA,30,B2,10000,java spring-boot angular react javascript typescript postgresql mysql rest git,oui,"parcours Java/Spring confirmé",84,74
+cv-108,PDF,fr,une colonne,PHP,8,C1,7000,php laravel mysql javascript css,non,"pas un parcours Java/Spring côté serveur",39,446
+cv-109,DOCX,en,une colonne,DOTNET,25,B2,8500,csharp dotnet aspnet sqlserver angular git azure,non,"pas un parcours Java/Spring côté serveur",53,274
+cv-110,DOCX,en,une colonne,PHP,15,C1,10500,php laravel mysql javascript html css,non,"pas un parcours Java/Spring côté serveur",45,365
+cv-111,PDF,fr,une colonne,KOTLIN,36,B1,9500,kotlin rest git,non,"pas un parcours Java/Spring côté serveur",47,352
+cv-112,PNG,fr,une colonne,FRONTEND,2,A2,10500,javascript angular html css git,non,"pas un parcours Java/Spring côté serveur",31,488
+cv-113,DOCX,fr,deux colonnes,STUDENT,0,B2,6000,java spring-boot python sql mysql git,non,"pas un parcours Java/Spring côté serveur",80,101
+cv-114,PDF,fr,une colonne,JAVA_BACKEND,48,B2,13000,java spring-boot spring mysql sql hibernate rest docker git junit,oui,"parcours Java/Spring confirmé",97,12
+cv-115,PDF,fr,une colonne,NODE,15,C1,6500,javascript node express mongodb react git,non,"pas un parcours Java/Spring côté serveur",39,445
+cv-116,PDF,fr,une colonne,FRONTEND,36,B1,12500,javascript react angular html css git,non,"pas un parcours Java/Spring côté serveur",42,409
+cv-117,PDF,fr,une colonne,PYTHON_DATA,53,B2,19000,python sql pandas powerbi machinelearning django,non,"pas un parcours Java/Spring côté serveur",34,475
+cv-118,PNG,en,une colonne,DOTNET,126,C2,24000,csharp dotnet git azure,non,"pas un parcours Java/Spring côté serveur",44,389
+cv-119,PDF,fr,une colonne,JAVA_BACKEND,40,C1,11000,java spring-boot postgresql oracle rest git junit kubernetes jenkins,oui,"parcours Java/Spring confirmé",81,92
+cv-120,PDF,fr,une colonne,PYTHON_DATA,51,C2,13000,python sql machinelearning postgresql git,non,"pas un parcours Java/Spring côté serveur",50,314
+cv-121,PDF,en,une colonne,JAVA_BACKEND,125,B2,19500,java spring-boot spring postgresql sql hibernate rest git maven junit kubernetes jenkins,oui,"parcours Java/Spring confirmé",88,58
+cv-122,PDF,fr,deux colonnes,FULLSTACK_JAVA,75,B1,15000,java spring-boot angular javascript sql postgresql rest docker,non,"français insuffisant",90,43
+cv-123,PDF,en,une colonne,JAVA_BACKEND,8,C1,7500,java spring-boot mysql sql hibernate rest docker git maven kubernetes,non,"moins de 2 ans de métier",76,118
+cv-124,PDF,en,une colonne,PYTHON_DATA,12,B2,9000,python sql pandas machinelearning django git,non,"pas un parcours Java/Spring côté serveur",44,388
+cv-125,PDF,fr,une colonne,QA,12,C1,8500,testing selenium cypress,non,"pas un parcours Java/Spring côté serveur",38,461
+cv-126,PDF,fr,une colonne,STUDENT,0,B2,7000,java spring-boot sql git,non,"pas un parcours Java/Spring côté serveur",72,135
+cv-127,PDF,fr,une colonne,FRONTEND,36,C1,10500,javascript react html css git figma,non,"pas un parcours Java/Spring côté serveur",38,460
+cv-128,PDF,fr,deux colonnes,DOTNET,4,B2,4000,csharp aspnet sqlserver sql git azure rest docker,non,"pas un parcours Java/Spring côté serveur",67,154
+cv-129,PDF,en,une colonne,DOTNET,6,A2,6000,csharp dotnet aspnet sqlserver rest,non,"pas un parcours Java/Spring côté serveur",38,459
+cv-130,DOCX,en,une colonne,PYTHON_DATA,36,B2,10500,python sql pandas powerbi spark git docker,non,"pas un parcours Java/Spring côté serveur",56,236
+cv-131,PNG,ar,une colonne,DOTNET,13,B2,8500,csharp dotnet sqlserver sql javascript git rest,non,"pas un parcours Java/Spring côté serveur",41,437
+cv-132,DOCX,fr,une colonne,NON_IT,25,B2,10000,excel word sage communication,non,"pas un parcours Java/Spring côté serveur",41,436
+cv-133,DOCX,en,une colonne,DEVOPS,75,C1,18000,docker jenkins terraform ansible git python,non,"pas un parcours Java/Spring côté serveur",50,313
+cv-134,PDF,fr,une colonne,MOBILE,30,C1,14000,android rest git,non,"pas un parcours Java/Spring côté serveur",56,235
+cv-135,PDF,fr,deux colonnes,DEVOPS,28,C1,8000,docker kubernetes linux cicd terraform aws git,non,"pas un parcours Java/Spring côté serveur",41,435
+cv-136,PDF,fr,une colonne,PHP,50,B1,12000,php symfony git html css,non,"pas un parcours Java/Spring côté serveur",50,312
+cv-137,PDF,fr,une colonne,NON_IT,90,C1,17000,excel word sage accounting communication,non,"pas un parcours Java/Spring côté serveur",38,458
+cv-138,PDF,fr,une colonne,NODE,72,C2,16500,javascript node typescript mongodb react docker git,non,"pas un parcours Java/Spring côté serveur",56,234
+cv-139,PDF,fr,une colonne,FRONTEND,50,B1,12500,javascript angular vue typescript html css git,non,"pas un parcours Java/Spring côté serveur",41,434
+cv-140,PDF,fr,une colonne,MOBILE,87,B2,18000,rest git,non,"pas un parcours Java/Spring côté serveur",56,233
+cv-141,PDF,fr,une colonne,JAVA_BACKEND,102,C2,22000,java spring-boot postgresql sql hibernate rest git maven kafka,non,"prétentions hors budget",78,109
+cv-142,PDF,fr,deux colonnes,QA,64,C1,16000,testing selenium jira java sql,non,"pas un parcours Java/Spring côté serveur",66,164
+cv-143,PDF,fr,une colonne,PYTHON_DATA,65,C1,15500,python sql powerbi git,non,"pas un parcours Java/Spring côté serveur",59,204
+cv-144,PDF,en,deux colonnes,JAVA_EE,36,C2,12000,java javaee oracle sql maven soap,non,"pas un parcours Java/Spring côté serveur",59,203
+cv-145,DOCX,ar,deux colonnes,FULLSTACK_JAVA,51,B2,12500,java spring-boot angular javascript sql git,oui,"parcours Java/Spring confirmé",77,114
+cv-146,PDF,fr,une colonne,FULLSTACK_JAVA,63,C1,13500,java spring-boot angular react javascript sql postgresql git,oui,"parcours Java/Spring confirmé",84,73
+cv-147,DOCX,ar,une colonne,JAVA_BACKEND,85,C1,18000,java spring-boot sql hibernate rest docker kafka microservices,oui,"parcours Java/Spring confirmé",88,57
+cv-148,DOCX,fr,deux colonnes,DEVOPS,25,C1,9000,docker linux jenkins terraform aws git,non,"pas un parcours Java/Spring côté serveur",47,351
+cv-149,DOCX,fr,une colonne,MOBILE,73,C1,16500,android flutter git,non,"pas un parcours Java/Spring côté serveur",47,350
+cv-150,DOCX,ar,une colonne,NON_IT,48,C1,13500,excel marketing communication,non,"pas un parcours Java/Spring côté serveur",44,387
+cv-151,DOCX,fr,deux colonnes,NODE,88,B2,17000,javascript node express typescript mongodb git,non,"pas un parcours Java/Spring côté serveur",44,386
+cv-152,PDF,fr,une colonne,JAVA_BACKEND,78,B1,15500,java spring-boot postgresql oracle rest git kafka microservices,non,"français insuffisant",82,82
+cv-153,PNG,ar,une colonne,QA,27,C2,10000,testing selenium java sql,non,"pas un parcours Java/Spring côté serveur",59,202
+cv-154,DOCX,ar,une colonne,DEVOPS,3,B1,8000,docker linux jenkins cicd ansible,non,"pas un parcours Java/Spring côté serveur",38,457
+cv-155,DOCX,fr,une colonne,JAVA_BACKEND,87,B1,16000,java spring-boot spring mysql rest docker maven,non,"français insuffisant",91,37
+cv-156,PDF,fr,une colonne,PYTHON_DATA,28,C1,10500,python sql machinelearning django git,non,"pas un parcours Java/Spring côté serveur",50,311
+cv-157,PDF,en,deux colonnes,PHP,0,C1,5500,php laravel mysql javascript rest,non,"pas un parcours Java/Spring côté serveur",53,273
+cv-158,PNG,ar,une colonne,JAVA_EE,98,B2,19000,java javaee spring oracle sql hibernate maven git soap,oui,"parcours Java/Spring confirmé",69,146
+cv-159,PDF,fr,une colonne,FRONTEND,6,C1,7000,javascript react angular html css,non,"pas un parcours Java/Spring côté serveur",37,464
+cv-160,PDF,fr,deux colonnes,JAVA_BACKEND,53,B2,14500,java spring-boot spring postgresql mysql sql hibernate rest git,oui,"parcours Java/Spring confirmé",88,56
+cv-161,DOCX,fr,une colonne,NON_IT,123,A2,20000,excel sage,non,"pas un parcours Java/Spring côté serveur",28,498
+cv-162,PDF,fr,une colonne,DEVOPS,0,C1,7500,docker linux jenkins ansible python,non,"pas un parcours Java/Spring côté serveur",41,433
+cv-163,PDF,fr,une colonne,FULLSTACK_JAVA,49,C1,13000,java spring-boot react javascript typescript sql mysql rest git,oui,"parcours Java/Spring confirmé",86,66
+cv-164,PDF,fr,une colonne,JAVA_EE,97,B2,19000,java javaee spring oracle sql hibernate maven,oui,"parcours Java/Spring confirmé",68,151
+cv-165,PDF,fr,une colonne,STUDENT,0,C2,7500,java python mysql git,non,"pas un parcours Java/Spring côté serveur",55,246
+cv-166,DOCX,fr,une colonne,NON_IT,18,C1,8000,excel word sage communication,non,"pas un parcours Java/Spring côté serveur",41,432
+cv-167,PNG,fr,une colonne,FRONTEND,39,B2,11000,javascript react typescript html css figma,non,"pas un parcours Java/Spring côté serveur",44,385
+cv-168,PDF,fr,une colonne,QA,61,C2,14500,testing selenium,non,"pas un parcours Java/Spring côté serveur",41,431
+cv-169,PDF,fr,une colonne,NON_IT,7,C2,6500,excel word,non,"pas un parcours Java/Spring côté serveur",32,483
+cv-170,DOCX,fr,une colonne,QA,65,B2,13500,testing selenium jira git,non,"pas un parcours Java/Spring côté serveur",44,384
+cv-171,DOCX,fr,une colonne,JAVA_BACKEND,38,C1,10500,java spring-boot sql git,oui,"parcours Java/Spring confirmé",88,55
+cv-172,PDF,fr,une colonne,JAVA_BACKEND,29,C1,8000,java spring-boot spring sql git maven kafka,oui,"parcours Java/Spring confirmé",88,54
+cv-173,DOCX,fr,une colonne,JAVA_BACKEND,0,C1,6500,java spring-boot spring postgresql mysql hibernate maven junit microservices,non,"moins de 2 ans de métier",69,145
+cv-174,DOCX,fr,deux colonnes,KOTLIN,122,C2,22500,kotlin spring-boot java,non,"prétentions hors budget",72,134
+cv-175,PDF,en,une colonne,NODE,2,C1,6000,javascript node typescript mongodb git,non,"pas un parcours Java/Spring côté serveur",43,399
+cv-176,DOCX,ar,une colonne,STUDENT,0,C2,5500,java spring-boot python sql git,non,"pas un parcours Java/Spring côté serveur",67,153
+cv-177,PDF,fr,une colonne,MOBILE,60,C1,12500,kotlin java rest,non,"pas un parcours Java/Spring côté serveur",63,181
+cv-178,PDF,fr,deux colonnes,NON_IT,13,C2,8500,communication,non,"pas un parcours Java/Spring côté serveur",37,463
+cv-179,DOCX,ar,une colonne,NON_IT,73,C2,15500,excel sage marketing communication,non,"pas un parcours Java/Spring côté serveur",41,430
+cv-180,PDF,en,deux colonnes,FRONTEND,86,C1,18000,javascript react typescript html css git,non,"pas un parcours Java/Spring côté serveur",50,310
+cv-181,PDF,fr,une colonne,PYTHON_DATA,40,C2,13500,python sql powerbi postgresql git docker,non,"pas un parcours Java/Spring côté serveur",56,232
+cv-182,PDF,fr,une colonne,QA,28,B1,9500,testing selenium cypress jira sql,non,"pas un parcours Java/Spring côté serveur",38,456
+cv-183,PDF,fr,une colonne,JAVA_BACKEND,29,C2,12500,java spring-boot postgresql sql hibernate docker maven junit,oui,"parcours Java/Spring confirmé",88,53
+cv-184,PDF,fr,une colonne,FRONTEND,90,B1,16500,javascript react typescript html css git figma,non,"pas un parcours Java/Spring côté serveur",44,383
+cv-185,DOCX,ar,une colonne,FRONTEND,27,B2,8500,javascript react typescript html css git,non,"pas un parcours Java/Spring côté serveur",30,492
+cv-186,DOCX,fr,une colonne,KOTLIN,17,C2,14000,kotlin docker git,non,"pas un parcours Java/Spring côté serveur",56,231
+cv-187,PDF,en,une colonne,DOTNET,122,B2,28000,csharp dotnet aspnet sqlserver sql angular git azure rest,non,"pas un parcours Java/Spring côté serveur",53,272
+cv-188,PDF,fr,une colonne,DEVOPS,29,B2,11500,docker linux jenkins git,non,"pas un parcours Java/Spring côté serveur",50,309
+cv-189,PDF,fr,une colonne,JAVA_BACKEND,38,C1,13500,java spring-boot spring sql rest git maven junit microservices,oui,"parcours Java/Spring confirmé",91,36
+cv-190,DOCX,fr,une colonne,JAVA_BACKEND,100,C1,28500,java spring-boot spring mysql oracle sql hibernate rest git maven microservices kubernetes,non,"prétentions hors budget",84,72
+cv-191,PDF,fr,une colonne,FULLSTACK_JAVA,5,B2,5500,java spring-boot angular javascript sql mysql rest docker git,non,"moins de 2 ans de métier",91,35
+cv-192,DOCX,ar,une colonne,KOTLIN,40,C1,11500,kotlin rest,non,"pas un parcours Java/Spring côté serveur",52,285
+cv-193,PDF,fr,deux colonnes,JAVA_BACKEND,5,B2,8000,java spring-boot sql git maven kafka microservices kubernetes,non,"moins de 2 ans de métier",78,108
+cv-194,DOCX,ar,deux colonnes,NON_IT,2,C2,9000,excel word sales,non,"pas un parcours Java/Spring côté serveur",28,497
+cv-195,DOCX,ar,une colonne,DOTNET,62,C1,22500,csharp dotnet git rest,non,"pas un parcours Java/Spring côté serveur",50,308
+cv-196,PDF,fr,une colonne,PHP,40,C2,11500,php laravel mysql javascript git,non,"pas un parcours Java/Spring côté serveur",56,230
+cv-197,DOCX,ar,une colonne,NODE,101,C1,17500,javascript node express mongodb react docker git,non,"pas un parcours Java/Spring côté serveur",47,349
+cv-198,PDF,fr,une colonne,DOTNET,13,B2,7000,csharp aspnet sqlserver sql git,non,"pas un parcours Java/Spring côté serveur",51,290
+cv-199,DOCX,en,une colonne,NODE,99,B2,17500,javascript node express mongodb rest docker git,non,"pas un parcours Java/Spring côté serveur",66,163
+cv-200,PDF,fr,une colonne,QA,3,C1,7500,testing cypress java,non,"pas un parcours Java/Spring côté serveur",44,382
+cv-201,PDF,en,une colonne,NON_IT,65,C1,15500,excel communication,non,"pas un parcours Java/Spring côté serveur",41,429
+cv-202,PNG,fr,une colonne,FRONTEND,25,C1,11000,javascript angular typescript html css git figma,non,"pas un parcours Java/Spring côté serveur",41,428
+cv-203,PNG,ar,une colonne,STUDENT,0,C2,5500,java javascript sql git,non,"pas un parcours Java/Spring côté serveur",59,201
+cv-204,PDF,fr,une colonne,PHP,102,C1,21000,php laravel mysql git html css,non,"pas un parcours Java/Spring côté serveur",52,284
+cv-205,PDF,fr,une colonne,DOTNET,64,B2,15000,csharp dotnet aspnet sqlserver sql git azure rest,non,"pas un parcours Java/Spring côté serveur",50,307
+cv-206,DOCX,fr,une colonne,QA,87,B2,18000,testing selenium jira,non,"pas un parcours Java/Spring côté serveur",39,444
+cv-207,PDF,en,une colonne,STUDENT,0,C2,7500,java javascript react sql git docker,non,"pas un parcours Java/Spring côté serveur",70,140
+cv-208,PDF,fr,une colonne,PHP,41,C1,10500,php mysql javascript docker,non,"pas un parcours Java/Spring côté serveur",56,229
+cv-209,PDF,en,une colonne,PYTHON_DATA,42,C1,11000,python sql postgresql git,non,"pas un parcours Java/Spring côté serveur",52,283
+cv-210,PDF,fr,une colonne,FULLSTACK_JAVA,88,A2,17500,java spring-boot angular javascript typescript sql postgresql mysql docker,non,"français insuffisant",78,107
+cv-211,PNG,ar,une colonne,PHP,39,C1,11000,php laravel mysql git html css,non,"pas un parcours Java/Spring côté serveur",50,306
+cv-212,DOCX,fr,une colonne,NODE,72,B2,14500,javascript node express typescript rest docker git,non,"pas un parcours Java/Spring côté serveur",66,162
+cv-213,PDF,fr,une colonne,JAVA_BACKEND,3,A2,7000,java spring-boot spring postgresql rest git maven kafka,non,"moins de 2 ans de métier",75,124
+cv-214,PDF,en,une colonne,JAVA_BACKEND,51,C1,11000,java spring-boot sql hibernate rest git maven,oui,"parcours Java/Spring confirmé",86,65
+cv-215,PDF,en,deux colonnes,QA,49,C1,13000,testing jira git,non,"pas un parcours Java/Spring côté serveur",44,381
+cv-216,DOCX,fr,une colonne,DOTNET,7,B2,8000,csharp dotnet sql angular docker,non,"pas un parcours Java/Spring côté serveur",38,455
+cv-217,PDF,fr,une colonne,JAVA_BACKEND,12,B2,6500,java mysql sql rest docker git maven kubernetes jenkins spring-boot,non,"moins de 2 ans de métier",94,24
+cv-218,PDF,fr,une colonne,DOTNET,0,C1,6000,csharp dotnet aspnet sqlserver sql git azure rest docker,non,"pas un parcours Java/Spring côté serveur",61,188
+cv-219,PDF,fr,une colonne,NON_IT,25,C1,9000,excel word sage,non,"pas un parcours Java/Spring côté serveur",34,474
+cv-220,DOCX,ar,une colonne,JAVA_BACKEND,13,C2,7500,java spring-boot postgresql sql rest docker git maven junit jenkins,non,"moins de 2 ans de métier",83,78
+cv-221,DOCX,fr,une colonne,NON_IT,26,C1,8000,excel,non,"pas un parcours Java/Spring côté serveur",41,427
+cv-222,PDF,fr,une colonne,JAVA_BACKEND,90,C1,16000,java spring-boot oracle docker git maven,oui,"parcours Java/Spring confirmé",94,23
+cv-223,PNG,ar,une colonne,FULLSTACK_JAVA,13,C1,8000,java react javascript sql rest docker git,non,"moins de 2 ans de métier",74,129
+cv-224,PDF,fr,une colonne,PHP,24,C1,9000,php laravel mysql javascript git html css,non,"pas un parcours Java/Spring côté serveur",47,348
+cv-225,PDF,fr,une colonne,PHP,12,B1,9500,php mysql git html css rest,non,"pas un parcours Java/Spring côté serveur",42,408
+cv-226,DOCX,en,une colonne,NON_IT,121,C2,22000,excel word,non,"pas un parcours Java/Spring côté serveur",34,473
+cv-227,PDF,en,une colonne,FRONTEND,12,C1,9000,javascript html css git figma,non,"pas un parcours Java/Spring côté serveur",48,328
+cv-228,PDF,en,une colonne,PYTHON_DATA,66,B2,14500,python pandas spark git docker,non,"pas un parcours Java/Spring côté serveur",48,327
+cv-229,PDF,fr,une colonne,DEVOPS,60,C2,13500,docker linux ansible git,non,"pas un parcours Java/Spring côté serveur",61,187
+cv-230,PNG,fr,une colonne,FULLSTACK_JAVA,15,B2,7500,java spring-boot angular react javascript postgresql mysql rest git,non,"moins de 2 ans de métier",80,100
+cv-231,DOCX,fr,une colonne,DOTNET,4,C1,7000,csharp dotnet aspnet sql angular git rest docker,non,"pas un parcours Java/Spring côté serveur",57,218
+cv-232,PDF,en,deux colonnes,JAVA_EE,4,C1,8000,java javaee spring oracle maven git,non,"moins de 2 ans de métier",56,228
+cv-233,PDF,fr,une colonne,STUDENT,0,C1,5500,java javascript git,non,"pas un parcours Java/Spring côté serveur",53,271
+cv-234,PDF,en,une colonne,PHP,77,C1,15500,php laravel javascript css rest docker,non,"pas un parcours Java/Spring côté serveur",59,200
+cv-235,DOCX,ar,une colonne,QA,12,C2,9500,testing selenium cypress jira sql git,non,"pas un parcours Java/Spring côté serveur",47,347
+cv-236,PNG,fr,une colonne,STUDENT,0,C1,7000,java docker,non,"pas un parcours Java/Spring côté serveur",43,398
+cv-237,PDF,fr,une colonne,FULLSTACK_JAVA,26,C1,7000,java spring-boot react javascript sql postgresql mysql rest git,oui,"parcours Java/Spring confirmé",84,71
+cv-238,PDF,fr,deux colonnes,MOBILE,88,C2,19500,ios java firebase rest git,non,"pas un parcours Java/Spring côté serveur",64,175
+cv-239,PDF,en,une colonne,JAVA_BACKEND,3,C1,9000,java spring-boot spring oracle sql docker git maven junit kafka,non,"moins de 2 ans de métier",78,106
+cv-240,PDF,fr,une colonne,NODE,52,C1,13000,javascript node express typescript mongodb rest git,non,"pas un parcours Java/Spring côté serveur",59,199
+cv-241,PDF,fr,une colonne,NODE,42,B1,12000,javascript node express typescript mongodb docker git,non,"pas un parcours Java/Spring côté serveur",53,270
+cv-242,PDF,fr,une colonne,JAVA_BACKEND,13,B1,8000,java spring-boot mysql rest git junit jenkins,non,"moins de 2 ans de métier",71,137
+cv-243,PDF,en,deux colonnes,FULLSTACK_JAVA,88,C1,16000,java spring-boot angular react typescript sql mysql rest git,oui,"parcours Java/Spring confirmé",91,34
+cv-244,PDF,en,une colonne,JAVA_BACKEND,16,C1,6500,java spring-boot rest git junit microservices,non,"moins de 2 ans de métier",83,77
+cv-245,PNG,fr,une colonne,NODE,14,C1,8000,javascript node typescript mongodb rest git,non,"pas un parcours Java/Spring côté serveur",51,289
+cv-246,DOCX,en,une colonne,JAVA_BACKEND,14,C1,8000,java oracle sql git microservices spring-boot,non,"moins de 2 ans de métier",82,81
+cv-247,PDF,fr,deux colonnes,JAVA_BACKEND,39,C1,15000,java postgresql sql hibernate docker git maven junit kafka microservices spring-boot,oui,"parcours Java/Spring confirmé",94,22
+cv-248,PNG,en,une colonne,DOTNET,85,C2,16000,csharp aspnet sqlserver angular javascript azure,non,"pas un parcours Java/Spring côté serveur",50,305
+cv-249,PDF,fr,une colonne,STUDENT,0,B2,7500,spring-boot python react sql git,non,"pas un parcours Java/Spring côté serveur",80,99
+cv-250,PNG,fr,une colonne,DEVOPS,98,C2,19000,docker kubernetes linux jenkins cicd aws git python,non,"pas un parcours Java/Spring côté serveur",45,364
+cv-251,PDF,fr,une colonne,FRONTEND,41,C2,13000,javascript css,non,"pas un parcours Java/Spring côté serveur",44,380
+cv-252,DOCX,fr,une colonne,DOTNET,39,B2,9500,csharp dotnet sqlserver docker,non,"pas un parcours Java/Spring côté serveur",59,198
+cv-253,PNG,fr,une colonne,QA,51,C2,13000,testing selenium cypress java,non,"pas un parcours Java/Spring côté serveur",55,245
+cv-254,PDF,fr,une colonne,PYTHON_DATA,88,C1,16000,python sql powerbi git docker,non,"pas un parcours Java/Spring côté serveur",63,180
+cv-255,PDF,en,une colonne,JAVA_BACKEND,36,C1,11500,java sql git maven junit microservices jenkins spring-boot,oui,"parcours Java/Spring confirmé",84,70
+cv-256,DOCX,fr,une colonne,DOTNET,0,C2,7500,csharp dotnet aspnet sqlserver sql javascript azure rest,non,"pas un parcours Java/Spring côté serveur",50,304
+cv-257,PDF,fr,une colonne,FRONTEND,38,C1,12500,javascript vue typescript html css git,non,"pas un parcours Java/Spring côté serveur",47,346
+cv-258,DOCX,fr,une colonne,DOTNET,39,C1,10500,csharp dotnet aspnet sqlserver sql angular javascript,non,"pas un parcours Java/Spring côté serveur",44,379
+cv-259,DOCX,fr,une colonne,FRONTEND,39,C2,11000,javascript typescript html css git,non,"pas un parcours Java/Spring côté serveur",45,363
+cv-260,PNG,en,une colonne,NODE,27,B2,10500,javascript node express mongodb rest docker git,non,"pas un parcours Java/Spring côté serveur",66,161
+cv-261,DOCX,fr,une colonne,PYTHON_DATA,36,C1,12500,python spark postgresql git,non,"pas un parcours Java/Spring côté serveur",53,269
+cv-262,DOCX,ar,une colonne,PHP,36,B2,10000,php laravel symfony mysql javascript git html css rest,non,"pas un parcours Java/Spring côté serveur",53,268
+cv-263,PDF,fr,deux colonnes,FRONTEND,66,C1,13000,javascript react angular typescript html css git,non,"pas un parcours Java/Spring côté serveur",55,244
+cv-264,PNG,fr,une colonne,PHP,28,C1,10500,php laravel mysql javascript html docker,non,"pas un parcours Java/Spring côté serveur",50,303
+cv-265,PDF,fr,une colonne,DOTNET,99,C1,18500,csharp aspnet sqlserver javascript git,non,"pas un parcours Java/Spring côté serveur",50,302
+cv-266,PDF,fr,deux colonnes,NON_IT,89,C2,17500,excel marketing communication,non,"pas un parcours Java/Spring côté serveur",44,378
+cv-267,DOCX,en,une colonne,MOBILE,76,C1,16500,android firebase,non,"pas un parcours Java/Spring côté serveur",38,454
+cv-268,PDF,en,une colonne,FRONTEND,7,C1,6000,javascript html css,non,"pas un parcours Java/Spring côté serveur",34,472
+cv-269,PDF,fr,une colonne,PHP,27,C2,10500,php laravel mysql rest docker,non,"pas un parcours Java/Spring côté serveur",64,174
+cv-270,DOCX,fr,deux colonnes,JAVA_EE,14,C2,7500,java javaee oracle sql hibernate,non,"pas un parcours Java/Spring côté serveur",60,192
+cv-271,PDF,fr,une colonne,PHP,74,B2,15500,php laravel mysql html rest,non,"pas un parcours Java/Spring côté serveur",58,212
+cv-272,PDF,fr,une colonne,JAVA_BACKEND,13,B2,6500,java spring-boot mysql oracle sql hibernate git maven kafka,non,"moins de 2 ans de métier",76,117
+cv-273,PNG,fr,une colonne,PHP,86,B2,17500,php symfony mysql javascript git css,non,"pas un parcours Java/Spring côté serveur",50,301
+cv-274,PDF,fr,une colonne,FULLSTACK_JAVA,60,C1,16000,java spring-boot angular sql postgresql rest git,oui,"parcours Java/Spring confirmé",88,52
+cv-275,PDF,en,une colonne,QA,48,B1,11000,testing selenium jira sql git,non,"pas un parcours Java/Spring côté serveur",44,377
+cv-276,PDF,fr,une colonne,MOBILE,29,C1,19000,android rest git,non,"pas un parcours Java/Spring côté serveur",53,267
+cv-277,DOCX,fr,une colonne,NODE,24,B2,9000,javascript node express mongodb react rest docker git,non,"pas un parcours Java/Spring côté serveur",61,186
+cv-278,DOCX,en,une colonne,STUDENT,0,C1,8000,spring-boot react sql mysql git,non,"pas un parcours Java/Spring côté serveur",79,102
+cv-279,DOCX,ar,une colonne,JAVA_BACKEND,36,C1,12000,java mysql hibernate rest spring-boot,oui,"parcours Java/Spring confirmé",78,105
+cv-280,PDF,fr,une colonne,FULLSTACK_JAVA,14,B1,8500,java spring-boot angular javascript typescript rest git,non,"moins de 2 ans de métier",73,131
+cv-281,PNG,fr,une colonne,JAVA_EE,122,B2,20000,java javaee sql hibernate git soap,non,"pas un parcours Java/Spring côté serveur",56,227
+cv-282,PDF,fr,une colonne,FRONTEND,48,B2,12500,javascript react typescript html css git,non,"pas un parcours Java/Spring côté serveur",41,426
+cv-283,DOCX,ar,une colonne,STUDENT,0,B2,5500,java spring-boot sql,non,"pas un parcours Java/Spring côté serveur",68,150
+cv-284,PDF,en,une colonne,JAVA_BACKEND,29,B1,11500,java spring-boot mysql hibernate rest docker git maven kafka,non,"français insuffisant",81,91
+cv-285,PDF,en,une colonne,FRONTEND,51,C1,11500,javascript angular html css,non,"pas un parcours Java/Spring côté serveur",33,481
+cv-286,DOCX,ar,une colonne,JAVA_BACKEND,52,C1,18500,java spring-boot mysql oracle sql hibernate rest git jenkins,oui,"parcours Java/Spring confirmé",88,51
+cv-287,PDF,fr,une colonne,MOBILE,15,C1,8500,flutter firebase git,non,"pas un parcours Java/Spring côté serveur",42,407
+cv-288,PDF,fr,une colonne,JAVA_BACKEND,61,C2,15000,java postgresql mysql sql hibernate docker microservices kubernetes jenkins spring-boot,oui,"parcours Java/Spring confirmé",88,50
+cv-289,PNG,ar,une colonne,STUDENT,0,B2,8500,java spring-boot sql mysql git,non,"pas un parcours Java/Spring côté serveur",63,179
+cv-290,DOCX,ar,une colonne,NON_IT,38,C1,10000,excel,non,"pas un parcours Java/Spring côté serveur",39,443
+cv-291,DOCX,fr,deux colonnes,JAVA_BACKEND,6,B1,5500,java spring-boot postgresql mysql sql rest docker maven,non,"moins de 2 ans de métier",70,139
+cv-292,DOCX,ar,une colonne,STUDENT,0,C1,12500,java spring-boot javascript sql git,non,"pas un parcours Java/Spring côté serveur",74,128
+cv-293,PDF,fr,une colonne,FRONTEND,64,A2,11000,javascript react vue typescript html git,non,"pas un parcours Java/Spring côté serveur",41,425
+cv-294,PDF,en,une colonne,NON_IT,18,B2,9500,excel accounting,non,"pas un parcours Java/Spring côté serveur",38,453
+cv-295,PDF,fr,une colonne,KOTLIN,63,C1,20500,kotlin spring-boot java android postgresql rest docker git,non,"prétentions hors budget",94,21
+cv-296,DOCX,ar,une colonne,FULLSTACK_JAVA,36,C1,10000,java spring-boot typescript sql mysql git,oui,"parcours Java/Spring confirmé",84,69
+cv-297,DOCX,ar,une colonne,MOBILE,36,C1,12000,java,non,"pas un parcours Java/Spring côté serveur",63,178
+cv-298,DOCX,ar,une colonne,FULLSTACK_JAVA,0,B2,7500,java spring-boot javascript typescript sql rest docker git,non,"moins de 2 ans de métier",66,160
+cv-299,PDF,fr,une colonne,KOTLIN,13,C1,8500,kotlin postgresql docker git,non,"pas un parcours Java/Spring côté serveur",57,217
+cv-300,PDF,fr,deux colonnes,NON_IT,24,B2,9000,communication,non,"pas un parcours Java/Spring côté serveur",44,376
+cv-301,PDF,fr,une colonne,PYTHON_DATA,53,A2,19500,python sql pandas machinelearning,non,"pas un parcours Java/Spring côté serveur",38,452
+cv-302,PDF,fr,une colonne,PHP,51,B2,13000,php laravel symfony mysql javascript git html css rest,non,"pas un parcours Java/Spring côté serveur",63,177
+cv-303,PDF,fr,une colonne,PYTHON_DATA,18,B2,8500,python pandas postgresql docker,non,"pas un parcours Java/Spring côté serveur",58,211
+cv-304,PDF,fr,une colonne,QA,28,C1,10500,testing selenium cypress jira sql,non,"pas un parcours Java/Spring côté serveur",47,345
+cv-305,DOCX,fr,une colonne,PHP,27,B2,9500,php laravel mysql,non,"pas un parcours Java/Spring côté serveur",53,266
+cv-306,PNG,en,une colonne,PYTHON_DATA,14,B1,9000,python sql powerbi postgresql git docker,non,"pas un parcours Java/Spring côté serveur",48,326
+cv-307,DOCX,fr,une colonne,JAVA_BACKEND,90,C1,17500,java spring-boot postgresql rest docker git maven junit kafka,oui,"parcours Java/Spring confirmé",100,4
+cv-308,DOCX,ar,deux colonnes,MOBILE,29,B2,9000,rest,non,"pas un parcours Java/Spring côté serveur",50,300
+cv-309,DOCX,fr,une colonne,JAVA_BACKEND,90,B2,25000,java postgresql sql hibernate rest git spring-boot,non,"prétentions hors budget",88,49
+cv-310,PDF,fr,une colonne,JAVA_BACKEND,41,C1,14000,java spring-boot hibernate rest docker git microservices,oui,"parcours Java/Spring confirmé",97,11
+cv-311,PDF,fr,une colonne,MOBILE,41,C1,11500,firebase git,non,"pas un parcours Java/Spring côté serveur",55,243
+cv-312,DOCX,fr,une colonne,JAVA_BACKEND,17,C1,7500,java spring-boot rest docker git junit kafka kubernetes jenkins,non,"moins de 2 ans de métier",87,62
+cv-313,PDF,en,une colonne,FRONTEND,77,C1,15500,javascript react vue css git,non,"pas un parcours Java/Spring côté serveur",49,320
+cv-314,PDF,en,une colonne,FRONTEND,51,C1,14500,javascript react typescript html css git,non,"pas un parcours Java/Spring côté serveur",47,344
+cv-315,DOCX,fr,une colonne,FULLSTACK_JAVA,18,C1,8500,java angular javascript mysql rest docker git,non,"moins de 2 ans de métier",81,90
+cv-316,PNG,fr,une colonne,JAVA_BACKEND,17,A2,8500,java spring-boot postgresql sql hibernate rest git junit microservices jenkins,non,"moins de 2 ans de métier",75,123
+cv-317,PDF,fr,une colonne,PHP,36,C1,11000,php mysql html rest,non,"pas un parcours Java/Spring côté serveur",53,265
+cv-318,PDF,fr,une colonne,PHP,38,C1,19000,php laravel javascript git css rest docker,non,"pas un parcours Java/Spring côté serveur",47,343
+cv-319,PDF,fr,une colonne,PYTHON_DATA,48,C1,13000,python pandas powerbi git,non,"pas un parcours Java/Spring côté serveur",47,342
+cv-320,PDF,fr,une colonne,PYTHON_DATA,27,C1,8500,python sql pandas postgresql,non,"pas un parcours Java/Spring côté serveur",61,185
+cv-321,DOCX,fr,une colonne,PYTHON_DATA,65,C1,13500,python sql pandas machinelearning postgresql git,non,"pas un parcours Java/Spring côté serveur",59,197
+cv-322,PDF,fr,une colonne,DOTNET,87,C2,18500,csharp dotnet sqlserver sql javascript,non,"pas un parcours Java/Spring côté serveur",53,264
+cv-323,PDF,fr,deux colonnes,FULLSTACK_JAVA,29,C2,8500,java spring-boot angular javascript typescript sql postgresql docker,oui,"parcours Java/Spring confirmé",81,89
+cv-324,DOCX,fr,une colonne,NON_IT,28,B2,9000,accounting marketing,non,"pas un parcours Java/Spring côté serveur",44,375
+cv-325,DOCX,en,une colonne,KOTLIN,24,C1,10000,kotlin spring-boot postgresql rest docker git,non,"moins de 3 ans de métier",86,64
+cv-326,PDF,fr,une colonne,STUDENT,0,C1,6500,python mysql docker,non,"pas un parcours Java/Spring côté serveur",48,325
+cv-327,PDF,fr,une colonne,JAVA_EE,63,C1,23000,java javaee oracle sql,non,"pas un parcours Java/Spring côté serveur",66,159
+cv-328,DOCX,ar,deux colonnes,JAVA_BACKEND,29,C1,11000,java spring-boot mysql sql rest git junit microservices,oui,"parcours Java/Spring confirmé",94,20
+cv-329,DOCX,en,deux colonnes,NODE,96,C2,21500,javascript node mongodb rest git,non,"pas un parcours Java/Spring côté serveur",44,374
+cv-330,PDF,fr,une colonne,NON_IT,14,C1,7000,excel word accounting marketing sales,non,"pas un parcours Java/Spring côté serveur",35,467
+cv-331,PDF,fr,une colonne,FRONTEND,8,B1,7500,javascript vue html css figma,non,"pas un parcours Java/Spring côté serveur",29,495
+cv-332,DOCX,en,une colonne,NODE,49,C2,14000,javascript node express mongodb,non,"pas un parcours Java/Spring côté serveur",31,487
+cv-333,PDF,fr,une colonne,DEVOPS,12,C1,9000,docker kubernetes linux jenkins git,non,"pas un parcours Java/Spring côté serveur",41,424
+cv-334,DOCX,fr,une colonne,KOTLIN,25,C1,10000,kotlin rest docker,non,"pas un parcours Java/Spring côté serveur",58,210
+cv-335,DOCX,ar,une colonne,JAVA_BACKEND,38,C2,12000,java spring-boot spring hibernate rest docker microservices jenkins,oui,"parcours Java/Spring confirmé",97,10
+cv-336,PNG,fr,une colonne,NON_IT,42,C2,10500,excel,non,"pas un parcours Java/Spring côté serveur",44,373
+cv-337,PDF,fr,une colonne,JAVA_BACKEND,42,B2,12000,java spring-boot spring sql docker maven microservices jenkins,oui,"parcours Java/Spring confirmé",78,104
+cv-338,PNG,fr,une colonne,FRONTEND,66,C1,14000,javascript react typescript html css git,non,"pas un parcours Java/Spring côté serveur",50,299
+cv-339,PNG,ar,une colonne,JAVA_BACKEND,15,C1,8500,java sql hibernate rest git maven junit kafka spring-boot,non,"moins de 2 ans de métier",88,48
+cv-340,PDF,fr,deux colonnes,JAVA_BACKEND,50,C1,18500,java spring postgresql sql git maven microservices,oui,"parcours Java/Spring confirmé",84,68
+cv-341,PDF,fr,une colonne,PHP,16,C1,10000,php laravel javascript html rest,non,"pas un parcours Java/Spring côté serveur",46,358
+cv-342,PDF,fr,une colonne,DOTNET,77,C1,16000,csharp dotnet sqlserver angular azure rest,non,"pas un parcours Java/Spring côté serveur",53,263
+cv-343,PDF,fr,deux colonnes,NODE,121,B1,20500,javascript node typescript mongodb react docker git,non,"pas un parcours Java/Spring côté serveur",42,406
+cv-344,PDF,en,deux colonnes,FULLSTACK_JAVA,6,C1,5500,java spring-boot javascript typescript sql postgresql,non,"moins de 2 ans de métier",69,144
+cv-345,PNG,ar,une colonne,MOBILE,39,C1,12500,android firebase,non,"pas un parcours Java/Spring côté serveur",47,341
+cv-346,PDF,fr,une colonne,JAVA_BACKEND,30,C1,8500,java spring-boot mysql sql rest docker git maven junit,oui,"parcours Java/Spring confirmé",95,16
+cv-347,PDF,fr,une colonne,JAVA_EE,13,B2,10000,java javaee spring oracle hibernate maven git soap,non,"moins de 2 ans de métier",60,191
+cv-348,PDF,fr,une colonne,JAVA_BACKEND,13,C2,6500,java sql hibernate rest git maven spring-boot,non,"moins de 2 ans de métier",76,116
+cv-349,PDF,fr,une colonne,JAVA_BACKEND,53,C2,15000,java spring-boot spring hibernate rest docker git kafka jenkins,oui,"parcours Java/Spring confirmé",97,9
+cv-350,PDF,fr,une colonne,NODE,12,B2,6500,javascript node express typescript mongodb rest,non,"pas un parcours Java/Spring côté serveur",57,216
+cv-351,DOCX,fr,une colonne,FRONTEND,36,A2,11000,javascript vue typescript html css git,non,"pas un parcours Java/Spring côté serveur",41,423
+cv-352,PDF,en,une colonne,MOBILE,13,C1,8500,flutter kotlin firebase git,non,"pas un parcours Java/Spring côté serveur",29,494
+cv-353,DOCX,ar,une colonne,JAVA_EE,7,C1,6000,java javaee spring oracle sql git,non,"moins de 2 ans de métier",44,372
+cv-354,PDF,en,une colonne,JAVA_BACKEND,37,C1,12500,java spring-boot hibernate rest git maven microservices jenkins,oui,"parcours Java/Spring confirmé",91,33
+cv-355,PDF,fr,une colonne,NODE,63,C2,13000,javascript node typescript mongodb rest,non,"pas un parcours Java/Spring côté serveur",56,226
+cv-356,PDF,fr,deux colonnes,JAVA_BACKEND,76,C1,19000,java spring-boot spring postgresql mysql sql rest docker git,oui,"parcours Java/Spring confirmé",91,32
+cv-357,PDF,fr,deux colonnes,FRONTEND,125,C2,22500,javascript react html css git,non,"pas un parcours Java/Spring côté serveur",41,422
+cv-358,PNG,fr,une colonne,DOTNET,26,B2,11000,csharp dotnet aspnet sqlserver javascript azure rest,non,"pas un parcours Java/Spring côté serveur",59,196
+cv-359,PNG,ar,une colonne,DEVOPS,30,C2,8000,docker cicd azure python,non,"pas un parcours Java/Spring côté serveur",22,500
+cv-360,PDF,fr,une colonne,KOTLIN,30,C1,10000,kotlin rest docker git,non,"pas un parcours Java/Spring côté serveur",59,195
+cv-361,DOCX,ar,une colonne,FULLSTACK_JAVA,87,C1,16000,java spring-boot react javascript sql rest docker git,oui,"parcours Java/Spring confirmé",94,19
+cv-362,PNG,ar,une colonne,NODE,85,B2,18000,javascript node typescript rest git,non,"pas un parcours Java/Spring côté serveur",54,255
+cv-363,PNG,ar,une colonne,PYTHON_DATA,52,C1,14000,python sql powerbi django docker,non,"pas un parcours Java/Spring côté serveur",52,282
+cv-364,PDF,fr,une colonne,PYTHON_DATA,27,B2,8500,python sql,non,"pas un parcours Java/Spring côté serveur",48,324
+cv-365,PDF,fr,une colonne,PYTHON_DATA,78,C2,15500,python sql pandas powerbi machinelearning django git,non,"pas un parcours Java/Spring côté serveur",41,421
+cv-366,PDF,fr,une colonne,QA,26,C2,13500,testing cypress jira git,non,"pas un parcours Java/Spring côté serveur",44,371
+cv-367,PDF,fr,une colonne,PYTHON_DATA,1,C1,7000,python sql machinelearning spark git docker,non,"pas un parcours Java/Spring côté serveur",50,298
+cv-368,PDF,fr,une colonne,FRONTEND,38,C1,9000,javascript angular typescript html css,non,"pas un parcours Java/Spring côté serveur",41,420
+cv-369,PDF,fr,une colonne,FULLSTACK_JAVA,89,C1,17000,java spring-boot angular javascript sql postgresql git,oui,"parcours Java/Spring confirmé",77,113
+cv-370,DOCX,ar,une colonne,NON_IT,100,B2,20000,excel,non,"pas un parcours Java/Spring côté serveur",38,451
+cv-371,PDF,fr,une colonne,NON_IT,39,B1,11000,excel sage,non,"pas un parcours Java/Spring côté serveur",38,450
+cv-372,PDF,fr,une colonne,JAVA_BACKEND,16,C2,8000,java spring-boot postgresql sql rest docker git kubernetes,non,"moins de 2 ans de métier",96,14
+cv-373,PDF,fr,une colonne,PYTHON_DATA,89,C1,17500,python sql pandas powerbi machinelearning,non,"pas un parcours Java/Spring côté serveur",42,405
+cv-374,PDF,en,une colonne,DOTNET,87,C1,16500,csharp dotnet sqlserver sql javascript git rest,non,"pas un parcours Java/Spring côté serveur",55,242
+cv-375,PDF,fr,une colonne,DEVOPS,54,C1,24500,docker kubernetes linux cicd terraform aws azure git,non,"pas un parcours Java/Spring côté serveur",42,404
+cv-376,DOCX,ar,une colonne,JAVA_BACKEND,76,C1,17500,java spring-boot sql hibernate rest docker git maven,oui,"parcours Java/Spring confirmé",100,3
+cv-377,PDF,fr,une colonne,NODE,17,C1,8000,javascript node express mongodb react rest docker git,non,"pas un parcours Java/Spring côté serveur",53,262
+cv-378,DOCX,ar,une colonne,FRONTEND,66,C1,21500,javascript react html css git figma,non,"pas un parcours Java/Spring côté serveur",38,449
+cv-379,PDF,fr,une colonne,STUDENT,0,C1,9000,spring-boot python javascript react git,non,"pas un parcours Java/Spring côté serveur",73,130
+cv-380,PDF,fr,deux colonnes,JAVA_BACKEND,75,B2,23000,java spring-boot postgresql rest git maven junit,non,"prétentions hors budget",88,47
+cv-381,PDF,fr,une colonne,FULLSTACK_JAVA,100,B2,19500,java spring-boot javascript typescript sql rest,oui,"parcours Java/Spring confirmé",81,88
+cv-382,PDF,fr,une colonne,FULLSTACK_JAVA,17,C2,7500,java angular react javascript sql postgresql rest,non,"moins de 2 ans de métier",64,173
+cv-383,DOCX,fr,une colonne,FULLSTACK_JAVA,53,C1,13000,java spring-boot react typescript sql postgresql rest git,oui,"parcours Java/Spring confirmé",81,87
+cv-384,DOCX,fr,une colonne,DOTNET,36,C1,10000,csharp dotnet aspnet sqlserver sql git docker,non,"pas un parcours Java/Spring côté serveur",58,209
+cv-385,DOCX,en,une colonne,FRONTEND,41,C1,11000,javascript react vue typescript html css,non,"pas un parcours Java/Spring côté serveur",47,340
+cv-386,PNG,fr,une colonne,DEVOPS,8,B2,7500,docker kubernetes linux jenkins cicd azure git,non,"pas un parcours Java/Spring côté serveur",42,403
+cv-387,DOCX,fr,une colonne,NON_IT,87,C1,18500,excel word sage accounting marketing,non,"pas un parcours Java/Spring côté serveur",41,419
+cv-388,PDF,fr,une colonne,PYTHON_DATA,24,C1,16500,python sql pandas django docker,non,"pas un parcours Java/Spring côté serveur",53,261
+cv-389,PDF,fr,une colonne,JAVA_BACKEND,30,B2,8000,java spring-boot postgresql sql hibernate rest docker maven junit,oui,"parcours Java/Spring confirmé",91,31
+cv-390,PNG,fr,une colonne,JAVA_BACKEND,85,B1,18000,java spring-boot spring postgresql rest docker git jenkins,non,"français insuffisant",97,8
+cv-391,DOCX,ar,une colonne,DOTNET,30,C1,11000,csharp aspnet sqlserver sql git azure rest docker,non,"pas un parcours Java/Spring côté serveur",72,133
+cv-392,PNG,ar,une colonne,PHP,78,B1,15500,php laravel mysql javascript git html css docker,non,"pas un parcours Java/Spring côté serveur",54,254
+cv-393,PDF,fr,une colonne,FULLSTACK_JAVA,17,B1,13500,java spring-boot javascript docker git,non,"moins de 2 ans de métier",75,122
+cv-394,DOCX,ar,une colonne,PYTHON_DATA,84,C1,14500,python pandas machinelearning postgresql git,non,"pas un parcours Java/Spring côté serveur",53,260
+cv-395,DOCX,fr,une colonne,PYTHON_DATA,39,C1,12500,python sql pandas machinelearning spark,non,"pas un parcours Java/Spring côté serveur",50,297
+cv-396,PDF,fr,une colonne,PYTHON_DATA,101,B2,19000,python sql pandas machinelearning,non,"pas un parcours Java/Spring côté serveur",47,339
+cv-397,PDF,fr,une colonne,JAVA_BACKEND,24,B2,10500,java spring-boot spring postgresql sql hibernate rest docker junit jenkins,oui,"parcours Java/Spring confirmé",97,7
+cv-398,PDF,en,deux colonnes,NODE,52,C2,13500,javascript node express rest docker,non,"pas un parcours Java/Spring côté serveur",52,281
+cv-399,PDF,fr,une colonne,PHP,4,C1,6000,php laravel mysql javascript css rest,non,"pas un parcours Java/Spring côté serveur",58,208
+cv-400,DOCX,fr,une colonne,DEVOPS,36,C1,10000,docker kubernetes linux cicd ansible git,non,"pas un parcours Java/Spring côté serveur",45,362
+cv-401,DOCX,fr,une colonne,JAVA_BACKEND,38,C1,10500,java spring-boot mysql hibernate rest git microservices,oui,"parcours Java/Spring confirmé",94,18
+cv-402,PNG,fr,une colonne,FRONTEND,29,C1,8500,javascript react css,non,"pas un parcours Java/Spring côté serveur",46,357
+cv-403,PDF,fr,une colonne,JAVA_BACKEND,72,C1,17500,java spring-boot postgresql sql hibernate rest docker git microservices kubernetes,oui,"parcours Java/Spring confirmé",100,2
+cv-404,DOCX,ar,une colonne,FRONTEND,88,C1,16000,javascript react typescript css git,non,"pas un parcours Java/Spring côté serveur",50,296
+cv-405,PDF,fr,deux colonnes,NON_IT,86,C2,18500,excel sage sales,non,"pas un parcours Java/Spring côté serveur",41,418
+cv-406,PNG,ar,une colonne,DOTNET,121,C1,22500,csharp aspnet sqlserver sql angular javascript git rest,non,"pas un parcours Java/Spring côté serveur",50,295
+cv-407,PDF,fr,une colonne,JAVA_BACKEND,6,C1,9000,java sql hibernate rest git maven jenkins spring-boot,non,"moins de 2 ans de métier",75,121
+cv-408,PDF,fr,une colonne,JAVA_BACKEND,88,B2,15000,java spring-boot spring mysql sql rest git maven junit microservices,oui,"parcours Java/Spring confirmé",88,46
+cv-409,PDF,fr,une colonne,FULLSTACK_JAVA,15,C1,7500,java spring-boot angular react javascript typescript sql docker git,non,"moins de 2 ans de métier",86,63
+cv-410,DOCX,ar,une colonne,FULLSTACK_JAVA,61,C1,14000,java spring-boot angular javascript postgresql docker git,oui,"parcours Java/Spring confirmé",75,120
+cv-411,PDF,fr,deux colonnes,JAVA_BACKEND,90,C1,16000,java spring-boot postgresql sql hibernate rest git junit kafka,oui,"parcours Java/Spring confirmé",81,86
+cv-412,PDF,en,une colonne,FRONTEND,13,C2,8500,javascript react angular vue typescript html css git,non,"pas un parcours Java/Spring côté serveur",47,338
+cv-413,DOCX,ar,une colonne,PHP,5,C1,9000,php laravel mysql docker,non,"pas un parcours Java/Spring côté serveur",41,417
+cv-414,DOCX,ar,deux colonnes,MOBILE,29,C1,10000,android ios firebase rest git,non,"pas un parcours Java/Spring côté serveur",41,416
+cv-415,DOCX,ar,une colonne,JAVA_EE,49,C2,13500,java javaee spring sql maven git,oui,"parcours Java/Spring confirmé",66,158
+cv-416,DOCX,en,deux colonnes,NON_IT,49,C1,13000,excel sage accounting,non,"pas un parcours Java/Spring côté serveur",44,370
+cv-417,PDF,fr,deux colonnes,KOTLIN,88,C1,16000,kotlin postgresql rest docker,non,"pas un parcours Java/Spring côté serveur",66,157
+cv-418,PDF,fr,deux colonnes,PHP,89,C1,18000,php mysql javascript git css docker,non,"pas un parcours Java/Spring côté serveur",59,194
+cv-419,DOCX,fr,une colonne,DEVOPS,66,B2,22000,docker linux,non,"pas un parcours Java/Spring côté serveur",41,415
+cv-420,PDF,fr,deux colonnes,DOTNET,13,C1,8000,csharp dotnet sqlserver angular javascript git rest,non,"pas un parcours Java/Spring côté serveur",47,337
+cv-421,DOCX,ar,une colonne,PHP,124,C2,23000,php laravel mysql git html,non,"pas un parcours Java/Spring côté serveur",45,361
+cv-422,PDF,en,une colonne,PHP,98,C1,16500,php laravel symfony mysql javascript git rest,non,"pas un parcours Java/Spring côté serveur",53,259
+cv-423,PDF,fr,deux colonnes,PHP,50,C1,12000,php mysql javascript git html css rest,non,"pas un parcours Java/Spring côté serveur",56,225
+cv-424,PDF,fr,une colonne,NON_IT,49,B2,14000,excel word,non,"pas un parcours Java/Spring côté serveur",43,397
+cv-425,PDF,fr,une colonne,FRONTEND,52,C2,17000,javascript react angular typescript html css git figma,non,"pas un parcours Java/Spring côté serveur",45,360
+cv-426,PDF,fr,une colonne,DEVOPS,3,C2,6500,docker linux aws git python,non,"pas un parcours Java/Spring côté serveur",41,414
+cv-427,PDF,en,une colonne,DEVOPS,53,C1,11500,docker kubernetes linux jenkins terraform ansible aws azure git python,non,"pas un parcours Java/Spring côté serveur",47,336
+cv-428,PDF,fr,une colonne,PYTHON_DATA,40,C1,12500,python sql pandas machinelearning postgresql git,non,"pas un parcours Java/Spring côté serveur",50,294
+cv-429,DOCX,ar,deux colonnes,PYTHON_DATA,62,C1,13500,python sql machinelearning git,non,"pas un parcours Java/Spring côté serveur",47,335
+cv-430,PNG,en,une colonne,NON_IT,85,C1,17500,excel word marketing communication,non,"pas un parcours Java/Spring côté serveur",40,440
+cv-431,PDF,fr,deux colonnes,QA,87,C2,15500,testing selenium jira sql,non,"pas un parcours Java/Spring côté serveur",50,293
+cv-432,PNG,ar,une colonne,FULLSTACK_JAVA,17,C1,7500,java spring-boot javascript git,non,"moins de 2 ans de métier",66,156
+cv-433,PNG,en,une colonne,JAVA_BACKEND,63,B1,14500,java spring-boot postgresql sql hibernate rest docker git maven kubernetes jenkins,non,"français insuffisant",97,6
+cv-434,PDF,fr,une colonne,JAVA_EE,48,B2,18000,java javaee spring sql hibernate maven git,oui,"parcours Java/Spring confirmé",72,132
+cv-435,PDF,fr,une colonne,NODE,5,B2,6000,javascript node express typescript mongodb rest git,non,"pas un parcours Java/Spring côté serveur",47,334
+cv-436,DOCX,en,une colonne,STUDENT,0,B2,6000,java javascript sql,non,"pas un parcours Java/Spring côté serveur",56,224
+cv-437,PDF,fr,deux colonnes,FRONTEND,41,C1,11500,javascript html css git figma,non,"pas un parcours Java/Spring côté serveur",47,333
+cv-438,PDF,fr,une colonne,JAVA_BACKEND,78,C1,16000,java spring-boot sql docker git maven microservices,oui,"parcours Java/Spring confirmé",77,112
+cv-439,DOCX,fr,deux colonnes,NODE,122,C1,34500,javascript node express mongodb rest git,non,"pas un parcours Java/Spring côté serveur",58,207
+cv-440,PDF,en,deux colonnes,NON_IT,90,C1,16500,excel word sage accounting marketing sales,non,"pas un parcours Java/Spring côté serveur",41,413
+cv-441,PDF,fr,une colonne,JAVA_BACKEND,3,C1,6000,java spring-boot sql hibernate rest git kafka microservices,non,"moins de 2 ans de métier",78,103
+cv-442,DOCX,fr,une colonne,JAVA_BACKEND,24,C2,9500,java spring-boot sql rest git maven kafka microservices,oui,"parcours Java/Spring confirmé",81,85
+cv-443,PNG,ar,une colonne,JAVA_BACKEND,15,C1,10000,java spring-boot postgresql sql hibernate rest junit,non,"moins de 2 ans de métier",69,143
+cv-444,PDF,en,une colonne,JAVA_EE,8,B2,9000,java javaee sql hibernate git soap,non,"pas un parcours Java/Spring côté serveur",51,288
+cv-445,PNG,fr,une colonne,DOTNET,77,C2,15500,csharp sqlserver javascript git azure rest,non,"pas un parcours Java/Spring côté serveur",56,223
+cv-446,PNG,fr,une colonne,NODE,16,C2,8000,javascript node typescript rest docker git,non,"pas un parcours Java/Spring côté serveur",43,396
+cv-447,DOCX,ar,deux colonnes,JAVA_BACKEND,48,B1,12500,java spring-boot spring oracle sql hibernate rest junit kafka,non,"français insuffisant",88,45
+cv-448,DOCX,ar,une colonne,PYTHON_DATA,12,C1,9000,python sql powerbi postgresql docker,non,"pas un parcours Java/Spring côté serveur",48,323
+cv-449,DOCX,ar,une colonne,DOTNET,88,B2,19500,csharp aspnet sqlserver sql javascript git rest,non,"pas un parcours Java/Spring côté serveur",55,241
+cv-450,DOCX,en,une colonne,PYTHON_DATA,75,B2,15000,python machinelearning spark docker,non,"pas un parcours Java/Spring côté serveur",38,448
+cv-451,PDF,en,deux colonnes,FRONTEND,38,C1,12000,javascript react angular html css git figma,non,"pas un parcours Java/Spring côté serveur",45,359
+cv-452,PDF,fr,une colonne,PHP,8,B1,6000,php html css docker,non,"pas un parcours Java/Spring côté serveur",39,442
+cv-453,DOCX,fr,une colonne,PYTHON_DATA,25,B2,10000,python sql django spark git,non,"pas un parcours Java/Spring côté serveur",53,258
+cv-454,PDF,fr,une colonne,JAVA_BACKEND,120,B2,21000,java spring-boot mysql sql rest git junit kafka kubernetes,non,"prétentions hors budget",84,67
+cv-455,PDF,fr,une colonne,DEVOPS,2,A2,6500,docker kubernetes linux jenkins cicd git,non,"pas un parcours Java/Spring côté serveur",34,471
+cv-456,DOCX,fr,une colonne,NODE,12,B2,9500,javascript node express rest,non,"pas un parcours Java/Spring côté serveur",47,332
+cv-457,DOCX,ar,une colonne,PYTHON_DATA,3,B1,5000,python sql pandas powerbi machinelearning django spark postgresql git,non,"pas un parcours Java/Spring côté serveur",47,331
+cv-458,PDF,fr,une colonne,NON_IT,78,B1,16500,excel sage accounting communication sales,non,"pas un parcours Java/Spring côté serveur",34,470
+cv-459,PDF,fr,une colonne,PHP,36,B2,10000,php mysql javascript git html rest,non,"pas un parcours Java/Spring côté serveur",55,240
+cv-460,PDF,fr,une colonne,DOTNET,17,C1,6500,csharp dotnet sql rest docker,non,"pas un parcours Java/Spring côté serveur",62,184
+cv-461,PDF,fr,une colonne,JAVA_BACKEND,36,B2,12000,java spring postgresql rest docker git jenkins,oui,"parcours Java/Spring confirmé",100,1
+cv-462,PDF,fr,deux colonnes,STUDENT,0,C1,8500,java python javascript git,non,"pas un parcours Java/Spring côté serveur",53,257
+cv-463,PNG,ar,une colonne,JAVA_BACKEND,14,C1,9500,java spring-boot spring rest git,non,"moins de 2 ans de métier",64,172
+cv-464,DOCX,ar,une colonne,MOBILE,2,C1,11500,android kotlin firebase git,non,"pas un parcours Java/Spring côté serveur",34,469
+cv-465,DOCX,ar,une colonne,STUDENT,0,B2,7000,java python javascript sql git docker,non,"pas un parcours Java/Spring côté serveur",47,330
+cv-466,PDF,fr,une colonne,STUDENT,0,B2,6000,java spring-boot react sql mysql git,non,"pas un parcours Java/Spring côté serveur",80,98
+cv-467,PDF,en,deux colonnes,JAVA_BACKEND,39,B2,18000,java spring-boot spring postgresql sql rest git maven microservices,oui,"parcours Java/Spring confirmé",94,17
+cv-468,PNG,ar,une colonne,PYTHON_DATA,65,C1,14000,python pandas powerbi,non,"pas un parcours Java/Spring côté serveur",27,499
+cv-469,DOCX,fr,une colonne,NON_IT,5,C1,5500,excel word accounting,non,"pas un parcours Java/Spring côté serveur",31,486
+cv-470,PDF,en,une colonne,PHP,74,C1,17000,php mysql git html css rest,non,"pas un parcours Java/Spring côté serveur",63,176
+cv-471,PDF,en,une colonne,QA,38,B2,12500,testing jira java git,non,"pas un parcours Java/Spring côté serveur",59,193
+cv-472,PNG,ar,une colonne,MOBILE,30,C2,10000,android flutter firebase,non,"pas un parcours Java/Spring côté serveur",54,253
+cv-473,PDF,fr,deux colonnes,DEVOPS,16,C1,9000,docker linux jenkins cicd terraform git python,non,"pas un parcours Java/Spring côté serveur",46,356
+cv-474,DOCX,ar,une colonne,FULLSTACK_JAVA,54,C1,11000,java spring-boot react rest git,oui,"parcours Java/Spring confirmé",81,84
+cv-475,PDF,en,une colonne,MOBILE,15,B1,8000,flutter rest git,non,"pas un parcours Java/Spring côté serveur",42,402
+cv-476,PDF,en,une colonne,FRONTEND,52,C2,11000,javascript react html css,non,"pas un parcours Java/Spring côté serveur",31,485
+cv-477,PDF,en,une colonne,JAVA_BACKEND,17,C1,10000,java spring-boot postgresql oracle sql hibernate git maven junit kafka,non,"moins de 2 ans de métier",81,83
+cv-478,DOCX,fr,une colonne,FRONTEND,3,C1,5000,javascript react angular vue typescript html css git figma,non,"pas un parcours Java/Spring côté serveur",31,484
+cv-479,PDF,en,une colonne,JAVA_BACKEND,18,C1,9000,java postgresql mysql git junit microservices jenkins spring-boot,non,"moins de 2 ans de métier",75,119
+cv-480,PDF,fr,deux colonnes,MOBILE,38,B2,9500,android flutter firebase rest,non,"pas un parcours Java/Spring côté serveur",42,401
+cv-481,DOCX,ar,une colonne,JAVA_BACKEND,39,C2,13500,java spring-boot spring postgresql sql hibernate git maven junit jenkins,oui,"parcours Java/Spring confirmé",70,138
+cv-482,PDF,fr,une colonne,QA,121,C1,21000,testing cypress jira git,non,"pas un parcours Java/Spring côté serveur",30,491
+cv-483,DOCX,ar,une colonne,JAVA_BACKEND,27,C1,10000,java spring-boot postgresql sql hibernate docker git maven microservices jenkins,oui,"parcours Java/Spring confirmé",91,30
+cv-484,DOCX,ar,une colonne,NON_IT,30,B1,9000,excel word,non,"pas un parcours Java/Spring côté serveur",41,412
+cv-485,PDF,en,une colonne,JAVA_BACKEND,29,C1,11500,java spring-boot postgresql sql hibernate rest git maven kafka,oui,"parcours Java/Spring confirmé",80,97
+cv-486,DOCX,fr,une colonne,FULLSTACK_JAVA,30,C1,9000,java spring-boot angular react javascript typescript postgresql rest docker git,oui,"parcours Java/Spring confirmé",96,13
+cv-487,PDF,fr,deux colonnes,DEVOPS,124,C1,23000,docker kubernetes linux cicd terraform git,non,"pas un parcours Java/Spring côté serveur",55,239
+cv-488,PNG,ar,une colonne,DOTNET,39,C1,12000,csharp dotnet aspnet sqlserver sql angular javascript git,non,"pas un parcours Java/Spring côté serveur",69,142
+cv-489,PDF,en,deux colonnes,STUDENT,0,C2,7500,java sql mysql,non,"pas un parcours Java/Spring côté serveur",44,369
+cv-490,PDF,fr,une colonne,STUDENT,0,C1,8500,java react sql mysql git,non,"pas un parcours Java/Spring côté serveur",55,238
+cv-491,PNG,fr,une colonne,PHP,28,C1,8000,php laravel mysql javascript html rest,non,"pas un parcours Java/Spring côté serveur",56,222
+cv-492,DOCX,ar,une colonne,JAVA_BACKEND,41,C1,10000,java mysql sql rest docker git kafka spring-boot,oui,"parcours Java/Spring confirmé",88,44
+cv-493,DOCX,fr,une colonne,NODE,25,B2,10500,javascript node express mongodb react rest docker,non,"pas un parcours Java/Spring côté serveur",56,221
+cv-494,PDF,fr,deux colonnes,FRONTEND,98,B1,18500,javascript react typescript html css figma,non,"pas un parcours Java/Spring côté serveur",34,468
+cv-495,PDF,fr,une colonne,JAVA_BACKEND,15,B2,8500,java spring-boot spring postgresql rest docker git microservices,non,"moins de 2 ans de métier",92,29
+cv-496,PDF,fr,une colonne,FRONTEND,25,C2,9500,javascript react angular typescript html git figma,non,"pas un parcours Java/Spring côté serveur",50,292
+cv-497,DOCX,fr,une colonne,PHP,7,B2,7000,php symfony javascript css,non,"pas un parcours Java/Spring côté serveur",37,462
+cv-498,PDF,fr,une colonne,JAVA_EE,5,B2,6500,java javaee oracle hibernate maven git soap,non,"pas un parcours Java/Spring côté serveur",53,256
+cv-499,PDF,en,une colonne,STUDENT,0,C2,5500,java javascript react mysql,non,"pas un parcours Java/Spring côté serveur",50,291
+cv-500,PDF,en,une colonne,NODE,38,C2,11500,javascript node express typescript mongodb rest docker git,non,"pas un parcours Java/Spring côté serveur",56,220

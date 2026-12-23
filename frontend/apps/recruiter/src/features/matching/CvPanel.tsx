@@ -148,12 +148,15 @@ function Profile({ analysis, offer }: { analysis: CvAnalysis; offer: Offer | und
           </Typography>
         ) : (
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-            {profile.skills.map((skill) => (
-              <li key={skill.id}>
-                {/* Une compétence demandée par l'offre est surlignée. */}
-                <Chip size="small" variant="outlined" label={wanted.has(fold(skill.name)) ? <Highlight>{skill.name}</Highlight> : skill.name} />
-              </li>
-            ))}
+            {profile.skills.map((skill) => {
+              const label = skill.basic ? t('cv.basicSkill', { name: skill.name }) : skill.name;
+              return (
+                <li key={skill.id}>
+                  {/* Une compétence demandée par l'offre est surlignée. */}
+                  <Chip size="small" variant="outlined" label={wanted.has(fold(skill.name)) ? <Highlight>{label}</Highlight> : label} />
+                </li>
+              );
+            })}
           </Box>
         )}
       </Box>

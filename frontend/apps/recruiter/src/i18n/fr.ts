@@ -589,6 +589,7 @@ export const fr = {
         followUp: 'Suivi',
       },
       skillMissing: 'Compétence exigée, absente du CV.',
+      skillBasic: 'Compétence exigée : le CV n’en montre que des notions.',
       languageMissing: 'Langue exigée (niveau {{level}}), non confirmée par le CV.',
       salary: 'Prétentions',
       availability: 'Disponibilité',
@@ -739,6 +740,7 @@ export const fr = {
     details: {
       skillFound: 'Trouvée dans le CV',
       skillImplied: 'Déduite de {{found}}',
+      skillBasic: 'Seulement des notions ({{found}})',
       skillMissing: 'Absente du CV',
       experience: '{{found}} d’expérience, {{expected}} demandés',
       experienceNotFound: 'Aucune date dans le CV, compté à moitié ({{expected}} demandés)',
@@ -779,6 +781,7 @@ export const fr = {
     positions: 'Parcours',
     studies: 'Formation',
     noSkills: 'Aucune compétence reconnue',
+    basicSkill: '{{name}} (notions)',
     present: 'aujourd’hui',
     period: '{{start}} à {{end}}',
     ongoing: 'en cours',

@@ -125,7 +125,7 @@ public class CvAnalysisService implements CvAnalyses {
             var skill = referential.skill(name);
             String id = skill.map(Referential.Skill::id).orElseGet(() -> "custom:" + TextFolding.key(name));
             result.putIfAbsent(id, known.getOrDefault(id, new CvProfile.SkillMention(id,
-                    skill.map(Referential.Skill::name).orElseGet(name::strip), name.strip(), -1, -1)));
+                    skill.map(Referential.Skill::name).orElseGet(name::strip), name.strip(), -1, -1, false)));
         }
         return new ArrayList<>(result.values());
     }

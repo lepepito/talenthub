@@ -44,8 +44,12 @@ public class Referential {
     public record Role(String id, String name, List<String> synonyms) {
     }
 
-    /** Occurrence d'une compétence dans un texte. */
-    public record Match(Skill skill, String term, int start, int end) {
+    /**
+     * Occurrence d'une compétence dans un texte.
+     *
+     * @param basic le texte ne la cite que comme une notion, jamais comme une pratique
+     */
+    public record Match(Skill skill, String term, int start, int end, boolean basic) {
     }
 
     private record Compiled(Skill skill, Pattern common, Pattern ambiguous, List<Pattern> exclusions) {
@@ -109,7 +113,8 @@ public class Referential {
     }
 
     /**
-     * Première occurrence de chaque compétence du référentiel dans le texte.
+     * Pour chaque compétence du référentiel présente dans le texte, sa première occurrence comme
+     * compétence pratiquée, à défaut sa première occurrence comme notion.
      *
      * @param text     texte du CV, tel quel
      * @param sections intervalles des rubriques de compétences, seuls lieux où chercher les noms ambigus
@@ -118,9 +123,14 @@ public class Referential {
         String folded = TextFolding.fold(text);
         List<Match> matches = new ArrayList<>();
         for (Compiled entry : compiled) {
-            first(entry, entry.common(), folded, folded, text, null)
-                    .or(() -> first(entry, entry.ambiguous(), text, folded, text, sections))
-                    .ifPresent(matches::add);
+            Optional<Match> match = first(entry, entry.common(), folded, folded, text, null);
+            if (match.isEmpty() || match.get().basic()) {
+                Optional<Match> ambiguous = first(entry, entry.ambiguous(), text, folded, text, sections);
+                if (ambiguous.isPresent() && (match.isEmpty() || !ambiguous.get().basic())) {
+                    match = ambiguous;
+                }
+            }
+            match.ifPresent(matches::add);
         }
         matches.sort(Comparator.comparingInt(Match::start));
         return matches;
@@ -157,22 +167,31 @@ public class Referential {
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
-    /** Première occurrence admise ; {@code sections} restreint la recherche quand il n'est pas nul. */
+    /**
+     * Première occurrence admise, les pratiques avant les notions ; {@code sections} restreint la
+     * recherche quand il n'est pas nul.
+     */
     private static Optional<Match> first(Compiled entry, Pattern pattern, String searched, String folded,
             String text, List<int[]> sections) {
         if (pattern == null) {
             return Optional.empty();
         }
         Matcher matcher = pattern.matcher(searched);
+        Match notion = null;
         while (matcher.find()) {
             int start = matcher.start();
             int end = matcher.end();
             boolean outside = sections != null && sections.stream().noneMatch(s -> start >= s[0] && end <= s[1]);
             if (!outside && !excluded(entry, folded, start, end)) {
-                return Optional.of(new Match(entry.skill(), text.substring(start, end), start, end));
+                boolean basic = SkillLevel.basic(folded, start, end);
+                Match match = new Match(entry.skill(), text.substring(start, end), start, end, basic);
+                if (!basic) {
+                    return Optional.of(match);
+                }
+                notion = notion == null ? match : notion;
             }
         }
-        return Optional.empty();
+        return Optional.ofNullable(notion);
     }
 
     private static boolean isAmbiguous(String synonym) {

@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
 class CvParser {
 
     /** À incrémenter quand les règles changent : les anciennes analyses restent identifiables. */
-    static final int VERSION = 1;
+    static final int VERSION = 2;
 
     private static final Pattern INTERNSHIP = Pattern.compile(
             "(?<![\\p{L}])(?:stage|stagiaire|intern|internship|pfe|pfa|projet de fin|تدريب|متدرب)(?![\\p{L}])");
@@ -101,7 +101,8 @@ class CvParser {
                 .map(l -> new int[] {l.start(), l.end()})
                 .toList();
         List<CvProfile.SkillMention> skills = referential.find(text, skillSections).stream()
-                .map(m -> new CvProfile.SkillMention(m.skill().id(), m.skill().name(), m.term(), m.start(), m.end()))
+                .map(m -> new CvProfile.SkillMention(m.skill().id(), m.skill().name(), m.term(), m.start(), m.end(),
+                        m.basic()))
                 .toList();
 
         Career career = career(lines, now);
@@ -226,10 +227,16 @@ class CvParser {
                 }
             }
         }
+        // « CGI Maroc — Ingénieur logiciel », ou une ligne lue de droite à gauche : l'intitulé est la
+        // partie qui nomme un métier.
+        if (title != null && organization != null && referential.role(title).isEmpty()
+                && referential.role(organization).isPresent()) {
+            return new String[] {limit(organization), limit(title)};
+        }
         return new String[] {limit(title), limit(organization)};
     }
 
-    private static final Pattern HEADING_SEPARATOR = Pattern.compile("\\s*(?:\\||—|–| - | @ | chez | at |,)\\s*");
+    private static final Pattern HEADING_SEPARATOR = Pattern.compile("\\s*(?:\\||—|–| - | @ | chez | at | لدى | بشركة | في شركة |,)\\s*");
 
     /** Intitulé, puis employeur quand la ligne les réunit ; le reste (lieu, détails) est laissé. */
     private static String[] split(String heading) {

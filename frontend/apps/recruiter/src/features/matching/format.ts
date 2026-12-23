@@ -32,6 +32,7 @@ export function criterionDetail(criterion: Criterion, offer: Offer | undefined, 
   switch (criterion.kind) {
     case 'SKILL':
       if (note === 'IMPLIED') return t('score.details.skillImplied', { found });
+      if (note === 'BASIC') return t('score.details.skillBasic', { found });
       return t(found ? 'score.details.skillFound' : 'score.details.skillMissing');
     case 'EXPERIENCE': {
       const asked = formatDuration(Number(expected), t);

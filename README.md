@@ -41,6 +41,19 @@ cd backend && mvn verify     # unitaires, intégration (conteneurs), isolation, 
 cd frontend && npm test && npm run typecheck && npm run lint
 ```
 
+### Pertinence du classement
+
+La recette « 500 CV annotés analysés et classés en moins de 10 minutes » est un test à part :
+
+```bash
+cd backend && mvn verify -Ppertinence
+```
+
+Il génère 500 CV fictifs (PDF, Word, images ; français, anglais, arabe), les envoie par l'API
+publique, chronomètre, puis compare le classement à des étiquettes posées selon une grille de
+recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV d'exemple sont dans
+[`docs/pertinence/`](docs/pertinence/rapport.md).
+
 ## Organisation
 
 | Dossier | Contenu |
@@ -48,6 +61,7 @@ cd frontend && npm test && npm run typecheck && npm run lint
 | `backend/` | API et worker Spring Boot (mêmes sources), un module par domaine métier |
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
+| `docs/` | Rapport de pertinence, jeu annoté |
 | `infra/` | Initialisation de la base de données |
 
 ## Isolation entre entreprises

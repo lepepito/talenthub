@@ -155,6 +155,43 @@ class CvParserTest {
                 new CvProfile.LanguageSkill("fr", LanguageLevel.B1));
     }
 
+    @Test
+    void findsTheJobTitleWhenTheCompanyComesFirst() {
+        CvProfile profile = parse("""
+                Expérience professionnelle
+                OCP Group — Ingénieur logiciel
+                01/2022 - présent
+                Stage chez HPS
+                mars 2021 - mai 2021
+                """);
+
+        assertThat(profile.experiences().getFirst().title()).isEqualTo("Ingénieur logiciel");
+        assertThat(profile.experiences().getFirst().organization()).isEqualTo("OCP Group");
+    }
+
+    @Test
+    void tellsBeginnerSkillsFromPractisedOnes() {
+        CvProfile profile = parse("""
+                Compétences
+                Java, Spring Boot, bases de données PostgreSQL, Visual Basic
+                Notions : Python, Kafka
+                Docker (débutant), initiation à Kubernetes
+                معرفة أولية: Angular
+
+                Expérience professionnelle
+                Développeur, Capgemini
+                01/2023 - présent
+                Services Python en production
+                """);
+
+        assertThat(profile.skills()).filteredOn(CvProfile.SkillMention::basic)
+                .extracting(CvProfile.SkillMention::name)
+                .containsExactlyInAnyOrder("Kafka", "Docker", "Kubernetes", "Angular");
+        // « Python » est aussi pratiqué : la mention en production l'emporte sur les notions.
+        assertThat(profile.skills()).extracting(CvProfile.SkillMention::name)
+                .contains("Java", "Spring Boot", "PostgreSQL", "Python");
+    }
+
     /** Ordre de lecture d'un PDF à deux colonnes : la colonne de gauche d'abord. */
     @Test
     void readsATwoColumnCv() {

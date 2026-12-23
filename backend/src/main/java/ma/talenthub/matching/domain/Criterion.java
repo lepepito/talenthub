@@ -27,6 +27,8 @@ public record Criterion(String key, Kind kind, String label, int weight, boolean
     public enum Note {
         /** Compétence impliquée par une autre, nommée dans {@code found}. */
         IMPLIED,
+        /** Compétence que le CV ne cite que comme une notion : comptée à moitié. */
+        BASIC,
         /** Langue non citée, mais le CV est rédigé dans cette langue. */
         CV_LANGUAGE,
         /** Langue citée sans niveau. */

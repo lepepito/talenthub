@@ -29,8 +29,14 @@ public record CvProfile(String firstName, String lastName, String email, String 
      *
      * @param term  l'expression trouvée dans le CV
      * @param start position dans le texte extrait, pour la surligner ; -1 pour une saisie manuelle
+     * @param basic le CV ne la cite que comme une notion (« Notions : Java »)
      */
-    public record SkillMention(String id, String name, String term, int start, int end) {
+    public record SkillMention(String id, String name, String term, int start, int end, Boolean basic) {
+
+        public SkillMention {
+            // Absent des analyses enregistrées avant que le niveau soit lu.
+            basic = basic != null && basic;
+        }
     }
 
     /** {@code level} vaut {@code null} quand le CV cite la langue sans préciser le niveau. */

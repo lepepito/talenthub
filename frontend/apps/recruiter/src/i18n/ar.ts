@@ -624,6 +624,7 @@ export const ar: Messages = {
         followUp: 'المتابعة',
       },
       skillMissing: 'مهارة مطلوبة غير موجودة في السيرة الذاتية.',
+      skillBasic: 'مهارة مطلوبة: السيرة الذاتية تذكر معرفة أولية فقط.',
       languageMissing: 'لغة مطلوبة (المستوى {{level}}) لم تؤكدها السيرة الذاتية.',
       salary: 'الأجر المنتظر',
       availability: 'تاريخ الالتحاق',
@@ -786,6 +787,7 @@ export const ar: Messages = {
     details: {
       skillFound: 'موجودة في السيرة الذاتية',
       skillImplied: 'مستنتجة من {{found}}',
+      skillBasic: 'معرفة أولية فقط ({{found}})',
       skillMissing: 'غير موجودة في السيرة الذاتية',
       experience: 'الخبرة: {{found}}، المطلوب: {{expected}}',
       experienceNotFound: 'لا تواريخ في السيرة، تحتسب بالنصف (المطلوب: {{expected}})',
@@ -826,6 +828,7 @@ export const ar: Messages = {
     positions: 'المسار المهني',
     studies: 'التكوين',
     noSkills: 'لم تتعرف على أي مهارة',
+    basicSkill: '{{name}} (مبادئ)',
     present: 'اليوم',
     period: 'من {{start}} إلى {{end}}',
     ongoing: 'جارية',

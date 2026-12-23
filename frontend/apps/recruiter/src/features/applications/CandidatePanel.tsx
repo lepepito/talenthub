@@ -452,6 +452,7 @@ function Documents({ application }: { application: ApplicationDetail }) {
 
 function knockoutText(reason: KnockoutReason, t: TFunction): string {
   if (reason.kind === 'SKILL') return t('applications.panel.skillMissing');
+  if (reason.kind === 'SKILL_BASIC') return t('applications.panel.skillBasic');
   if (reason.kind === 'LANGUAGE') {
     return t('applications.panel.languageMissing', { level: levelName(reason.accepted[0] ?? '', t) });
   }

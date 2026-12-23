@@ -57,7 +57,7 @@
   {"id": "material-ui", "name": "Material UI", "synonyms": ["material ui", "material-ui", "mui"], "implies": ["react"]},
   {"id": "threejs", "name": "Three.js", "synonyms": ["three.js", "threejs"], "implies": ["javascript"]},
   {"id": "graphql", "name": "GraphQL", "synonyms": ["graphql"]},
-  {"id": "rest", "name": "API REST", "synonyms": ["api rest", "apis rest", "rest api", "rest apis", "restful", "api restful", "web services rest"]},
+  {"id": "rest", "name": "API REST", "synonyms": ["api rest", "apis rest", "rest api", "rest apis", "restful", "api restful", "apis restful", "restful api", "web services rest", "rest web services", "services web rest", "service web rest", "services rest", "webservices rest"]},
   {"id": "soap", "name": "SOAP", "synonyms": ["soap", "wsdl"]},
   {"id": "microservices", "name": "Microservices", "synonyms": ["microservices", "micro-services", "architecture microservices"]},
   {"id": "kafka", "name": "Kafka", "synonyms": ["kafka", "apache kafka"]},

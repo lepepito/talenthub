@@ -588,6 +588,7 @@ export const en: Messages = {
         followUp: 'Activity',
       },
       skillMissing: 'Required skill, not found in the CV.',
+      skillBasic: 'Required skill: the CV only shows basic knowledge.',
       languageMissing: 'Required language (level {{level}}), not confirmed by the CV.',
       salary: 'Expected salary',
       availability: 'Availability',
@@ -738,6 +739,7 @@ export const en: Messages = {
     details: {
       skillFound: 'Found in the CV',
       skillImplied: 'Implied by {{found}}',
+      skillBasic: 'Basic knowledge only ({{found}})',
       skillMissing: 'Not in the CV',
       experience: '{{found}} of experience, {{expected}} asked',
       experienceNotFound: 'No dates in the CV, counted as half ({{expected}} asked)',
@@ -778,6 +780,7 @@ export const en: Messages = {
     positions: 'Work history',
     studies: 'Studies',
     noSkills: 'No skill recognised',
+    basicSkill: '{{name}} (basics)',
     present: 'today',
     period: '{{start}} to {{end}}',
     ongoing: 'in progress',

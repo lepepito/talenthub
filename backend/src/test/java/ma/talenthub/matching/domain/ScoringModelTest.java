@@ -43,6 +43,19 @@ class ScoringModelTest {
     }
 
     @Test
+    void aSkillOnlyDiscoveredCountsHalfAndIsFlagged() {
+        CvProfile profile = new CvProfile(null, null, null, null, null, null, null, 0, null, List.of(), List.of(),
+                List.of(new CvProfile.SkillMention("spring-boot", "Spring Boot", "Spring Boot", -1, -1, true)),
+                List.of());
+
+        Criterion java = evaluate(offer(List.of(new Skill("Java", 5, true))), candidate(profile)).get("skill:java");
+
+        assertThat(java.ratio()).isEqualTo(0.5);
+        assertThat(java.note()).isEqualTo(Criterion.Note.BASIC);
+        assertThat(java.unmet()).isTrue();
+    }
+
+    @Test
     void aSkillOutsideTheReferentialIsSearchedInTheCvText() {
         Criterion skill = evaluate(offer(List.of(new Skill("Sage X3", 3, true))),
                 new ScoringModel.Candidate(profile().build(), "Paramétrage de Sage X3 et formation.", "fr", null, null))
@@ -195,7 +208,7 @@ class ScoringModelTest {
         }
 
         Builder skills(String id, String name) {
-            skills = List.of(new CvProfile.SkillMention(id, name, name, -1, -1));
+            skills = List.of(new CvProfile.SkillMention(id, name, name, -1, -1, false));
             return this;
         }
 

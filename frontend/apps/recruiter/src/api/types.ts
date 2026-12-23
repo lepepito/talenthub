@@ -330,7 +330,7 @@ export interface KnockoutReason {
   answer: string | null;
   accepted: string[];
   minimum: number | null;
-  kind: 'QUESTION' | 'SKILL' | 'LANGUAGE';
+  kind: 'QUESTION' | 'SKILL' | 'SKILL_BASIC' | 'LANGUAGE';
 }
 
 export interface ApplicationDetail {
@@ -440,6 +440,8 @@ export interface CvSkill {
   /** Position dans le texte, -1 pour une saisie manuelle. */
   start: number;
   end: number;
+  /** Citée seulement comme une notion. */
+  basic: boolean;
 }
 
 export interface CvLanguage {
@@ -479,7 +481,7 @@ export interface CvCorrection {
 }
 
 export type CriterionKind = 'SKILL' | 'EXPERIENCE' | 'EDUCATION' | 'LANGUAGE' | 'LOCATION' | 'SALARY' | 'TITLE';
-export type CriterionNote = 'IMPLIED' | 'CV_LANGUAGE' | 'LEVEL_UNKNOWN' | 'SAME_AREA' | 'RELATED_ROLE' | 'NOT_FOUND';
+export type CriterionNote = 'IMPLIED' | 'BASIC' | 'CV_LANGUAGE' | 'LEVEL_UNKNOWN' | 'SAME_AREA' | 'RELATED_ROLE' | 'NOT_FOUND';
 
 export interface Criterion {
   key: string;

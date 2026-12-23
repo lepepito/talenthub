@@ -9,7 +9,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.springframework.web.util.HtmlUtils;
 
-/** Petit document Word : des paragraphes, puis un tableau éventuel. */
+/** Petit document Word : des paragraphes, puis un tableau éventuel (une cellule peut tenir plusieurs lignes). */
 public final class Docx {
 
     private Docx() {
@@ -22,7 +22,11 @@ public final class Docx {
             body.append("<w:tbl>");
             table.forEach(row -> {
                 body.append("<w:tr>");
-                row.forEach(cell -> body.append("<w:tc>").append(paragraph(cell)).append("</w:tc>"));
+                row.forEach(cell -> {
+                    body.append("<w:tc>");
+                    cell.lines().forEach(line -> body.append(paragraph(line)));
+                    body.append("</w:tc>");
+                });
                 body.append("</w:tr>");
             });
             body.append("</w:tbl>");
