@@ -292,3 +292,27 @@ input[type='file'] { font: inherit; font-weight: 400; max-width: 100%; }
 .signature__code input { max-width: 12rem; font-size: 1.25rem; letter-spacing: 0.2em; }
 .signature__trace { font-size: 0.9rem; margin: 0; }
 .signature .withdraw .apply-form { margin-top: 0.75rem; }
+
+/* Test en ligne */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.test__instructions { white-space: pre-line; overflow-wrap: anywhere; }
+.test__rules { padding-inline-start: 1.25rem; margin-block: 1rem; }
+.test__bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 0.6rem 1rem; margin-block: 1.25rem; }
+.test__bar p { margin: 0; }
+.test__time { display: inline-block; min-width: 5ch; margin-inline-start: 0.35rem; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.test__bar[data-level='low'] { border-color: #8f5500; }
+.test__bar[data-level='low'] .test__time { color: #8f5500; }
+.test__bar[data-level='critical'] { border-color: var(--red); }
+.test__bar[data-level='critical'] .test__time { color: var(--red); }
+.test__save { color: var(--muted); font-size: 0.9rem; }
+.question { min-width: 0; }
+.question legend { float: inline-start; display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: 0; margin-bottom: 0.75rem; font-weight: 700; }
+.question legend + input + * { clear: both; }
+.question__prompt { white-space: pre-line; overflow-wrap: anywhere; }
+.question__hint { font-size: 0.9rem; margin-bottom: 0.5rem; }
+.question__options { display: grid; gap: 0.5rem; }
+.question__options .choice { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.6rem 0.8rem; overflow-wrap: anywhere; }
+.question__options .choice input { margin-top: 0.2rem; }
+.question textarea.code { font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; font-size: 0.9rem; font-weight: 400; line-height: 1.5; tab-size: 4; }
+.test__confirm { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.test__confirm p { flex-basis: 100%; margin: 0; }

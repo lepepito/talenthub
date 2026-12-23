@@ -87,7 +87,10 @@ class TenantIsolationIT extends IntegrationTest {
             "POST /api/v1/public/companies/{company}/portal/talent-pool/withdraw",
             "GET /api/v1/public/signatures/{token}", "GET /api/v1/public/signatures/{token}/document",
             "POST /api/v1/public/signatures/{token}/code", "POST /api/v1/public/signatures/{token}/sign",
-            "POST /api/v1/public/signatures/{token}/decline");
+            "POST /api/v1/public/signatures/{token}/decline",
+            "GET /api/v1/public/tests/{token}", "POST /api/v1/public/tests/{token}/start",
+            "PUT /api/v1/public/tests/{token}/answers", "POST /api/v1/public/tests/{token}/submit",
+            "GET /api/v1/public/tracking/{token}/assessments");
 
     /** Listes communes à toutes les entreprises, sans donnée de l'une d'elles. */
     private static final Set<String> SHARED = Set.of("GET /api/v1/referential/skills");
@@ -118,8 +121,12 @@ class TenantIsolationIT extends IntegrationTest {
     private record Victim(String application, String stage, String document, String email, String interview,
             String slot, String candidate, String offer, String expense, String note, String attachment, String pool,
             String reminder, String apiKey, String draft, String approval, String decision, String letter,
-            String letterTemplate) {
+            String letterTemplate, String assessment, String test) {
     }
+
+    private static final String TEST = """
+            {"title":"Test Secrete","language":"fr","durationMinutes":20,"questions":[
+              {"id":"q1","type":"OPEN","prompt":"Question Secrete","points":2}]}""";
 
     private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
             .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
@@ -238,6 +245,9 @@ class TenantIsolationIT extends IntegrationTest {
         assertThat(letters).hasSize(1);
         assertThat(letters.path(0).path("status").asString()).isEqualTo("DRAFT");
         assertThat(letters.path(0).path("content").asString()).isEqualTo("Proposition Secrete");
+        var tests = send(b, request(HttpMethod.GET, "/api/v1/applications/" + victim.application() + "/assessments"),
+                null, 200);
+        assertThat(tests.path(0).path("status").asString()).isEqualTo("SENT");
     }
 
     private void awaitIndexed(Tenant tenant, String email) {
@@ -302,11 +312,17 @@ class TenantIsolationIT extends IntegrationTest {
                 "/api/v1/applications/" + card.path("id").asString() + "/letters"), """
                 {"locale":"fr","content":"Proposition Secrete","respondBy":"%s"}"""
                 .formatted(LocalDate.now().plusDays(7)), 201).path("id").asString();
+        // Un test de la bibliothèque, envoyé à cette candidature.
+        String assessment = send(tenant, request(HttpMethod.POST, "/api/v1/assessments"), TEST, 201)
+                .path("id").asString();
+        String test = send(tenant, request(HttpMethod.POST,
+                "/api/v1/applications/" + card.path("id").asString() + "/assessments"),
+                "{\"assessmentId\":\"%s\"}".formatted(assessment), 201).path("id").asString();
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
                 detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
                 interview.path("slots").path(0).path("id").asString(), candidate, offer.path("id").asString(), expense,
                 written.path("id").asString(), written.path("attachments").path(0).path("id").asString(), pool,
-                reminder, apiKey, draft, approval, decision, letter, letterTemplate);
+                reminder, apiKey, draft, approval, decision, letter, letterTemplate, assessment, test);
     }
 
     /** Une grille et un avis, dont les textes ne doivent jamais sortir de l'entreprise. */
@@ -643,6 +659,24 @@ class TenantIsolationIT extends IntegrationTest {
         attacks.put("GET /api/v1/letters/{id}/pdf", new Attack(letter + "/pdf", null, 404));
         attacks.put("POST /api/v1/letters/{id}/send", new Attack(letter + "/send", null, 404));
         attacks.put("POST /api/v1/letters/{id}/cancel", new Attack(letter + "/cancel", null, 404));
+
+        attacks.put("GET /api/v1/assessments", new Attack("/api/v1/assessments", null, 200));
+        attacks.put("POST /api/v1/assessments", new Attack("/api/v1/assessments", TEST.replace("Secrete", "A"), 201));
+        String assessment = "/api/v1/assessments/" + candidature.assessment();
+        attacks.put("GET /api/v1/assessments/{id}", new Attack(assessment, null, 404));
+        attacks.put("PUT /api/v1/assessments/{id}", new Attack(assessment, TEST.replace("Secrete", "Vol"), 404));
+        attacks.put("DELETE /api/v1/assessments/{id}", new Attack(assessment, null, 404));
+        attacks.put("GET /api/v1/applications/{applicationId}/assessments",
+                new Attack(application + "/assessments", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/assessments", new Attack(application + "/assessments",
+                "{\"assessmentId\":\"%s\"}".formatted(candidature.assessment()), 404));
+        attacks.put("GET /api/v1/assessment-sessions/to-grade",
+                new Attack("/api/v1/assessment-sessions/to-grade", null, 200));
+        String copy = "/api/v1/assessment-sessions/" + candidature.test();
+        attacks.put("GET /api/v1/assessment-sessions/{id}", new Attack(copy, null, 404));
+        attacks.put("PUT /api/v1/assessment-sessions/{id}/grades", new Attack(copy + "/grades",
+                "{\"grades\":[{\"questionId\":\"q1\",\"points\":1}]}", 404));
+        attacks.put("POST /api/v1/assessment-sessions/{id}/cancel", new Attack(copy + "/cancel", null, 404));
         return attacks;
     }
 

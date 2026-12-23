@@ -16,6 +16,8 @@ export default [
   route('suivi/:token/entretiens/:meeting/agenda.ics', 'routes/interview-ics.ts'),
   route('signature/:token', 'routes/signature.tsx'),
   route('signature/:token/lettre.pdf', 'routes/signature-file.ts'),
+  route('test/:token', 'routes/test.tsx'),
+  route('test/:token/reponses', 'routes/test-answers.ts'),
   route('mes-donnees/:token', 'routes/my-data.tsx'),
   route('mes-donnees/:token/donnees.zip', 'routes/my-data-file.ts'),
   route('logo/:company', 'routes/logo.ts'),

@@ -29,6 +29,7 @@ import { PageHeader } from '../../ui/PageHeader';
 import { useToast } from '../../ui/Toast';
 import { INTERVIEW_VARIABLES, VARIABLES } from '../applications/MessageDialog';
 import { LetterTemplates } from './LetterTemplates';
+import { AssessmentLibrary } from '../assessments/AssessmentLibrary';
 
 /** Modèle choisi ; `key` nul tant qu'un nouveau modèle n'est pas enregistré. */
 interface Choice {
@@ -36,24 +37,33 @@ interface Choice {
   locale: Locale;
 }
 
-/** Les modèles des e-mails et ceux des lettres d'offre, sur la même page. */
+/** Les modèles d'e-mails et de lettres d'offre, et les tests en ligne, sur la même page. */
 export function TemplatesPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const kind = params.get('type') === 'lettres' ? 'letters' : 'emails';
+  const type = params.get('type');
+  const kind = type === 'lettres' ? 'letters' : type === 'tests' ? 'tests' : 'emails';
 
   return (
     <>
       <Tabs
         value={kind}
-        onChange={(_, value: string) => setParams(value === 'letters' ? { type: 'lettres' } : {}, { replace: true })}
+        onChange={(_, value: string) =>
+          setParams(value === 'letters' ? { type: 'lettres' } : value === 'tests' ? { type: 'tests' } : {}, { replace: true })
+        }
         aria-label={t('templates.kinds.label')}
         sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
       >
         <Tab value="emails" label={t('templates.kinds.emails')} />
         <Tab value="letters" label={t('templates.kinds.letters')} />
+        <Tab value="tests" label={t('templates.kinds.tests')} />
       </Tabs>
-      {kind === 'letters' ? (
+      {kind === 'tests' ? (
+        <>
+          <PageHeader title={t('templates.kinds.tests')} description={t('assessments.intro')} />
+          <AssessmentLibrary />
+        </>
+      ) : kind === 'letters' ? (
         <>
           <PageHeader title={t('templates.lettersTitle')} description={t('letterTemplates.intro')} />
           <LetterTemplates />

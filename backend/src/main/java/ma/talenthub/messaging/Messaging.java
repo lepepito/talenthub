@@ -67,6 +67,10 @@ public interface Messaging {
     String STAFF_LETTER_SIGNED = "staff-letter-signed";
     String STAFF_LETTER_DECLINED = "staff-letter-declined";
 
+    /** Invitation à passer un test en ligne, puis copie à corriger pour l'équipe. */
+    String ASSESSMENT_INVITATION = "assessment-invitation";
+    String STAFF_ASSESSMENT_SUBMITTED = "staff-assessment-submitted";
+
     /** Demander à un candidat s'il accepte que son profil soit gardé. */
     String TALENT_POOL_REQUEST = "talent-pool-request";
 

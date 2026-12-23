@@ -1,0 +1,5 @@
+Test to grade: {{candidate.firstName}} {{candidate.lastName}}
+
+{{candidate.firstName}} {{candidate.lastName}} has submitted the test “{{test.title}}” ({{offer.title}}). Some answers are waiting for you.
+
+Grade it: {{recruiterUrl}}

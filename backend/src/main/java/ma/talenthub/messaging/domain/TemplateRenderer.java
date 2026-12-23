@@ -15,7 +15,8 @@ final class TemplateRenderer {
     static final Set<String> VARIABLES = Set.of("candidate.firstName", "candidate.lastName", "offer.title",
             "company.name", "stage.name", "trackingUrl", "sender.name", "interview.date", "interview.duration",
             "interview.mode", "interview.place", "interview.slots", "interview.note", "interview.reason",
-            "recruiterUrl", "dataUrl", "loginUrl", "signatureUrl", "signature.code", "letter.respondBy");
+            "recruiterUrl", "dataUrl", "loginUrl", "signatureUrl", "signature.code", "letter.respondBy", "testUrl",
+            "test.title", "test.duration", "test.expires");
 
     private TemplateRenderer() {
     }

@@ -1,0 +1,13 @@
+Un test pour le poste « {{offer.title}} »
+
+Bonjour {{candidate.firstName}},
+
+Pour la suite de votre candidature, nous vous invitons à passer le test « {{test.title}} ».
+
+Durée : {{test.duration}} minutes. Le temps commence quand vous cliquez sur « Commencer » et ne peut pas être mis en pause.
+
+Passez le test avant le {{test.expires}} :
+{{testUrl}}
+
+Ce lien est personnel. Bon courage !
+{{company.name}}

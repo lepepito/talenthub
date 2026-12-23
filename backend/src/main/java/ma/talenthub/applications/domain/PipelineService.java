@@ -11,6 +11,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import ma.talenthub.applications.AutoAdvance;
 import ma.talenthub.applications.StageKind;
+import ma.talenthub.applications.StageTests;
+import ma.talenthub.applications.TestRemoved;
 import ma.talenthub.identity.CompanyDirectory;
 import ma.talenthub.messaging.Messaging;
 import ma.talenthub.offers.OfferCreated;
@@ -28,11 +30,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class PipelineService {
 
     /** Étape telle que saisie par le recruteur. */
-    public record StageInput(UUID id, String name, StageKind kind, String emailTemplate, AutoAdvance autoAdvance) {
+    public record StageInput(UUID id, String name, StageKind kind, String emailTemplate, AutoAdvance autoAdvance,
+            UUID assessmentId) {
     }
 
     public record StageView(UUID id, String name, StageKind kind, int position, String emailTemplate,
-            AutoAdvance autoAdvance) {
+            AutoAdvance autoAdvance, UUID assessmentId) {
     }
 
     private static final int MAX_STAGES = 12;
@@ -49,14 +52,16 @@ public class PipelineService {
     private final JobApplicationRepository applications;
     private final CompanyDirectory companies;
     private final Messaging messaging;
+    private final StageTests tests;
     private final AuditTrail audit;
 
     PipelineService(StageRepository stages, JobApplicationRepository applications, CompanyDirectory companies,
-            Messaging messaging, AuditTrail audit) {
+            Messaging messaging, StageTests tests, AuditTrail audit) {
         this.stages = stages;
         this.applications = applications;
         this.companies = companies;
         this.messaging = messaging;
+        this.tests = tests;
         this.audit = audit;
     }
 
@@ -71,6 +76,12 @@ public class PipelineService {
             }
         }
         ensure(event.offerId());
+    }
+
+    /** Un test retiré de la bibliothèque n'est plus envoyé ni attendu par aucune étape. */
+    @EventListener
+    void onTestRemoved(TestRemoved event) {
+        stages.findByAssessmentId(event.assessmentId()).forEach(Stage::forgetTest);
     }
 
     /** Un brouillon qui a déjà reçu des candidats ne se supprime pas. */
@@ -98,7 +109,7 @@ public class PipelineService {
     List<StageView> views(List<Stage> list) {
         return list.stream()
                 .map(s -> new StageView(s.getId(), s.getName(), s.getKind(), s.getPosition(), s.getEmailTemplate(),
-                        s.getAutoAdvance()))
+                        s.getAutoAdvance(), s.getAssessmentId()))
                 .toList();
     }
 
@@ -143,9 +154,9 @@ public class PipelineService {
             AutoAdvance rule = entry.autoAdvance() == null ? AutoAdvance.NONE : entry.autoAdvance();
             if (stage == null) {
                 stage = new Stage(offerId, position, entry.name().strip(), entry.kind(), entry.emailTemplate(), rule);
-            } else {
-                stage.write(position, entry.name().strip(), entry.kind(), entry.emailTemplate(), rule);
             }
+            stage.write(position, entry.name().strip(), entry.kind(), entry.emailTemplate(), rule,
+                    entry.assessmentId());
             result.add(stages.save(stage));
         }
         stages.flush();
@@ -168,6 +179,21 @@ public class PipelineService {
             if (stage.emailTemplate() != null && !messaging.templateExists(stage.emailTemplate())) {
                 throw ApiException.badRequest("template.not_found", "Modèle de message introuvable");
             }
+            checkTest(stage);
+        }
+    }
+
+    private void checkTest(StageInput stage) {
+        UUID test = stage.assessmentId();
+        if (test != null && stage.kind() != StageKind.TEST) {
+            throw ApiException.badRequest("pipeline.test_stage", "Seule une étape « test » envoie un test");
+        }
+        if (test != null && !tests.available(test)) {
+            throw ApiException.badRequest("assessment.not_found", "Test introuvable");
+        }
+        if (stage.autoAdvance() == AutoAdvance.TEST_PASSED && (test == null || !tests.hasPassScore(test))) {
+            throw ApiException.badRequest("pipeline.test_required",
+                    "Choisissez un test avec un seuil de réussite pour faire avancer après réussite");
         }
     }
 

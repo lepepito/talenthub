@@ -75,6 +75,11 @@ s'appliquent à une sélection sur le pipeline ou dans la base de candidats.
 Grilles pondérées par étape et avis indépendants, masqués tant qu'on n'a pas donné le sien :
 [docs/evaluations.md](docs/evaluations.md).
 
+## Tests en ligne
+
+Questionnaires à durée limitée (choix, code, questions ouvertes), envoyés par une étape du pipeline ou
+depuis la fiche, corrigés automatiquement ou par l'équipe : [docs/tests-en-ligne.md](docs/tests-en-ligne.md).
+
 ## Décision et lettre d'offre
 
 Avis de l'équipe puis décision, lettre remplie depuis un modèle en trois langues, envoyée en PDF et

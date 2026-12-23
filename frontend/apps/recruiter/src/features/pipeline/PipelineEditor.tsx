@@ -14,7 +14,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMessageTemplatesQuery } from '../../api/api';
+import { useAssessmentsQuery, useMessageTemplatesQuery } from '../../api/api';
 import { errorMessage } from '../../api/errors';
 import type { Stage, StageInput, StageKind } from '../../api/types';
 
@@ -25,17 +25,27 @@ const MAX = 12;
 type Row = StageInput & { key: string };
 
 const toRows = (stages: Stage[]): Row[] =>
-  stages.map(({ id, name, kind, emailTemplate, autoAdvance }) => ({ key: id, id, name, kind, emailTemplate, autoAdvance }));
-
-const toInput = (rows: Row[]): StageInput[] =>
-  rows.map(({ id, name, kind, emailTemplate, autoAdvance }, index) => ({
+  stages.map(({ id, name, kind, emailTemplate, autoAdvance, assessmentId }) => ({
+    key: id,
     id,
-    name: name.trim(),
+    name,
     kind,
     emailTemplate,
-    // Le passage automatique n'a de sens que depuis les premières étapes, et jamais depuis la dernière.
-    autoAdvance: isReachable(rows, index) ? autoAdvance : 'NONE',
+    autoAdvance,
+    assessmentId,
   }));
+
+const toInput = (rows: Row[]): StageInput[] =>
+  rows.map(({ id, name, kind, emailTemplate, autoAdvance, assessmentId }, index) => {
+    const test = kind === 'TEST' ? assessmentId : null;
+    // Après les critères : depuis les premières étapes seulement. Après un test : depuis l'étape qui l'envoie.
+    // Jamais depuis la dernière étape.
+    const kept =
+      autoAdvance === 'KNOCKOUT_PASSED'
+        ? isReachable(rows, index)
+        : autoAdvance === 'TEST_PASSED' && test !== null && index < rows.length - 1;
+    return { id, name: name.trim(), kind, emailTemplate, autoAdvance: kept ? autoAdvance : 'NONE', assessmentId: test };
+  });
 
 const isReachable = (rows: Row[], index: number) =>
   index < rows.length - 1 && rows.slice(0, index).every((row) => row.autoAdvance === 'KNOCKOUT_PASSED');
@@ -54,6 +64,7 @@ export function PipelineEditor({ stages, readOnly, saving, error, onSave, onScor
   const { t, i18n } = useTranslation();
   const [rows, setRows] = useState(() => toRows(stages));
   const { data: templates = [] } = useMessageTemplatesQuery();
+  const { data: assessments = [] } = useAssessmentsQuery();
   const dirty = JSON.stringify(toInput(rows)) !== JSON.stringify(toInput(toRows(stages)));
 
   // Seuls les messages d'avancement et les modèles de l'entreprise conviennent à une étape.
@@ -158,7 +169,49 @@ export function PipelineEditor({ stages, readOnly, saving, error, onSave, onScor
                   {t('evaluations.grid.button')}
                 </Button>
               )}
-              {isReachable(rows, index) && (
+              {row.kind === 'TEST' && (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', marginInlineStart: 3 }}>
+                  <TextField
+                    select
+                    size="small"
+                    label={t('pipeline.test')}
+                    value={assessments.some((a) => a.id === row.assessmentId) ? row.assessmentId : ''}
+                    onChange={(e) => {
+                      const test = assessments.find((a) => a.id === e.target.value);
+                      // Sans seuil de réussite, rien ne peut faire avancer le candidat.
+                      patch(row.key, {
+                        assessmentId: test?.id ?? null,
+                        ...(row.autoAdvance === 'TEST_PASSED' && !test?.passScore && { autoAdvance: 'NONE' }),
+                      });
+                    }}
+                    disabled={readOnly}
+                    slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+                    sx={{ flex: '1 1 260px', maxWidth: 420, width: 'auto' }}
+                  >
+                    <MenuItem value="">{t('pipeline.noTest')}</MenuItem>
+                    {assessments.map((assessment) => (
+                      <MenuItem key={assessment.id} value={assessment.id}>
+                        <bdi>{assessment.title}</bdi>
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                  {index < rows.length - 1 &&
+                    assessments.some((a) => a.id === row.assessmentId && a.passScore !== null) && (
+                      <FormControlLabel
+                        disabled={readOnly}
+                        control={
+                          <Checkbox
+                            size="small"
+                            checked={row.autoAdvance === 'TEST_PASSED'}
+                            onChange={(e) => patch(row.key, { autoAdvance: e.target.checked ? 'TEST_PASSED' : 'NONE' })}
+                          />
+                        }
+                        label={<Typography variant="body2">{t('pipeline.afterPass')}</Typography>}
+                      />
+                    )}
+                </Box>
+              )}
+              {isReachable(rows, index) && row.autoAdvance !== 'TEST_PASSED' && (
                 <FormControlLabel
                   sx={{ marginInlineStart: 3 }}
                   disabled={readOnly}
@@ -184,7 +237,15 @@ export function PipelineEditor({ stages, readOnly, saving, error, onSave, onScor
             disabled={rows.length >= MAX}
             onClick={() =>
               setRows((current) => {
-                const row: Row = { key: crypto.randomUUID(), id: null, name: '', kind: 'OTHER', emailTemplate: null, autoAdvance: 'NONE' };
+                const row: Row = {
+                  key: crypto.randomUUID(),
+                  id: null,
+                  name: '',
+                  kind: 'OTHER',
+                  emailTemplate: null,
+                  autoAdvance: 'NONE',
+                  assessmentId: null,
+                };
                 // L'embauche reste la dernière étape.
                 const at = current.at(-1)?.kind === 'HIRED' ? current.length - 1 : current.length;
                 return current.toSpliced(at, 0, row);

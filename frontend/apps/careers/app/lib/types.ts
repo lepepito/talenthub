@@ -169,3 +169,53 @@ export interface Signing {
   declinedAt: string | null;
   maskedEmail: string | null;
 }
+
+export type AssessmentStatus = 'SENT' | 'STARTED' | 'SUBMITTED' | 'GRADED' | 'CANCELLED' | 'EXPIRED';
+export type QuestionType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'CODE' | 'OPEN';
+
+export interface TakingQuestion {
+  id: string;
+  type: QuestionType;
+  prompt: string;
+  points: number;
+  options: { id: string; label: string }[];
+  codeLanguage: string | null;
+  starterCode: string | null;
+}
+
+export interface Answer {
+  choices: string[];
+  text: string | null;
+}
+
+/** Un test en ligne vu par le candidat ; les questions ne sont là qu'une fois commencé. */
+export interface Taking {
+  companySlug: string;
+  companyName: string;
+  brandColor: string;
+  locale: Locale;
+  firstName: string;
+  offerTitle: string;
+  title: string;
+  instructions: string | null;
+  /** La langue des questions, qui peut différer de celle de la page. */
+  language: Locale;
+  durationMinutes: number;
+  questionCount: number;
+  status: AssessmentStatus;
+  expiresAt: string;
+  dueAt: string | null;
+  serverTime: string;
+  questions: TakingQuestion[];
+  answers: Record<string, Answer>;
+}
+
+export interface CandidateTest {
+  id: string;
+  title: string;
+  status: AssessmentStatus;
+  durationMinutes: number;
+  expiresAt: string;
+  submittedAt: string | null;
+  url: string | null;
+}

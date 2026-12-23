@@ -46,6 +46,7 @@ import { useToast } from '../../ui/Toast';
 import { visuallyHidden } from '../../ui/visuallyHidden';
 import { NotesPanel } from '../collaboration/NotesPanel';
 import { EvaluationsPanel } from '../evaluations/EvaluationsPanel';
+import { AssessmentSection } from '../assessments/AssessmentSection';
 import { DecisionPanel } from '../hiring/DecisionPanel';
 import { CvPanel } from '../matching/CvPanel';
 import { formatPay, levelName } from '../matching/format';
@@ -414,7 +415,12 @@ function Profile({ application, canWrite, onClose, onMove, onReject, onMessage, 
 
         {shownTab === 'interviews' && <ApplicationInterviews applicationId={application.id} canWrite={canWrite} />}
 
-        {shownTab === 'evaluations' && <EvaluationsPanel applicationId={application.id} canWrite={canWrite} />}
+        {shownTab === 'evaluations' && (
+          <>
+            <EvaluationsPanel applicationId={application.id} canWrite={canWrite} />
+            <AssessmentSection application={application} canWrite={canWrite} />
+          </>
+        )}
 
         {shownTab === 'decision' && (
           <DecisionPanel
@@ -586,6 +592,11 @@ function eventText(
         : t('applications.events.INTERVIEW_CALENDAR', { what: t(`interviews.changes.${details.reason}`) });
     case 'EVALUATION_SUBMITTED':
       return t('applications.events.EVALUATION_SUBMITTED', { stage: details.stage });
+    case 'ASSESSMENT_SENT':
+    case 'ASSESSMENT_SUBMITTED':
+      return t(`applications.events.${event.type}`, { title: details.title });
+    case 'ASSESSMENT_GRADED':
+      return t('applications.events.ASSESSMENT_GRADED', { title: details.title, score: details.score });
     case 'STAGE_CHANGED':
       return t(details.rule ? 'applications.events.autoMoved' : 'applications.events.STAGE_CHANGED', {
         from: details.from,

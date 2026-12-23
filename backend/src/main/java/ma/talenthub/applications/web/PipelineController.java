@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 class PipelineController {
 
     record Stage(UUID id, @NotBlank @Size(max = 60) String name, @NotNull StageKind kind,
-            @Size(max = 80) String emailTemplate, AutoAdvance autoAdvance) {
+            @Size(max = 80) String emailTemplate, AutoAdvance autoAdvance, UUID assessmentId) {
     }
 
     record Stages(@NotEmpty @Size(max = 12) List<@Valid @NotNull Stage> stages) {
@@ -77,7 +77,7 @@ class PipelineController {
     private static List<PipelineService.StageInput> inputs(Stages request) {
         return request.stages().stream()
                 .map(s -> new PipelineService.StageInput(s.id(), s.name(), s.kind(), s.emailTemplate(),
-                        s.autoAdvance()))
+                        s.autoAdvance(), s.assessmentId()))
                 .toList();
     }
 }

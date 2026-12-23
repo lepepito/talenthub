@@ -45,7 +45,10 @@ public class ApplicationEvent extends TenantOwnedEntity {
         DECISION_CONCLUDED,
         LETTER_SENT,
         LETTER_SIGNED,
-        LETTER_DECLINED
+        LETTER_DECLINED,
+        ASSESSMENT_SENT,
+        ASSESSMENT_SUBMITTED,
+        ASSESSMENT_GRADED
     }
 
     private UUID applicationId;

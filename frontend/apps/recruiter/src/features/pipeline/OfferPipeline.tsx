@@ -16,7 +16,8 @@ import { ScorecardDialog } from '../evaluations/ScorecardDialog';
 import { PipelineEditor } from './PipelineEditor';
 
 // La clé repart des étapes enregistrées dès qu'elles changent.
-const version = (stages: Stage[]) => stages.map((s) => `${s.id}:${s.name}:${s.emailTemplate}:${s.autoAdvance}:${s.kind}`).join('|');
+const version = (stages: Stage[]) =>
+  stages.map((s) => `${s.id}:${s.name}:${s.emailTemplate}:${s.autoAdvance}:${s.kind}:${s.assessmentId}`).join('|');
 
 export function OfferPipeline({ offerId, readOnly }: { offerId: string; readOnly: boolean }) {
   const { t } = useTranslation();

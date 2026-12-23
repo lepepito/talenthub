@@ -28,6 +28,7 @@ import {
   useLogoutMutation,
   useMentionsQuery,
   usePendingApprovalsQuery,
+  useCopiesToGradeQuery,
   usePendingVotesQuery,
   usePendingEvaluationsQuery,
 } from '../../api/api';
@@ -122,6 +123,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
     skip: platform || support,
   });
   const { data: votes = [] } = usePendingVotesQuery(undefined, { pollingInterval: 60_000, skip: platform || support });
+  const { data: copies = [] } = useCopiesToGradeQuery(undefined, { pollingInterval: 60_000, skip: platform || support });
   const dueReminders = useDueReminders().length;
 
   const platformLinks = [
@@ -130,7 +132,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
     { to: '/plateforme/journal', label: t('nav.audit'), icon: HistoryOutlined, visible: true },
   ];
   const companyLinks = [
-    { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true, count: unreadMentions + approvals.length + votes.length },
+    { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true, count: unreadMentions + approvals.length + votes.length + copies.length },
     { to: '/pilotage', label: t('nav.dashboard'), icon: InsightsOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
     { to: '/candidats', label: t('nav.candidates'), icon: PersonSearchOutlined, visible: user?.role !== 'HIRING_MANAGER' },

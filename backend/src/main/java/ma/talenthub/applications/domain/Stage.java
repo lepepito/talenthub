@@ -22,25 +22,38 @@ public class Stage extends TenantOwnedEntity {
     private String emailTemplate;
     @Enumerated(EnumType.STRING)
     private AutoAdvance autoAdvance;
+    /** Test envoyé à l'arrivée dans cette étape, ou {@code null}. */
+    private UUID assessmentId;
 
     protected Stage() {
     }
 
     Stage(UUID offerId, int position, String name, StageKind kind, String emailTemplate, AutoAdvance autoAdvance) {
         this.offerId = offerId;
-        write(position, name, kind, emailTemplate, autoAdvance);
+        write(position, name, kind, emailTemplate, autoAdvance, null);
     }
 
-    void write(int position, String name, StageKind kind, String emailTemplate, AutoAdvance autoAdvance) {
+    void write(int position, String name, StageKind kind, String emailTemplate, AutoAdvance autoAdvance,
+            UUID assessmentId) {
         this.position = position;
         this.name = name;
         this.kind = kind;
         this.emailTemplate = emailTemplate;
         this.autoAdvance = autoAdvance;
+        this.assessmentId = assessmentId;
+    }
+
+    void forgetTest() {
+        this.assessmentId = null;
+        if (autoAdvance == AutoAdvance.TEST_PASSED) {
+            this.autoAdvance = AutoAdvance.NONE;
+        }
     }
 
     Stage copyFor(UUID offer) {
-        return new Stage(offer, position, name, kind, emailTemplate, autoAdvance);
+        Stage copy = new Stage(offer, position, name, kind, emailTemplate, autoAdvance);
+        copy.assessmentId = assessmentId;
+        return copy;
     }
 
     public UUID getOfferId() {
@@ -65,5 +78,9 @@ public class Stage extends TenantOwnedEntity {
 
     public AutoAdvance getAutoAdvance() {
         return autoAdvance;
+    }
+
+    public UUID getAssessmentId() {
+        return assessmentId;
     }
 }

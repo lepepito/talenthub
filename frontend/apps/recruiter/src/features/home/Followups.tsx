@@ -5,10 +5,10 @@ import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useMentionsQuery, usePendingApprovalsQuery, usePendingVotesQuery } from '../../api/api';
+import { useCopiesToGradeQuery, useMentionsQuery, usePendingApprovalsQuery, usePendingVotesQuery } from '../../api/api';
 import type { MentionItem } from '../../api/types';
 import { useAppSelector } from '../../app/store';
-import { formatDate, formatDateTime } from '../../i18n/format';
+import { comma, formatDate, formatDateTime } from '../../i18n/format';
 import { ReminderList } from '../talent/ReminderList';
 import { useDueReminders } from '../talent/useDueReminders';
 
@@ -87,6 +87,48 @@ export function VotesBlock() {
             </Typography>
             <Typography variant="body2" color="textSecondary">
               {t('home.voteLine', { name: item.openedByName, date: formatDate(item.openedAt, i18n.language) })}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+    </Block>
+  );
+}
+
+/** Les tests remis qui attendent une note. */
+export function GradingBlock() {
+  const { t, i18n } = useTranslation();
+  const support = useAppSelector((s) => Boolean(s.auth.support));
+  const { data: copies = [] } = useCopiesToGradeQuery(undefined, { skip: support });
+  if (copies.length === 0) return null;
+
+  return (
+    <Block title={t('home.toGrade')}>
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {copies.slice(0, SHOWN).map((copy) => (
+          <Box
+            component="li"
+            key={copy.sessionId}
+            sx={{ position: 'relative', py: 1.25, borderTop: 1, borderColor: 'divider' }}
+          >
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              <MuiLink
+                component={Link}
+                to={`/offres/${copy.offerId}?candidature=${copy.applicationId}&onglet=evaluations`}
+                color="inherit"
+                underline="hover"
+                sx={{ '&::after': { content: '""', position: 'absolute', inset: 0 } }}
+              >
+                <bdi>{copy.candidateName}</bdi>
+              </MuiLink>
+            </Typography>
+            <Typography variant="body2" color="textSecondary">
+              <bdi>{copy.title}</bdi>
+              {comma(i18n.language)}
+              <bdi>{copy.offerTitle}</bdi>
+            </Typography>
+            <Typography variant="body2" color="textSecondary">
+              {t('home.submittedOn', { date: formatDate(copy.submittedAt, i18n.language) })}
             </Typography>
           </Box>
         ))}

@@ -24,7 +24,9 @@ import ma.talenthub.applications.Candidacy;
 import ma.talenthub.applications.CandidateApplication;
 import ma.talenthub.applications.ApplicationSource;
 import ma.talenthub.applications.StageKind;
+import ma.talenthub.applications.TestStageEntered;
 import ma.talenthub.applications.ApplicationStatus;
+import ma.talenthub.applications.AutoAdvance;
 import ma.talenthub.applications.Applications;
 import ma.talenthub.applications.Availability;
 import ma.talenthub.applications.KnockoutStatus;
@@ -377,9 +379,44 @@ public class ApplicationService implements Applications {
                 notifier.notifyStage(target, application, candidates.get(application.getCandidateId()), offer,
                         user.userId());
             }
+            entered(application, target);
             updated++;
         }
         return new ActionResult(updated, selection.size() - updated);
+    }
+
+    @Override
+    public void advanceAfterTest(UUID applicationId, UUID assessmentId) {
+        JobApplication application = require(applicationId);
+        if (application.getStatus() != ApplicationStatus.ACTIVE) {
+            return;
+        }
+        List<Stage> steps = stages.findByOfferIdOrderByPosition(application.getOfferId());
+        for (int index = 0; index + 1 < steps.size(); index++) {
+            Stage current = steps.get(index);
+            if (current.getId().equals(application.getStageId()) && current.getAutoAdvance() == AutoAdvance.TEST_PASSED
+                    && assessmentId.equals(current.getAssessmentId())) {
+                Stage next = steps.get(index + 1);
+                application.moveTo(next, clock.instant());
+                events.save(new ApplicationEvent(applicationId, ApplicationEvent.Type.STAGE_CHANGED, null,
+                        Map.of("from", current.getName(), "to", next.getName(), "rule", "test")));
+                audit.record("application.stage_changed", "application", applicationId,
+                        Map.of("stageId", next.getId().toString()));
+                if (next.getEmailTemplate() != null) {
+                    notifier.notifyStage(next, application, candidates.get(application.getCandidateId()),
+                            offers.get(application.getOfferId()), null);
+                }
+                entered(application, next);
+                return;
+            }
+        }
+    }
+
+    private void entered(JobApplication application, Stage stage) {
+        if (stage.getAssessmentId() != null) {
+            publisher.publishEvent(
+                    new TestStageEntered(application.getId(), stage.getId(), stage.getAssessmentId()));
+        }
     }
 
     /** Un refus est toujours la décision d'une personne (§6 et §8 du cahier des charges). */
@@ -492,6 +529,7 @@ public class ApplicationService implements Applications {
         application.preferences(input.expectedSalary(), input.availability());
         applications.saveAndFlush(application);
         record(application, ApplicationEvent.Type.ADDED_MANUALLY, user, Map.of());
+        entered(application, first);
         audit.record("application.added", "application", application.getId());
         if (input.sendEmail()) {
             notifier.notify(Messaging.APPLICATION_RECEIVED, application, candidate, offer, null, user.userId());

@@ -4,10 +4,10 @@ import { PrivacySection, type PrivacyResult } from '../components/PrivacySection
 import { SiteHeader } from '../components/SiteHeader';
 import { Thread } from '../components/Thread';
 import { callApi, getJson } from '../lib/api.server';
-import { formatDate } from '../lib/format';
+import { formatDate, formatDateTime } from '../lib/format';
 import { messages } from '../lib/i18n';
 import { withLang } from '../lib/links';
-import type { Company, Locale, Meetings, ThreadItem, Tracking } from '../lib/types';
+import type { CandidateTest, Company, Locale, Meetings, ThreadItem, Tracking } from '../lib/types';
 import type { Route } from './+types/tracking';
 
 const TOKEN = /^[A-Za-z0-9._-]{20,300}$/;
@@ -22,17 +22,18 @@ function requireToken(value: string | undefined) {
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const token = requireToken(params.token);
-  const [tracking, meetings, thread] = await Promise.all([
+  const [tracking, meetings, thread, tests] = await Promise.all([
     getJson<Tracking>(`/api/v1/public/tracking/${token}`, context),
     getJson<Meetings>(`/api/v1/public/tracking/${token}/interviews`, context),
     getJson<ThreadItem[]>(`/api/v1/public/tracking/${token}/messages`, context),
+    getJson<CandidateTest[]>(`/api/v1/public/tracking/${token}/assessments`, context),
   ]);
   const company = await getJson<Company>(`/api/v1/public/companies/${tracking.companySlug}`, context);
   const url = new URL(request.url);
   const lang = url.searchParams.get('lang') as Locale | null;
   const locale = lang && ['fr', 'en', 'ar'].includes(lang) ? lang : tracking.locale;
   const base = url.hostname === company.careerDomain ? '' : `/${company.slug}`;
-  return { tracking, meetings, thread, token, company, locale, base, brandColor: tracking.brandColor };
+  return { tracking, meetings, thread, tests, token, company, locale, base, brandColor: tracking.brandColor };
 }
 
 export async function action({ request, params, context }: Route.ActionArgs) {
@@ -100,7 +101,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 export const meta = () => [{ name: 'robots', content: 'noindex, nofollow' }, { title: 'TalentHub' }];
 
 export default function TrackingPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { tracking, meetings, thread, token, company, locale, base } = loaderData;
+  const { tracking, meetings, thread, tests, token, company, locale, base } = loaderData;
   const t = messages(locale).tracking;
   const current = tracking.steps.indexOf(tracking.status);
   const privacy = actionData && 'privacy' in actionData ? (actionData as PrivacyResult) : null;
@@ -116,6 +117,9 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
           <bdi>{tracking.offerTitle}</bdi>
         </p>
 
+        {tests.map((test) => (
+          <TestCard key={test.id} test={test} locale={locale} />
+        ))}
         {meetings.interviews.map((meeting) => (
           <MeetingCard
             key={meeting.id}
@@ -187,5 +191,31 @@ export default function TrackingPage({ loaderData, actionData }: Route.Component
         )}
       </main>
     </>
+  );
+}
+
+function TestCard({ test, locale }: { test: CandidateTest; locale: Locale }) {
+  const t = messages(locale);
+  const text = t.tracking.tests;
+  const started = test.status === 'STARTED';
+  return (
+    <section className="sheet meeting" aria-labelledby={`test-${test.id}`}>
+      <h2 id={`test-${test.id}`}>{test.url ? (started ? text.started : text.pending) : <bdi>{test.title}</bdi>}</h2>
+      {test.url ? (
+        <>
+          <p>
+            <bdi>{test.title}</bdi>
+          </p>
+          <p className="muted">
+            {text.facts(t.test.minutes(test.durationMinutes), formatDateTime(test.expiresAt, locale))}
+          </p>
+          <a className="button button--primary" href={test.url}>
+            {started ? text.resume : text.open}
+          </a>
+        </>
+      ) : (
+        test.submittedAt && <p className="muted">{text.done(formatDate(test.submittedAt, locale))}</p>
+      )}
+    </section>
   );
 }

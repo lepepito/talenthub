@@ -1,0 +1,13 @@
+A test for the “{{offer.title}}” position
+
+Hello {{candidate.firstName}},
+
+As the next step of your application, please take the test “{{test.title}}”.
+
+Duration: {{test.duration}} minutes. The clock starts when you click “Start” and cannot be paused.
+
+Take the test before {{test.expires}}:
+{{testUrl}}
+
+This link is personal. Good luck!
+{{company.name}}

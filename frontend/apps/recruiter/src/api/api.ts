@@ -8,6 +8,11 @@ import type {
   ApiKey,
   ApplicationDetail,
   ApplicationEvaluations,
+  Assessment,
+  AssessmentCopy,
+  AssessmentInput,
+  AssessmentSession,
+  AssessmentSummary,
   Approval,
   ApprovalDetail,
   ApprovalRule,
@@ -19,6 +24,7 @@ import type {
   Company,
   CompanyDetail,
   CompanyRow,
+  CopyToGrade,
   CreateUserRequest,
   CvAnalysis,
   CvCorrection,
@@ -98,22 +104,26 @@ function rescored(offerId: string, id: string) {
 }
 
 /** Un effacement touche toutes les vues d'un candidat. */
-const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Evaluations', 'Retention', 'Search', 'Audit', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'Decision', 'Votes', 'Letters'] as const;
+const ERASED = ['Board', 'Application', 'Counts', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Evaluations', 'Retention', 'Search', 'Audit', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'Decision', 'Votes', 'Letters', 'Sessions', 'Copy', 'ToGrade'] as const;
 
 /** Une étape de la décision s'inscrit aussi dans l'historique de la fiche. */
 function decided(applicationId: string) {
   return [{ type: 'Decision' as const, id: applicationId }, { type: 'Application' as const, id: applicationId }, 'Audit' as const];
 }
 
-/** Après une action sur des candidatures : le tableau de l'offre et leurs fiches sont relus. */
+/** Après une action sur des candidatures : le tableau de l'offre, leurs fiches et l'étape de leurs avis. */
 function changed(offerId: string, ids: string[]) {
-  return [{ type: 'Board' as const, id: offerId }, ...ids.map((id) => ({ type: 'Application' as const, id }))];
+  return [
+    { type: 'Board' as const, id: offerId },
+    ...ids.map((id) => ({ type: 'Application' as const, id })),
+    ...ids.map((id) => ({ type: 'Evaluations' as const, id })),
+  ];
 }
 
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'ApiKeys', 'ApprovalRules', 'Approvals', 'Decision', 'Votes', 'Letters', 'LetterTemplates'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'ApiKeys', 'ApprovalRules', 'Approvals', 'Decision', 'Votes', 'Letters', 'LetterTemplates', 'Assessments', 'Sessions', 'Copy', 'ToGrade'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -276,6 +286,79 @@ export const api = createApi({
     pendingVotes: build.query<PendingVote[], void>({
       query: () => '/decisions/pending',
       providesTags: ['Votes'],
+    }),
+    // Tests en ligne.
+    assessments: build.query<AssessmentSummary[], void>({
+      query: () => '/assessments',
+      providesTags: ['Assessments'],
+    }),
+    assessment: build.query<Assessment, string>({
+      query: (id) => `/assessments/${id}`,
+      providesTags: ['Assessments'],
+    }),
+    saveAssessment: build.mutation<Assessment, { id: string | null } & AssessmentInput>({
+      query: ({ id, ...body }) =>
+        id ? { url: `/assessments/${id}`, method: 'PUT', body } : { url: '/assessments', method: 'POST', body },
+      invalidatesTags: ['Assessments', 'Audit'],
+    }),
+    deleteAssessment: build.mutation<void, string>({
+      query: (id) => ({ url: `/assessments/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Assessments', 'Pipeline', 'Audit'],
+    }),
+    assessmentSessions: build.query<AssessmentSession[], string>({
+      query: (applicationId) => `/applications/${applicationId}/assessments`,
+      providesTags: (_result, _error, applicationId) => [{ type: 'Sessions', id: applicationId }],
+    }),
+    sendAssessment: build.mutation<
+      AssessmentSession,
+      { applicationId: string; assessmentId: string; validDays: number; extraTimePercent: number }
+    >({
+      query: ({ applicationId, ...body }) => ({ url: `/applications/${applicationId}/assessments`, method: 'POST', body }),
+      invalidatesTags: (_result, _error, { applicationId }) => [
+        { type: 'Sessions', id: applicationId },
+        { type: 'Application', id: applicationId },
+        'Audit',
+      ],
+    }),
+    cancelAssessment: build.mutation<void, { applicationId: string; id: string }>({
+      query: ({ id }) => ({ url: `/assessment-sessions/${id}/cancel`, method: 'POST' }),
+      invalidatesTags: (_result, _error, { applicationId, id }) => [
+        { type: 'Sessions', id: applicationId },
+        { type: 'Copy', id },
+        'Audit',
+      ],
+    }),
+    assessmentCopy: build.query<AssessmentCopy, string>({
+      query: (id) => `/assessment-sessions/${id}`,
+      providesTags: (_result, _error, id) => [{ type: 'Copy', id }],
+    }),
+    gradeAssessment: build.mutation<
+      AssessmentCopy,
+      {
+        applicationId: string;
+        offerId: string;
+        id: string;
+        grades: { questionId: string; points: number; comment: string | null }[];
+        comment: string | null;
+      }
+    >({
+      query: ({ id, grades, comment }) => ({
+        url: `/assessment-sessions/${id}/grades`,
+        method: 'PUT',
+        body: { grades, comment },
+      }),
+      // Une réussite peut faire avancer la candidature : le tableau de l'offre est relu aussi.
+      invalidatesTags: (_result, _error, { applicationId, offerId, id }) => [
+        ...changed(offerId, [applicationId]),
+        { type: 'Sessions', id: applicationId },
+        { type: 'Copy', id },
+        'ToGrade',
+        'Audit',
+      ],
+    }),
+    copiesToGrade: build.query<CopyToGrade[], void>({
+      query: () => '/assessment-sessions/to-grade',
+      providesTags: ['ToGrade'],
     }),
     letterTemplates: build.query<LetterTemplate[], void>({
       query: () => '/letter-templates',
@@ -1001,4 +1084,14 @@ export const {
   useCreateReminderMutation,
   useCompleteReminderMutation,
   useDeleteReminderMutation,
+  useAssessmentsQuery,
+  useAssessmentQuery,
+  useSaveAssessmentMutation,
+  useDeleteAssessmentMutation,
+  useAssessmentSessionsQuery,
+  useSendAssessmentMutation,
+  useCancelAssessmentMutation,
+  useAssessmentCopyQuery,
+  useGradeAssessmentMutation,
+  useCopiesToGradeQuery,
 } = api;

@@ -11,6 +11,7 @@ import ma.talenthub.applications.ApplicationSource;
 import ma.talenthub.applications.ApplicationStatus;
 import ma.talenthub.applications.AutoAdvance;
 import ma.talenthub.applications.KnockoutStatus;
+import ma.talenthub.applications.TestStageEntered;
 import ma.talenthub.candidates.CandidateContact;
 import ma.talenthub.candidates.CandidateView;
 import ma.talenthub.candidates.Candidates;
@@ -140,6 +141,11 @@ public class ApplyService {
         }
         notifier.notify(Messaging.APPLICATION_RECEIVED, application, candidate, offer, null, null);
         advanceAutomatically(application, candidate, offer, stages);
+        stages.stream()
+                .filter(s -> s.getId().equals(application.getStageId()) && s.getAssessmentId() != null)
+                .findFirst()
+                .ifPresent(s -> publisher.publishEvent(
+                        new TestStageEntered(application.getId(), s.getId(), s.getAssessmentId())));
         audit.record("application.received", "application", application.getId(), auditDetails);
         publisher.publishEvent(new ApplicationReceived(application.getId(), candidate.id(), offer.id(), document));
     }

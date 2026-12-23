@@ -269,7 +269,7 @@ export type Availability = 'IMMEDIATE' | 'ONE_MONTH' | 'THREE_MONTHS' | 'LATER';
 /** MERGED : doublon réuni avec une autre candidature à la même offre, conservé pour l'historique. */
 export type ApplicationStatus = 'ACTIVE' | 'HIRED' | 'REJECTED' | 'WITHDRAWN' | 'MERGED';
 export type StageKind = 'SCREENING' | 'PHONE' | 'TEST' | 'INTERVIEW' | 'OFFER' | 'HIRED' | 'OTHER';
-export type AutoAdvance = 'NONE' | 'KNOCKOUT_PASSED';
+export type AutoAdvance = 'NONE' | 'KNOCKOUT_PASSED' | 'TEST_PASSED';
 export type ApplicationSource = 'CAREER_SITE' | 'MANUAL' | 'REFERRAL' | 'JOB_BOARD' | 'SOCIAL_NETWORK' | 'AGENCY';
 export type KnockoutStatus = 'PASSED' | 'TO_REVIEW' | 'OVERRIDDEN' | 'CONFIRMED';
 export type RejectionReason =
@@ -292,6 +292,7 @@ export interface Stage {
   position: number;
   emailTemplate: string | null;
   autoAdvance: AutoAdvance;
+  assessmentId: string | null;
 }
 
 export interface StageInput {
@@ -300,6 +301,7 @@ export interface StageInput {
   kind: StageKind;
   emailTemplate: string | null;
   autoAdvance: AutoAdvance;
+  assessmentId: string | null;
 }
 
 export interface ApplicationCard {
@@ -504,7 +506,10 @@ export type ApplicationEventType =
   | 'DECISION_CONCLUDED'
   | 'LETTER_SENT'
   | 'LETTER_SIGNED'
-  | 'LETTER_DECLINED';
+  | 'LETTER_DECLINED'
+  | 'ASSESSMENT_SENT'
+  | 'ASSESSMENT_SUBMITTED'
+  | 'ASSESSMENT_GRADED';
 
 export interface ApplicationEvent {
   id: string;
@@ -1277,3 +1282,93 @@ export interface LetterInput {
   respondBy: string;
 }
 
+
+export type TestQuestionType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'CODE' | 'OPEN';
+
+export interface Question {
+  id: string;
+  type: TestQuestionType;
+  prompt: string;
+  points: number;
+  options: { id: string; label: string; correct: boolean }[];
+  codeLanguage: string | null;
+  starterCode: string | null;
+}
+
+export interface AssessmentSummary {
+  id: string;
+  title: string;
+  language: Locale;
+  durationMinutes: number;
+  passScore: number | null;
+  questionCount: number;
+  totalPoints: number;
+  /** Aucune question n'attend de correcteur. */
+  automatic: boolean;
+}
+
+export interface Assessment {
+  id: string;
+  title: string;
+  instructions: string | null;
+  language: Locale;
+  durationMinutes: number;
+  passScore: number | null;
+  questions: Question[];
+}
+
+export interface AssessmentInput {
+  title: string;
+  instructions: string | null;
+  language: Locale;
+  durationMinutes: number;
+  passScore: number | null;
+  questions: (Omit<Question, 'id' | 'options'> & {
+    id: string | null;
+    options: { id: string | null; label: string; correct: boolean }[];
+  })[];
+}
+
+export type AssessmentStatus = 'SENT' | 'STARTED' | 'SUBMITTED' | 'GRADED' | 'CANCELLED' | 'EXPIRED';
+
+export interface AssessmentSession {
+  id: string;
+  assessmentId: string;
+  title: string;
+  status: AssessmentStatus;
+  sentAt: string;
+  /** Nul pour un envoi automatique. */
+  sentByName: string | null;
+  expiresAt: string;
+  startedAt: string | null;
+  submittedAt: string | null;
+  score: number | null;
+  passScore: number | null;
+  passed: boolean | null;
+  durationMinutes: number;
+  extraTimePercent: number;
+}
+
+export interface AssessmentCopy {
+  summary: AssessmentSession;
+  applicationId: string;
+  offerId: string;
+  candidateName: string;
+  questions: Question[];
+  answers: Record<string, { choices: string[]; text: string | null }>;
+  grades: Record<string, { points: number; comment: string | null }>;
+  gradingComment: string | null;
+  gradedByName: string | null;
+  gradedAt: string | null;
+  canGrade: boolean;
+}
+
+export interface CopyToGrade {
+  sessionId: string;
+  applicationId: string;
+  offerId: string;
+  offerTitle: string;
+  candidateName: string;
+  title: string;
+  submittedAt: string;
+}

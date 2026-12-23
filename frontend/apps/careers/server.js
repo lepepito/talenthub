@@ -27,6 +27,7 @@ app.use((request, response, next) => {
     request.path.startsWith('/suivi/') ||
     request.path.startsWith('/mes-donnees/') ||
     request.path.startsWith('/signature/') ||
+    request.path.startsWith('/test/') ||
     /^(\/[a-z0-9-]+)?\/espace(\/|\.data$|$)/.test(request.path);
   response.set({
     'Content-Security-Policy': [

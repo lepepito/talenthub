@@ -44,6 +44,12 @@ public interface Applications {
      */
     void markHired(UUID applicationId);
 
+    /**
+     * Test réussi : la candidature en cours passe à l'étape suivante, si elle est toujours à l'étape qui a
+     * envoyé ce test et que celle-ci le prévoit.
+     */
+    void advanceAfterTest(UUID applicationId, UUID assessmentId);
+
     /** Adresse de la page de suivi personnelle du candidat. */
     String trackingUrl(UUID applicationId);
 

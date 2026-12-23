@@ -1,0 +1,5 @@
+اختبار للتصحيح: {{candidate.firstName}} {{candidate.lastName}}
+
+سلم {{candidate.firstName}} {{candidate.lastName}} اختبار « {{test.title}} » ({{offer.title}}). بعض الأجوبة في انتظار تصحيحك.
+
+صحح من هنا: {{recruiterUrl}}

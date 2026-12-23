@@ -1,0 +1,5 @@
+Copie à corriger : {{candidate.firstName}} {{candidate.lastName}}
+
+{{candidate.firstName}} {{candidate.lastName}} a rendu le test « {{test.title}} » ({{offer.title}}). Des réponses attendent votre correction.
+
+Corriger : {{recruiterUrl}}

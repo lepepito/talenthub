@@ -11,4 +11,6 @@ interface StageRepository extends JpaRepository<Stage, UUID> {
     List<Stage> findByOfferIdOrderByPosition(UUID offerId);
 
     List<Stage> findByOfferIdIsNullOrderByPosition();
+
+    List<Stage> findByAssessmentId(UUID assessmentId);
 }
