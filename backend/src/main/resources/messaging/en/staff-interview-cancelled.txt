@@ -1,0 +1,5 @@
+Interview cancelled: {{candidate.firstName}} {{candidate.lastName}}
+
+The interview with {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}){{#interview.date}} planned on {{interview.date}}{{/interview.date}} is cancelled.
+
+Candidate profile: {{recruiterUrl}}

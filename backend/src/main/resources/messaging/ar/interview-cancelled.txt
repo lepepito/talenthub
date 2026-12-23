@@ -1,0 +1,9 @@
+إلغاء المقابلة: {{offer.title}}
+
+مرحبا {{candidate.firstName}}،
+
+تم إلغاء المقابلة{{#interview.date}} المقررة يوم {{interview.date}}{{/interview.date}} الخاصة بمنصب « {{offer.title}} ». سنتواصل معك قريبا.
+
+متابعة طلبك: {{trackingUrl}}
+
+{{sender.name}}

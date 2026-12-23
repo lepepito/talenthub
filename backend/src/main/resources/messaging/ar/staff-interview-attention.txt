@@ -1,0 +1,6 @@
+مقابلة تحتاج إلى مراجعة: {{candidate.firstName}} {{candidate.lastName}}
+
+{{interview.reason}}
+
+{{#interview.date}}الموعد المقرر: {{interview.date}}.
+{{/interview.date}}ملف المترشح: {{recruiterUrl}}

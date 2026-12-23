@@ -1,0 +1,10 @@
+Reminder: your interview on {{interview.date}}
+
+Hello {{candidate.firstName}},
+
+We look forward to seeing you on {{interview.date}} for the “{{offer.title}}” position ({{interview.mode}}, {{interview.duration}}).
+{{#interview.place}}{{interview.place}}
+{{/interview.place}}
+Something came up? Tell us here: {{trackingUrl}}
+
+{{sender.name}}

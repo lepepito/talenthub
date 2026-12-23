@@ -7,7 +7,11 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import ma.talenthub.applications.ApplicationClosed;
+import ma.talenthub.applications.ApplicationRef;
 import ma.talenthub.applications.ApplicationStatus;
+import ma.talenthub.applications.CandidateLinks;
 import ma.talenthub.applications.StageKind;
 import ma.talenthub.candidates.CandidateView;
 import ma.talenthub.candidates.Candidates;
@@ -21,13 +25,14 @@ import ma.talenthub.offers.Translation;
 import ma.talenthub.shared.audit.AuditTrail;
 import ma.talenthub.shared.tenant.TenantContext;
 import ma.talenthub.shared.web.ApiException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Suivi d'une candidature par le candidat, avec son lien personnel. */
 @Service
 @Transactional
-public class TrackingService {
+public class TrackingService implements CandidateLinks {
 
     /** État présenté au candidat : sans les noms d'étapes internes à l'entreprise. */
     public enum PublicStatus {
@@ -55,10 +60,12 @@ public class TrackingService {
     private final ApplicationNotifier notifier;
     private final AuditTrail audit;
     private final Clock clock;
+    private final TrackingLinks links;
+    private final ApplicationEventPublisher publisher;
 
     TrackingService(JobApplicationRepository applications, ApplicationEventRepository events, PipelineService pipeline,
             OfferCatalog offers, Candidates candidates, CompanyDirectory companies, ApplicationNotifier notifier,
-            AuditTrail audit, Clock clock) {
+            AuditTrail audit, Clock clock, TrackingLinks links, ApplicationEventPublisher publisher) {
         this.applications = applications;
         this.events = events;
         this.pipeline = pipeline;
@@ -68,6 +75,20 @@ public class TrackingService {
         this.notifier = notifier;
         this.audit = audit;
         this.clock = clock;
+        this.links = links;
+        this.publisher = publisher;
+    }
+
+    @Override
+    public Optional<Link> read(String token) {
+        return links.read(token).map(r -> new Link(r.tenantId(), r.applicationId(), r.version()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ApplicationRef resolve(Link link) {
+        return ApplicationService.ref(current(require(
+                new TrackingLinks.Reference(link.tenantId(), link.applicationId(), link.version()))));
     }
 
     public TrackingView track(TrackingLinks.Reference link) {
@@ -97,6 +118,7 @@ public class TrackingService {
         notifier.notify(Messaging.APPLICATION_WITHDRAWN, application, candidates.get(application.getCandidateId()),
                 offers.get(application.getOfferId()), null, null);
         audit.record("application.withdrawn", "application", application.getId());
+        publisher.publishEvent(new ApplicationClosed(application.getId(), ApplicationStatus.WITHDRAWN));
     }
 
     /** Après une fusion, le lien reçu par le candidat mène à la candidature gardée. */

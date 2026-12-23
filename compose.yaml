@@ -2,6 +2,7 @@
 # Espace recruteur : http://localhost:3000       Site carrière : http://localhost:3001/<entreprise>
 # Documentation de l'API : http://localhost:8080/swagger-ui.html
 # E-mails envoyés (boîte de test) : http://localhost:8025
+# Agendas de démonstration (CalDAV) : http://localhost:5232
 # Antivirus ClamAV (facultatif, gourmand en mémoire) : ANTIVIRUS_MODE=clamav docker compose --profile antivirus up
 name: talenthub
 
@@ -24,6 +25,10 @@ x-backend: &backend
     SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
     MAIL_FROM: ${MAIL_FROM:-ne-pas-repondre@talenthub.local}
     CAREERS_URL: ${CAREERS_URL:-http://localhost:3001}
+    APP_URL: ${APP_URL:-http://localhost:3000}
+    # Nécessaire pour l'agenda de démonstration, sur le réseau interne. En production, mettre false :
+    # personne ne doit pouvoir faire appeler le réseau interne par le serveur.
+    CALENDAR_ALLOW_PRIVATE_HOSTS: ${CALENDAR_ALLOW_PRIVATE_HOSTS:-true}
     ANTIVIRUS_MODE: ${ANTIVIRUS_MODE:-basic}
     CLAMAV_HOST: clamav
     JWT_SECRET: ${JWT_SECRET:-}
@@ -107,6 +112,16 @@ services:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
 
+  # Serveur d'agendas CalDAV de démonstration, pour essayer la synchronisation sans compte externe.
+  radicale:
+    image: tomsquest/docker-radicale:3.9.4.0
+    volumes:
+      - ./infra/radicale/config:/config/config:ro
+      - ./infra/radicale/users:/config/users:ro
+      - agendas:/data
+    ports:
+      - "127.0.0.1:5232:5232"
+
   clamav:
     image: clamav/clamav:1.5
     profiles: ["antivirus"]
@@ -158,4 +173,5 @@ services:
 volumes:
   pgdata:
   files:
+  agendas:
   clamav:

@@ -1,4 +1,7 @@
 talenthub:
+  calendar:
+    # Le serveur d'agenda des tests (Radicale) est local et en HTTP.
+    allow-private-hosts: true
   security:
     jwt-secret: test-secret-only-used-by-automated-tests-000
     bcrypt-strength: 4

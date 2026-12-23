@@ -1,0 +1,6 @@
+Interview confirmed: {{candidate.firstName}} {{candidate.lastName}}, {{interview.date}}
+
+{{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}): interview {{interview.mode}} on {{interview.date}}, {{interview.duration}}.
+{{#interview.place}}{{interview.place}}
+{{/interview.place}}
+Candidate profile: {{recruiterUrl}}

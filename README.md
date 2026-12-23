@@ -16,10 +16,28 @@ docker compose up --build
   <http://localhost:3001/atlas-numerique>
 - Documentation de l'API : <http://localhost:8080/swagger-ui.html>
 - E-mails envoyés par la plateforme (boîte de test Mailpit) : <http://localhost:8025>
+- Agendas de démonstration (Radicale, serveur CalDAV) : <http://localhost:5232>
 
 L'antivirus ClamAV est facultatif (environ 1,5 Go de mémoire) :
 `ANTIVIRUS_MODE=clamav docker compose --profile antivirus up`. Sans lui, un contrôle minimal
 refuse les exécutables et le fichier de test EICAR.
+
+## Entretiens et agendas
+
+Chaque intervenant relie son agenda dans « Mon agenda ». TalentHub y lit ses disponibilités, y
+inscrit les entretiens confirmés et signale tout changement fait directement dans l'agenda
+(déplacement, suppression, nouveau rendez-vous au même moment).
+
+Pour essayer avec le serveur de démonstration : adresse `http://radicale:5232/` avec Docker
+(`http://localhost:5232/` en développement, avec `CALENDAR_ALLOW_PRIVATE_HOSTS=true`), comptes
+`yasmine`, `omar`, `lina` ou `karim`, mot de passe `agenda-demo`. Les mêmes comptes ouvrent
+<http://localhost:5232> pour créer des rendez-vous et observer la synchronisation.
+
+Fonctionne avec tout serveur CalDAV à mot de passe ou mot de passe d'application (Nextcloud,
+Zimbra, Fastmail…). Google Agenda et Microsoft 365 exigent OAuth et ne sont pas pris en charge.
+
+Le Maroc est revenu à l'heure UTC+0 le 20 septembre 2026 : la machine qui exécute l'application
+doit avoir la base des fuseaux horaires 2026c ou plus récente (JDK 25.0.5 ou mise à jour `tzdata`).
 
 ## Développer
 
@@ -62,7 +80,7 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `frontend/apps/recruiter/` | Espace recruteur (React), français, arabe (droite à gauche) et anglais |
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
 | `docs/` | Rapport de pertinence, jeu annoté |
-| `infra/` | Initialisation de la base de données |
+| `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises
 

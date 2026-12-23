@@ -71,6 +71,11 @@ management:
       # Un serveur d'e-mail indisponible ne rend pas l'API indisponible : l'envoi est réessayé.
       enabled: false
 
+logging:
+  charset:
+    # Les journaux gardent les accents même quand le système est en locale « POSIX » (conteneurs).
+    console: UTF-8
+
 springdoc:
   api-docs:
     path: /v3/api-docs
@@ -123,6 +128,15 @@ talenthub:
   urls:
     # Adresse publique du site carrière, utilisée dans les liens envoyés aux candidats.
     careers: ${CAREERS_URL:http://localhost:3001}
+    # Espace recruteur, pour les liens des e-mails à l'équipe.
+    recruiter: ${APP_URL:http://localhost:5173}
+  calendar:
+    # Fréquence de comparaison des entretiens à venir avec les agendas des intervenants.
+    sync-interval: ${CALENDAR_SYNC_INTERVAL:2m}
+    # Serveurs d'agenda du réseau local et HTTP simple : développement et démonstration seulement.
+    allow-private-hosts: ${CALENDAR_ALLOW_PRIVATE_HOSTS:false}
+    request-timeout: 15s
+    video-base-url: ${VIDEO_BASE_URL:https://meet.jit.si}
   platform-admin:
     email: ${PLATFORM_ADMIN_EMAIL:}
     password: ${PLATFORM_ADMIN_PASSWORD:}

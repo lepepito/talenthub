@@ -1,0 +1,10 @@
+تذكير: مقابلتك يوم {{interview.date}}
+
+مرحبا {{candidate.firstName}}،
+
+ننتظرك يوم {{interview.date}} بخصوص منصب « {{offer.title}} » ({{interview.mode}}، {{interview.duration}}).
+{{#interview.place}}{{interview.place}}
+{{/interview.place}}
+تعذر عليك الحضور؟ أخبرنا من هنا: {{trackingUrl}}
+
+{{sender.name}}

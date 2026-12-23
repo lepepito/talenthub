@@ -1,0 +1,14 @@
+Pick your interview time: {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+We would like to meet you for the “{{offer.title}}” position. The interview is {{interview.mode}} and lasts {{interview.duration}}.
+
+Proposed times:
+{{interview.slots}}
+
+{{#interview.note}}{{interview.note}}
+
+{{/interview.note}}Choose the one that suits you here: {{trackingUrl}}
+
+{{sender.name}}

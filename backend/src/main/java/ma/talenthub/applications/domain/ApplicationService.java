@@ -14,6 +14,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import ma.talenthub.applications.Activity;
+import ma.talenthub.applications.ApplicationClosed;
 import ma.talenthub.applications.ApplicationReceived;
 import ma.talenthub.applications.ApplicationRef;
 import ma.talenthub.applications.ApplicationSource;
@@ -107,12 +109,14 @@ public class ApplicationService implements Applications {
     private final ApplicationEventPublisher publisher;
     private final AuditTrail audit;
     private final CompanyDirectory companies;
+    private final TrackingLinks links;
     private final Clock clock;
 
     ApplicationService(JobApplicationRepository applications, ApplicationEventRepository events,
             StageRepository stages, PipelineService pipeline, OfferCatalog offers, Candidates candidates,
             Consents consents, Messaging messaging, UserDirectory users, ApplicationNotifier notifier,
-            ApplicationEventPublisher publisher, AuditTrail audit, CompanyDirectory companies, Clock clock) {
+            ApplicationEventPublisher publisher, AuditTrail audit, CompanyDirectory companies, TrackingLinks links,
+            Clock clock) {
         this.applications = applications;
         this.events = events;
         this.stages = stages;
@@ -126,6 +130,7 @@ public class ApplicationService implements Applications {
         this.publisher = publisher;
         this.audit = audit;
         this.companies = companies;
+        this.links = links;
         this.clock = clock;
     }
 
@@ -158,9 +163,21 @@ public class ApplicationService implements Applications {
         return applications.findByCvDocumentId(documentId).stream().map(ApplicationService::ref).toList();
     }
 
-    private static ApplicationRef ref(JobApplication a) {
+    static ApplicationRef ref(JobApplication a) {
         return new ApplicationRef(a.getId(), a.getOfferId(), a.getCandidateId(), a.getCvDocumentId(), a.getStatus(),
-                a.getExpectedSalary());
+                a.getExpectedSalary(), a.getStageId(), a.getLocale());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String trackingUrl(UUID applicationId) {
+        return links.url(require(applicationId));
+    }
+
+    @Override
+    public void recordActivity(UUID applicationId, Activity activity, UUID actorId, Map<String, String> details) {
+        events.save(new ApplicationEvent(applicationId, ApplicationEvent.Type.valueOf(activity.name()), actorId,
+                details));
     }
 
     @Override
@@ -270,6 +287,7 @@ public class ApplicationService implements Applications {
             record(application, ApplicationEvent.Type.REJECTED, user, Map.of("reason", reason.name()));
             audit.record("application.rejected", "application", application.getId(),
                     Map.of("reason", reason.name()));
+            publisher.publishEvent(new ApplicationClosed(application.getId(), ApplicationStatus.REJECTED));
             if (sendEmail) {
                 notifier.notify(Messaging.APPLICATION_REJECTED, application,
                         candidates.get(application.getCandidateId()), byId.get(application.getOfferId()), null,

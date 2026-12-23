@@ -16,21 +16,37 @@ final class DefaultTemplates {
     record Template(String name, String subject, String body) {
     }
 
+    /** Modèles que chaque entreprise peut réécrire. */
     static final List<String> KEYS = List.of(Messaging.APPLICATION_RECEIVED, Messaging.APPLICATION_DUPLICATE,
-            Messaging.STAGE_ADVANCED, Messaging.APPLICATION_REJECTED, Messaging.APPLICATION_WITHDRAWN);
+            Messaging.STAGE_ADVANCED, Messaging.APPLICATION_REJECTED, Messaging.APPLICATION_WITHDRAWN,
+            Messaging.INTERVIEW_PROPOSED, Messaging.INTERVIEW_CONFIRMED, Messaging.INTERVIEW_REMINDER,
+            Messaging.INTERVIEW_CANCELLED);
+
+    /** Messages à l'équipe, utilisés tels quels. */
+    private static final List<String> STAFF_KEYS = List.of(Messaging.STAFF_INTERVIEW_CONFIRMED,
+            Messaging.STAFF_INTERVIEW_CANCELLED, Messaging.STAFF_INTERVIEW_ATTENTION);
 
     static final List<String> LOCALES = List.of("fr", "ar", "en");
 
-    private static final Map<String, Map<String, String>> NAMES = Map.of(
-            Messaging.APPLICATION_RECEIVED, Map.of("fr", "Candidature reçue", "ar", "تم استلام الطلب",
-                    "en", "Application received"),
-            Messaging.APPLICATION_DUPLICATE, Map.of("fr", "Candidature déjà envoyée", "ar", "طلب مسجل مسبقا",
-                    "en", "Already applied"),
-            Messaging.STAGE_ADVANCED, Map.of("fr", "Avancement de la candidature", "ar", "تقدم الطلب",
-                    "en", "Application progress"),
-            Messaging.APPLICATION_REJECTED, Map.of("fr", "Réponse négative", "ar", "رد سلبي", "en", "Rejection"),
-            Messaging.APPLICATION_WITHDRAWN, Map.of("fr", "Retrait confirmé", "ar", "تأكيد سحب الطلب",
-                    "en", "Withdrawal confirmed"));
+    private static final Map<String, Map<String, String>> NAMES = Map.ofEntries(
+            Map.entry(Messaging.APPLICATION_RECEIVED, Map.of("fr", "Candidature reçue", "ar", "تم استلام الطلب",
+                    "en", "Application received")),
+            Map.entry(Messaging.APPLICATION_DUPLICATE, Map.of("fr", "Candidature déjà envoyée", "ar",
+                    "طلب مسجل مسبقا", "en", "Already applied")),
+            Map.entry(Messaging.STAGE_ADVANCED, Map.of("fr", "Avancement de la candidature", "ar", "تقدم الطلب",
+                    "en", "Application progress")),
+            Map.entry(Messaging.APPLICATION_REJECTED, Map.of("fr", "Réponse négative", "ar", "رد سلبي", "en",
+                    "Rejection")),
+            Map.entry(Messaging.APPLICATION_WITHDRAWN, Map.of("fr", "Retrait confirmé", "ar", "تأكيد سحب الطلب",
+                    "en", "Withdrawal confirmed")),
+            Map.entry(Messaging.INTERVIEW_PROPOSED, Map.of("fr", "Créneaux d'entretien proposés", "ar",
+                    "مواعيد مقترحة للمقابلة", "en", "Interview slots proposed")),
+            Map.entry(Messaging.INTERVIEW_CONFIRMED, Map.of("fr", "Entretien confirmé", "ar", "تأكيد المقابلة",
+                    "en", "Interview confirmed")),
+            Map.entry(Messaging.INTERVIEW_REMINDER, Map.of("fr", "Rappel d'entretien", "ar", "تذكير بالمقابلة",
+                    "en", "Interview reminder")),
+            Map.entry(Messaging.INTERVIEW_CANCELLED, Map.of("fr", "Entretien annulé", "ar", "إلغاء المقابلة",
+                    "en", "Interview cancelled")));
 
     private static final Map<String, Template> CACHE = new ConcurrentHashMap<>();
 
@@ -38,7 +54,7 @@ final class DefaultTemplates {
     }
 
     static Optional<Template> find(String key, String locale) {
-        if (!KEYS.contains(key)) {
+        if (!KEYS.contains(key) && !STAFF_KEYS.contains(key)) {
             return Optional.empty();
         }
         String language = LOCALES.contains(locale) ? locale : "fr";
@@ -49,7 +65,8 @@ final class DefaultTemplates {
         try (var in = new ClassPathResource("messaging/" + path + ".txt").getInputStream()) {
             String text = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
             int separator = text.indexOf("\n\n");
-            return new Template(NAMES.get(key).get(language), text.substring(0, separator).strip(),
+            return new Template(NAMES.getOrDefault(key, Map.of()).getOrDefault(language, key),
+                    text.substring(0, separator).strip(),
                     text.substring(separator + 2).strip());
         } catch (IOException e) {
             throw new UncheckedIOException(e);

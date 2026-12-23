@@ -1,0 +1,5 @@
+Entretien annulé : {{candidate.firstName}} {{candidate.lastName}}
+
+L'entretien avec {{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}){{#interview.date}} prévu le {{interview.date}}{{/interview.date}} est annulé.
+
+Fiche du candidat : {{recruiterUrl}}

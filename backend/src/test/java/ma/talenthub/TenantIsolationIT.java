@@ -6,6 +6,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,6 +56,10 @@ class TenantIsolationIT extends IntegrationTest {
             "POST /api/v1/public/companies/{company}/offers/{offer}/applications",
             "POST /api/v1/public/companies/{company}/cv-preview",
             "GET /api/v1/public/tracking/{token}", "POST /api/v1/public/tracking/{token}/withdraw",
+            "GET /api/v1/public/tracking/{token}/interviews",
+            "POST /api/v1/public/tracking/{token}/interviews/{id}/choose",
+            "POST /api/v1/public/tracking/{token}/interviews/{id}/decline",
+            "GET /api/v1/public/tracking/{token}/interviews/{id}/calendar.ics",
             "GET /api/v1/public/files/{token}");
 
     /** Listes communes à toutes les entreprises, sans donnée de l'une d'elles. */
@@ -68,9 +76,14 @@ class TenantIsolationIT extends IntegrationTest {
         }
     }
 
-    /** La candidature de B que A va viser. */
-    private record Victim(String application, String stage, String document, String email) {
+    /** La candidature de B que A va viser, avec son entretien. */
+    private record Victim(String application, String stage, String document, String email, String interview,
+            String slot) {
     }
+
+    private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
+            .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+            .atTime(10, 0).atZone(ZoneId.of("Africa/Casablanca")).toInstant().toString();
 
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -84,7 +97,7 @@ class TenantIsolationIT extends IntegrationTest {
         String victimOffer = createOffer(b, "Offre Secrete");
         Victim victim = applicationOf(b);
         List<String> secrets = List.of(b.companyId().toString(), b.adminId().toString(), b.email(), victimOffer,
-                victim.application(), victim.email(), "Secrete");
+                victim.application(), victim.email(), victim.interview(), "Secrete");
 
         Map<String, Attack> attacks = attacksAgainst(b, victimTemplate, victimOffer, victim);
         Set<String> declared = new TreeSet<>(attacks.keySet());
@@ -137,6 +150,9 @@ class TenantIsolationIT extends IntegrationTest {
         var application = send(b, request(HttpMethod.GET, "/api/v1/applications/" + victim.application()), null, 200);
         assertThat(application.path("status").asString()).isEqualTo("ACTIVE");
         assertThat(application.path("stageId").asString()).isEqualTo(victim.stage());
+        var interview = send(b, request(HttpMethod.GET, "/api/v1/interviews/" + victim.interview()), null, 200);
+        assertThat(interview.path("status").asString()).isEqualTo("PROPOSED");
+        assertThat(interview.path("slots")).hasSize(1);
     }
 
     private Victim applicationOf(Tenant tenant) throws Exception {
@@ -149,8 +165,12 @@ class TenantIsolationIT extends IntegrationTest {
                 .path("applications").path(0);
         var detail = send(tenant, request(HttpMethod.GET, "/api/v1/applications/" + card.path("id").asString()),
                 null, 200);
+        var interview = send(tenant, request(HttpMethod.POST,
+                "/api/v1/applications/" + card.path("id").asString() + "/interviews"),
+                interviewRequest(tenant.adminId().toString()), 201);
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
-                detail.path("cvDocumentId").asString(), email);
+                detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
+                interview.path("slots").path(0).path("id").asString());
     }
 
     @Test
@@ -184,6 +204,12 @@ class TenantIsolationIT extends IntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return read(response).path("id").asString();
+    }
+
+    private static String interviewRequest(String interviewer) {
+        return """
+                {"participants":[{"userId":"%s","mandatory":true}],"mode":"PHONE","durationMinutes":60,
+                 "note":"Secrete","slots":["%s"]}""".formatted(interviewer, SLOT);
     }
 
     private static String offerJson(String title, String managerId) {
@@ -285,6 +311,39 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack("/api/v1/offers/" + victimOffer + "/pipeline", pipeline, 404));
         attacks.put("GET /api/v1/pipeline-template", new Attack("/api/v1/pipeline-template", null, 200));
         attacks.put("PUT /api/v1/pipeline-template", new Attack("/api/v1/pipeline-template", pipeline, 200));
+
+        attacks.put("GET /api/v1/me/agenda", new Attack("/api/v1/me/agenda", null, 200));
+        attacks.put("PUT /api/v1/me/agenda/hours", new Attack("/api/v1/me/agenda/hours", """
+                {"timeZone":"Africa/Casablanca","days":["MONDAY"],"start":"09:00","end":"18:00"}""", 200));
+        // L'agenda relié est toujours le sien ; l'adresse visée ici ne répond pas.
+        attacks.put("POST /api/v1/me/agenda/discover", new Attack("/api/v1/me/agenda/discover", """
+                {"address":"http://127.0.0.1:1/","username":"x","password":"y"}""", 400));
+        attacks.put("PUT /api/v1/me/agenda/calendar", new Attack("/api/v1/me/agenda/calendar", """
+                {"url":"http://127.0.0.1:1/x/","username":"x","password":"y"}""", 400));
+        attacks.put("DELETE /api/v1/me/agenda/calendar", new Attack("/api/v1/me/agenda/calendar", null, 204));
+        attacks.put("GET /api/v1/interviewers", new Attack("/api/v1/interviewers", null, 200));
+
+        attacks.put("GET /api/v1/applications/{applicationId}/interviews",
+                new Attack(application + "/interviews", null, 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/interviews/suggestions",
+                new Attack(application + "/interviews/suggestions", """
+                        {"participants":[{"userId":"%s","mandatory":true}],"durationMinutes":60}"""
+                        .formatted(victim.adminId()), 404));
+        attacks.put("POST /api/v1/applications/{applicationId}/interviews",
+                new Attack(application + "/interviews", interviewRequest(victim.adminId().toString()), 404));
+        attacks.put("GET /api/v1/interviews", new Attack("/api/v1/interviews", null, 200));
+        String interview = "/api/v1/interviews/" + candidature.interview();
+        attacks.put("GET /api/v1/interviews/{id}", new Attack(interview, null, 404));
+        attacks.put("POST /api/v1/interviews/{id}/slots",
+                new Attack(interview + "/slots", "{\"slots\":[\"%s\"]}".formatted(SLOT), 404));
+        attacks.put("POST /api/v1/interviews/{id}/slots/{slotId}/confirm",
+                new Attack(interview + "/slots/" + candidature.slot() + "/confirm", null, 404));
+        attacks.put("POST /api/v1/interviews/{id}/cancel",
+                new Attack(interview + "/cancel", "{\"notifyCandidate\":true}", 404));
+        attacks.put("POST /api/v1/interviews/{id}/accept-change",
+                new Attack(interview + "/accept-change", "{\"userId\":\"%s\"}".formatted(victim.adminId()), 404));
+        attacks.put("POST /api/v1/interviews/{id}/keep", new Attack(interview + "/keep", null, 404));
+        attacks.put("POST /api/v1/interviews/{id}/sync", new Attack(interview + "/sync", null, 404));
         return attacks;
     }
 

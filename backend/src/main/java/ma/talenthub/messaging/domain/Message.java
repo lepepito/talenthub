@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.util.UUID;
 import ma.talenthub.messaging.MessageStatus;
 import ma.talenthub.messaging.MessageView;
+import ma.talenthub.messaging.Messaging;
 import ma.talenthub.shared.persistence.TenantOwnedEntity;
 
 @Entity
@@ -22,6 +23,9 @@ public class Message extends TenantOwnedEntity {
     private String locale;
     private String subject;
     private String body;
+    /** Invitation iCalendar jointe, ou {@code null}. */
+    private String calendar;
+    private String calendarMethod;
     @Enumerated(EnumType.STRING)
     private MessageStatus status;
     private String error;
@@ -43,6 +47,19 @@ public class Message extends TenantOwnedEntity {
         this.body = body;
         this.sentBy = sentBy;
         this.status = MessageStatus.QUEUED;
+    }
+
+    void attach(Messaging.Invitation invitation) {
+        this.calendar = invitation.ics();
+        this.calendarMethod = invitation.method();
+    }
+
+    String calendar() {
+        return calendar;
+    }
+
+    String calendarMethod() {
+        return calendarMethod;
     }
 
     void markSent(Instant at) {

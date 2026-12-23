@@ -1,6 +1,7 @@
 package ma.talenthub.applications;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import ma.talenthub.shared.security.CurrentUser;
@@ -20,4 +21,10 @@ public interface Applications {
 
     /** Score calculé par le classement et critères éliminatoires qu'il juge non remplis. */
     void applyScore(UUID applicationId, Integer score, List<UnmetCriterion> unmet);
+
+    /** Adresse de la page de suivi personnelle du candidat. */
+    String trackingUrl(UUID applicationId);
+
+    /** Ajoute une ligne au fil d'activité de la candidature ; {@code actorId} nul : le candidat ou le système. */
+    void recordActivity(UUID applicationId, Activity activity, UUID actorId, Map<String, String> details);
 }

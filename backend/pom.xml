@@ -23,6 +23,7 @@
         <bucket4j.version>8.23.0</bucket4j.version>
         <awssdk.version>2.61.5</awssdk.version>
         <tika.version>4.3.0</tika.version>
+        <ical4j.version>4.5.1</ical4j.version>
         <!-- La mesure de pertinence (500 CV) est à part : mvn verify -Ppertinence -->
         <it.groups></it.groups>
         <it.excludedGroups>pertinence</it.excludedGroups>
@@ -76,6 +77,8 @@
         <dependency><groupId>com.bucket4j</groupId><artifactId>bucket4j_jdk17-lettuce</artifactId><version>${bucket4j.version}</version></dependency>
 
         <!-- Texte des CV (PDF, DOCX) ; la reconnaissance optique passe par la commande tesseract. -->
+        <!-- Agendas : lecture des événements et de leurs répétitions (RFC 5545). -->
+        <dependency><groupId>org.mnode.ical4j</groupId><artifactId>ical4j</artifactId><version>${ical4j.version}</version></dependency>
         <dependency><groupId>org.apache.tika</groupId><artifactId>tika-core</artifactId><version>${tika.version}</version></dependency>
         <dependency><groupId>org.apache.tika</groupId><artifactId>tika-parser-pdf-module</artifactId><version>${tika.version}</version></dependency>
         <dependency><groupId>org.apache.tika</groupId><artifactId>tika-parser-microsoft-module</artifactId><version>${tika.version}</version></dependency>

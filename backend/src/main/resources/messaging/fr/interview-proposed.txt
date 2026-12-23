@@ -1,0 +1,14 @@
+Choisissez votre créneau d'entretien : {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+Nous aimerions vous rencontrer pour le poste « {{offer.title}} ». Il s'agit d'un entretien {{interview.mode}}, d'une durée de {{interview.duration}}.
+
+Créneaux proposés :
+{{interview.slots}}
+
+{{#interview.note}}{{interview.note}}
+
+{{/interview.note}}Choisissez celui qui vous convient ici : {{trackingUrl}}
+
+{{sender.name}}

@@ -15,6 +15,7 @@ import ma.talenthub.identity.UserView;
 import ma.talenthub.messaging.MessageStatus;
 import ma.talenthub.shared.jobs.JobHandler;
 import ma.talenthub.shared.tenant.TenantContext;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
@@ -28,7 +29,7 @@ import tools.jackson.databind.JsonNode;
 class EmailDeliveryHandler implements JobHandler {
 
     private record Outgoing(String to, String toName, String locale, String subject, String body, String companyName,
-            String brandColor, String replyTo, String replyToName) {
+            String brandColor, String replyTo, String replyToName, String calendar, String calendarMethod) {
     }
 
     private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"']+");
@@ -85,7 +86,7 @@ class EmailDeliveryHandler implements JobHandler {
                 : users.byIds(List.of(message.sentBy())).get(message.sentBy());
         return new Outgoing(message.toEmail(), message.toName(), message.locale(), message.subject(), message.body(),
                 company.name(), company.brandColor(), sender == null ? null : sender.email(),
-                sender == null ? null : sender.fullName());
+                sender == null ? null : sender.fullName(), message.calendar(), message.calendarMethod());
     }
 
     private void send(Outgoing outgoing) throws MessagingException, UnsupportedEncodingException {
@@ -100,6 +101,11 @@ class EmailDeliveryHandler implements JobHandler {
         }
         helper.setSubject(outgoing.subject());
         helper.setText(outgoing.body(), html(outgoing));
+        if (outgoing.calendar() != null) {
+            helper.addAttachment("entretien.ics",
+                    new ByteArrayResource(outgoing.calendar().getBytes(StandardCharsets.UTF_8)),
+                    "text/calendar; charset=UTF-8; method=" + outgoing.calendarMethod());
+        }
         mailSender.send(mime);
     }
 

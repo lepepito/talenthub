@@ -51,14 +51,19 @@ public class MessagingService implements Messaging {
 
     @Override
     public UUID sendTemplate(String templateKey, Envelope envelope) {
+        return sendTemplate(templateKey, envelope, null);
+    }
+
+    @Override
+    public UUID sendTemplate(String templateKey, Envelope envelope, Invitation invitation) {
         DefaultTemplates.Template content = resolve(templateKey, envelope.locale());
-        return queue(templateKey, content.subject(), content.body(), envelope);
+        return queue(templateKey, content.subject(), content.body(), envelope, invitation);
     }
 
     @Override
     public UUID send(String subject, String body, Envelope envelope) {
         checkVariables(subject, body);
-        return queue(null, subject, body, envelope);
+        return queue(null, subject, body, envelope, null);
     }
 
     @Override
@@ -132,13 +137,20 @@ public class MessagingService implements Messaging {
     public Preview preview(String subject, String body) {
         List<String> unknown = TemplateRenderer.unknownVariables(subject + "\n" + body);
         CompanyView company = companies.get(TenantContext.require());
-        Map<String, String> sample = Map.of("candidate.firstName", "Salma", "candidate.lastName", "Bennani",
-                "offer.title", "Développeur Java", "company.name", company.name(), "stage.name", "Entretien",
-                "trackingUrl", "https://carrieres.exemple.ma/suivi/…", "sender.name", "Recrutement");
+        Map<String, String> sample = Map.ofEntries(Map.entry("candidate.firstName", "Salma"),
+                Map.entry("candidate.lastName", "Bennani"), Map.entry("offer.title", "Développeur Java"),
+                Map.entry("company.name", company.name()), Map.entry("stage.name", "Entretien"),
+                Map.entry("trackingUrl", "https://carrieres.exemple.ma/suivi/…"),
+                Map.entry("sender.name", "Recrutement"),
+                Map.entry("interview.date", "mardi 29 décembre 2026 à 10:00"),
+                Map.entry("interview.duration", "45 min"), Map.entry("interview.mode", "en visioconférence"),
+                Map.entry("interview.place", "https://meet.jit.si/…"),
+                Map.entry("interview.slots", "• mardi 29 décembre à 10:00\n• mercredi 30 décembre à 15:00"),
+                Map.entry("interview.note", "Prévoyez une pièce d'identité."));
         return new Preview(TemplateRenderer.render(subject, sample), TemplateRenderer.render(body, sample), unknown);
     }
 
-    private UUID queue(String templateKey, String subject, String body, Envelope envelope) {
+    private UUID queue(String templateKey, String subject, String body, Envelope envelope, Invitation invitation) {
         Map<String, String> values = new HashMap<>(envelope.variables());
         values.put("company.name", companies.get(TenantContext.require()).name());
         if (envelope.sentBy() != null) {
@@ -149,10 +161,14 @@ public class MessagingService implements Messaging {
         }
         // L'objet tient sur une ligne : pas d'injection d'en-têtes par une variable.
         String renderedSubject = TemplateRenderer.render(subject, values).replaceAll("[\\r\\n]+", " ").strip();
-        Message message = messages.save(new Message(envelope.applicationId(), envelope.candidateId(), templateKey,
+        Message message = new Message(envelope.applicationId(), envelope.candidateId(), templateKey,
                 envelope.email(), envelope.name(), envelope.locale(),
                 renderedSubject.length() > 250 ? renderedSubject.substring(0, 250) : renderedSubject,
-                TemplateRenderer.render(body, values), envelope.sentBy()));
+                TemplateRenderer.render(body, values).replaceAll("\n{3,}", "\n\n"), envelope.sentBy());
+        if (invitation != null) {
+            message.attach(invitation);
+        }
+        messages.save(message);
         jobs.enqueue(SEND_JOB, Map.of("messageId", message.getId().toString()));
         return message.getId();
     }

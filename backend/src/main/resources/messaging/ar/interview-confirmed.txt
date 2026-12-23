@@ -1,0 +1,13 @@
+تأكيد المقابلة: {{interview.date}}
+
+مرحبا {{candidate.firstName}}،
+
+تم تأكيد مقابلتك لمنصب « {{offer.title}} ».
+
+الموعد: {{interview.date}} ({{interview.duration}})
+الصيغة: {{interview.mode}}
+{{#interview.place}}المكان: {{interview.place}}
+{{/interview.place}}
+الدعوة المرفقة تضيف الموعد إلى مفكرتك. تعذر عليك الحضور؟ أخبرنا من هنا: {{trackingUrl}}
+
+{{sender.name}}

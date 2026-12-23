@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import ma.talenthub.applications.ApplicationSource;
 import ma.talenthub.applications.ApplicationStatus;
+import ma.talenthub.applications.ApplicationsMerged;
 import ma.talenthub.candidates.CandidateView;
 import ma.talenthub.candidates.Candidates;
 import ma.talenthub.candidates.DuplicateReason;
@@ -21,6 +22,7 @@ import ma.talenthub.offers.OfferView;
 import ma.talenthub.shared.audit.AuditTrail;
 import ma.talenthub.shared.security.CurrentUser;
 import ma.talenthub.shared.web.ApiException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,10 +50,11 @@ public class DuplicateService {
     private final OfferCatalog offers;
     private final AuditTrail audit;
     private final Clock clock;
+    private final ApplicationEventPublisher publisher;
 
     DuplicateService(JobApplicationRepository applications, ApplicationEventRepository events, StageRepository stages,
             Candidates candidates, Consents consents, Messaging messaging, OfferCatalog offers, AuditTrail audit,
-            Clock clock) {
+            Clock clock, ApplicationEventPublisher publisher) {
         this.applications = applications;
         this.events = events;
         this.stages = stages;
@@ -61,6 +64,7 @@ public class DuplicateService {
         this.offers = offers;
         this.audit = audit;
         this.clock = clock;
+        this.publisher = publisher;
     }
 
     @Transactional(readOnly = true)
@@ -132,6 +136,7 @@ public class DuplicateService {
                         "applicationId", loser.getId().toString())));
         events.save(new ApplicationEvent(loser.getId(), ApplicationEvent.Type.MERGED_INTO, user.userId(),
                 Map.of("applicationId", winner.getId().toString())));
+        publisher.publishEvent(new ApplicationsMerged(winner.getId(), loser.getId()));
     }
 
     private JobApplication require(UUID id) {

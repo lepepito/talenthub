@@ -1,0 +1,10 @@
+Rappel : votre entretien {{interview.date}}
+
+Bonjour {{candidate.firstName}},
+
+Nous vous attendons {{interview.date}} pour le poste « {{offer.title}} » (entretien {{interview.mode}}, {{interview.duration}}).
+{{#interview.place}}{{interview.place}}
+{{/interview.place}}
+Un empêchement ? Signalez-le ici : {{trackingUrl}}
+
+{{sender.name}}

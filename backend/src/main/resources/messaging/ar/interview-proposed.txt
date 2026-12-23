@@ -1,0 +1,14 @@
+اختر موعد مقابلتك: {{offer.title}}
+
+مرحبا {{candidate.firstName}}،
+
+نود لقاءك بخصوص منصب « {{offer.title}} ». المقابلة {{interview.mode}} ومدتها {{interview.duration}}.
+
+المواعيد المقترحة:
+{{interview.slots}}
+
+{{#interview.note}}{{interview.note}}
+
+{{/interview.note}}اختر الموعد الذي يناسبك من هنا: {{trackingUrl}}
+
+{{sender.name}}

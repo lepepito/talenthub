@@ -1,0 +1,13 @@
+Entretien confirmé : {{interview.date}}
+
+Bonjour {{candidate.firstName}},
+
+Votre entretien pour le poste « {{offer.title}} » est confirmé.
+
+Quand : {{interview.date}} ({{interview.duration}})
+Format : entretien {{interview.mode}}
+{{#interview.place}}Lieu : {{interview.place}}
+{{/interview.place}}
+L'invitation jointe ajoute le rendez-vous à votre agenda. Un empêchement ? Signalez-le ici : {{trackingUrl}}
+
+{{sender.name}}

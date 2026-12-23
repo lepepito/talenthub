@@ -1,0 +1,6 @@
+Entretien à vérifier : {{candidate.firstName}} {{candidate.lastName}}
+
+{{interview.reason}}
+
+{{#interview.date}}Horaire prévu : {{interview.date}}.
+{{/interview.date}}Fiche du candidat : {{recruiterUrl}}

@@ -1,0 +1,14 @@
+# Serveur d'agendas CalDAV de démonstration : Radicale, un serveur libre et standard.
+# Comptes de démonstration dans « users », à ne jamais exposer sur Internet.
+[server]
+hosts = 0.0.0.0:5232
+
+[auth]
+type = htpasswd
+htpasswd_filename = /config/users
+htpasswd_encryption = plain
+
+[storage]
+filesystem_folder = /data/collections
+# Chaque compte trouve un agenda prêt à sa première connexion.
+predefined_collections = {"travail": {"D:displayname": "Travail", "tag": "VCALENDAR", "C:supported-calendar-component-set": "VEVENT"}}

@@ -1,0 +1,13 @@
+Interview confirmed: {{interview.date}}
+
+Hello {{candidate.firstName}},
+
+Your interview for the “{{offer.title}}” position is confirmed.
+
+When: {{interview.date}} ({{interview.duration}})
+Format: {{interview.mode}}
+{{#interview.place}}Where: {{interview.place}}
+{{/interview.place}}
+The attached invitation adds the meeting to your calendar. Something came up? Tell us here: {{trackingUrl}}
+
+{{sender.name}}

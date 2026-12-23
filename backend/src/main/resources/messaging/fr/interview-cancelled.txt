@@ -1,0 +1,9 @@
+Entretien annulé : {{offer.title}}
+
+Bonjour {{candidate.firstName}},
+
+L'entretien{{#interview.date}} prévu {{interview.date}}{{/interview.date}} pour le poste « {{offer.title}} » est annulé. Nous revenons vers vous très vite.
+
+Suivi de votre candidature : {{trackingUrl}}
+
+{{sender.name}}

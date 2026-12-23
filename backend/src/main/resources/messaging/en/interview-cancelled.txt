@@ -1,0 +1,9 @@
+Interview cancelled: {{offer.title}}
+
+Hello {{candidate.firstName}},
+
+The interview{{#interview.date}} planned on {{interview.date}}{{/interview.date}} for the “{{offer.title}}” position is cancelled. We will get back to you shortly.
+
+Follow your application: {{trackingUrl}}
+
+{{sender.name}}

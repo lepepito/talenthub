@@ -1,0 +1,6 @@
+Interview to check: {{candidate.firstName}} {{candidate.lastName}}
+
+{{interview.reason}}
+
+{{#interview.date}}Planned time: {{interview.date}}.
+{{/interview.date}}Candidate profile: {{recruiterUrl}}

@@ -1,0 +1,6 @@
+تأكيد مقابلة: {{candidate.firstName}} {{candidate.lastName}}، {{interview.date}}
+
+{{candidate.firstName}} {{candidate.lastName}} ({{offer.title}}): مقابلة {{interview.mode}} يوم {{interview.date}}، {{interview.duration}}.
+{{#interview.place}}{{interview.place}}
+{{/interview.place}}
+ملف المترشح: {{recruiterUrl}}

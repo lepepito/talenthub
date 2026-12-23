@@ -29,7 +29,13 @@ public class ApplicationEvent extends TenantOwnedEntity {
         /** Sur la candidature gardée : une autre, arrivée par un autre canal, l'a rejointe. */
         DUPLICATE_MERGED,
         /** Sur la candidature fermée par la fusion. */
-        MERGED_INTO
+        MERGED_INTO,
+        INTERVIEW_PROPOSED,
+        INTERVIEW_CONFIRMED,
+        INTERVIEW_CHANGED,
+        INTERVIEW_CANCELLED,
+        /** Le candidat ne peut venir à aucun des créneaux, ou plus au créneau choisi. */
+        INTERVIEW_DECLINED
     }
 
     private UUID applicationId;

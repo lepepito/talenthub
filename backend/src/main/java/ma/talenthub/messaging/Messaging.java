@@ -13,12 +13,22 @@ public interface Messaging {
     String STAGE_ADVANCED = "stage-advanced";
     String APPLICATION_REJECTED = "application-rejected";
     String APPLICATION_WITHDRAWN = "application-withdrawn";
+    String INTERVIEW_PROPOSED = "interview-proposed";
+    String INTERVIEW_CONFIRMED = "interview-confirmed";
+    String INTERVIEW_REMINDER = "interview-reminder";
+    String INTERVIEW_CANCELLED = "interview-cancelled";
+
+    /** Messages à l'équipe : fournis par la plateforme, non listés dans les modèles modifiables. */
+    String STAFF_INTERVIEW_CONFIRMED = "staff-interview-confirmed";
+    String STAFF_INTERVIEW_CANCELLED = "staff-interview-cancelled";
+    String STAFF_INTERVIEW_ATTENTION = "staff-interview-attention";
 
     /**
      * Destinataire et valeurs des variables d'un message.
      *
      * @param variables clés parmi {@code candidate.firstName}, {@code candidate.lastName}, {@code offer.title},
-     *                  {@code stage.name}, {@code trackingUrl} ; l'entreprise et l'expéditeur sont ajoutés
+     *                  {@code stage.name}, {@code trackingUrl} et les variables d'entretien ; l'entreprise et
+     *                  l'expéditeur sont ajoutés
      */
     record Envelope(String email, String name, String locale, UUID applicationId, UUID candidateId,
             Map<String, String> variables, UUID sentBy) {
@@ -26,6 +36,12 @@ public interface Messaging {
 
     /** Met en file un message construit à partir d'un modèle ; il est envoyé par le worker. */
     UUID sendTemplate(String templateKey, Envelope envelope);
+
+    /** Invitation d'agenda jointe au message : {@code method} PUBLISH ou CANCEL (iTIP). */
+    record Invitation(String method, String ics) {
+    }
+
+    UUID sendTemplate(String templateKey, Envelope envelope, Invitation invitation);
 
     /** Met en file un message rédigé par le recruteur (les variables restent disponibles). */
     UUID send(String subject, String body, Envelope envelope);

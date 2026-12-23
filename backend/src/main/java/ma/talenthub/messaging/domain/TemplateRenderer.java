@@ -19,12 +19,16 @@ import ma.talenthub.shared.web.ApiException;
 final class TemplateRenderer {
 
     static final Set<String> VARIABLES = Set.of("candidate.firstName", "candidate.lastName", "offer.title",
-            "company.name", "stage.name", "trackingUrl", "sender.name");
+            "company.name", "stage.name", "trackingUrl", "sender.name", "interview.date", "interview.duration",
+            "interview.mode", "interview.place", "interview.slots", "interview.note", "interview.reason",
+            "recruiterUrl");
 
     /** Ne lit que des dictionnaires : aucune méthode d'un objet Java ne peut être appelée. */
     private static final Mustache.Compiler COMPILER = Mustache.compiler()
             .escapeHTML(false)
             .defaultValue("")
+            // « {{#interview.place}}…{{/interview.place}} » : le passage disparaît si la valeur est vide.
+            .emptyStringIsFalse(true)
             .withCollector(new DefaultCollector() {
                 @Override
                 public Mustache.VariableFetcher createFetcher(Object context, String name) {
