@@ -25,6 +25,18 @@ refuse les exécutables et le fichier de test EICAR.
 Pour découvrir la plateforme avec des données déjà en place (deux entreprises, onze offres, 56 CV
 classés), chargez le [jeu de démonstration](data/demo/README.md) : `node data/demo/charger.mjs`.
 
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Vue d'ensemble, modules, isolation, file de tâches, sécurité, choix et limites |
+| [Score](docs/score.md) | Comment le classement est calculé, et sa pertinence mesurée |
+| [Exploitation](docs/exploitation.md) | Environnements, déploiement, sauvegardes, surveillance, dimensionnement |
+| [Tests de charge](load/README.md) | Recherche sur 5 millions de candidatures, pointe de 3 000 candidatures par minute |
+| [Conservation des données](docs/conservation.md) | Durées, purge, export et droits des candidats |
+
+Les fonctionnalités sont détaillées plus bas, chacune avec son document.
+
 ## Entretiens et agendas
 
 Chaque intervenant relie son agenda dans « Mon agenda ». TalentHub y lit ses disponibilités, y
@@ -165,6 +177,16 @@ publique, chronomètre, puis compare le classement à des étiquettes posées se
 recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV d'exemple sont dans
 [`docs/pertinence/`](docs/pertinence/rapport.md).
 
+### Charge
+
+Objectifs de performance du cahier des charges vérifiés avec Gatling : [load/README.md](load/README.md).
+
+## Intégration et déploiement
+
+À chaque envoi, GitHub Actions vérifie le code, joue les tests, construit les images et essaie la
+configuration des serveurs ; une réussite sur `main` déploie la recette, la production se déclenche à la
+main. Mise en place des serveurs : [docs/exploitation.md](docs/exploitation.md).
+
 ## Organisation
 
 | Dossier | Contenu |
@@ -174,7 +196,9 @@ recruteur indépendante du score. Le dernier rapport, les étiquettes et des CV 
 | `frontend/apps/careers/` | Site carrière et suivi des candidatures, rendus côté serveur (SEO, téléphone) |
 | `e2e/` | Tests de bout en bout et d'accessibilité (Playwright, axe) |
 | `data/demo/` | Jeu de démonstration (offres, CV variés, candidatures) et son chargeur |
-| `docs/` | Abonnements, conservation, diffusion, doublons, embauche, équité, évaluations, partage avec les clients, recherche, tableaux de bord, pertinence |
+| `load/` | Tests de charge (Gatling) et générateur de 5 millions de candidatures fictives |
+| `deploy/` | Recette et production : surcouche Docker Compose, proxy HTTPS, script de déploiement |
+| `docs/` | Architecture, score, exploitation et un document par fonctionnalité |
 | `infra/` | Initialisation de la base de données, serveur d'agendas de démonstration |
 
 ## Isolation entre entreprises
