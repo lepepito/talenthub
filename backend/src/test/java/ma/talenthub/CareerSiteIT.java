@@ -18,18 +18,24 @@ class CareerSiteIT extends IntegrationTest {
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 0};
 
     @Test
-    void theCompanyChoosesItsLanguagesTextAndLogo() throws Exception {
+    void theCompanyChoosesItsThemeDomainLanguagesTextAndLogo() throws Exception {
         Tenant company = registerCompany("Vitrine");
+        String domain = "emploi." + company.slug() + ".ma";
         String settings = """
                 {"name":"Vitrine","defaultLocale":"fr","timezone":"Africa/Casablanca","brandColor":"#7A1F5C",
-                 "careerIntro":"Bienvenue","retentionMonths":24,"careerLocales":["fr","ar"],
-                 "careerTranslations":{"ar":"مرحبا","en":""}}""";
+                 "careerDomain":"%s","careerIntro":"Bienvenue","retentionMonths":24,"careerLocales":["fr","ar"],
+                 "careerTranslations":{"ar":"مرحبا","en":""}}""".formatted(domain);
         send(company, put("/api/v1/company"), settings, 200);
         send(company, put("/api/v1/company"), settings.replace("[\"fr\",\"ar\"]", "[\"ar\"]"), 400);
 
         String site = "/api/v1/public/companies/" + company.slug();
         JsonNode french = send(null, get(site), null, 200);
         assertThat(french.path("intro").asString()).isEqualTo("Bienvenue");
+        assertThat(french.path("brandColor").asString()).isEqualTo("#7A1F5C");
+        // Le domaine propre mène à la même entreprise ; le proxy n'obtient un certificat que pour lui.
+        String byDomain = "/api/v1/public/companies/by-domain?domain=";
+        assertThat(send(null, get(byDomain + domain), null, 200).path("slug").asString()).isEqualTo(company.slug());
+        send(null, get(byDomain + "inconnu." + domain), null, 404);
         assertThat(french.path("locales").toString()).isEqualTo("[\"fr\",\"ar\"]");
         assertThat(french.path("logoUrl").isNull()).isTrue();
         assertThat(send(null, get(site + "?lang=ar"), null, 200).path("intro").asString()).isEqualTo("مرحبا");

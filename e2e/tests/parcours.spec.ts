@@ -47,6 +47,9 @@ test("d'une offre publiée à un candidat qui avance, vu des deux côtés", asyn
     await fitsScreen(candidate);
     await candidate.getByRole('link', { name: /Développeur Java/ }).click();
     await fitsScreen(candidate);
+    // Les données structurées que les moteurs de recherche lisent (A3).
+    const structured = await candidate.locator('script[type="application/ld+json"]').textContent();
+    expect(JSON.parse(structured ?? '{}')).toMatchObject({ '@type': 'JobPosting', title: 'Développeur Java' });
     // Le CV est lu dès qu'il est choisi, pour préremplir le formulaire.
     const read = candidate.waitForResponse((response) => response.url().includes('/lire-cv'));
     await candidate.locator('input[name=cv]').setInputFiles({

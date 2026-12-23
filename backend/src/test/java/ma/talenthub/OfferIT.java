@@ -58,6 +58,25 @@ class OfferIT extends IntegrationTest {
     }
 
     @Test
+    void aClosedOfferCanBeRepublishedUntilItIsArchived() throws Exception {
+        Tenant company = registerCompany("Offres Reprise");
+        JsonNode offer = publishedOffer(company, "Développeur Java");
+        String id = offer.path("id").asString();
+        String page = "/api/v1/public/companies/" + company.slug() + "/offers/" + offer.path("slug").asString();
+
+        mvc.perform(as(company, post("/api/v1/offers/{id}/close", id))).andExpect(status().isOk());
+        mvc.perform(get(page)).andExpect(status().isNotFound());
+        mvc.perform(as(company, post("/api/v1/offers/{id}/publish", id))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PUBLISHED"));
+        mvc.perform(get(page)).andExpect(status().isOk());
+
+        mvc.perform(as(company, post("/api/v1/offers/{id}/close", id))).andExpect(status().isOk());
+        mvc.perform(as(company, post("/api/v1/offers/{id}/archive", id))).andExpect(status().isOk());
+        mvc.perform(as(company, post("/api/v1/offers/{id}/publish", id))).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("offer.archived"));
+    }
+
+    @Test
     void anOutdatedVersionIsRefused() throws Exception {
         Tenant company = registerCompany("Offres Versions");
         Map<String, Object> content = Map.of("title", "Poste", "language", "fr", "workMode", "REMOTE",

@@ -26,6 +26,8 @@ import java.util.Map;
 import java.util.UUID;
 import ma.talenthub.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.MountableFile;
@@ -37,6 +39,9 @@ import tools.jackson.databind.JsonNode;
  * externe ».
  */
 class InterviewIT extends IntegrationTest {
+
+    @Autowired
+    private JdbcClient jdbc;
 
     private static final GenericContainer<?> CALDAV = new GenericContainer<>("tomsquest/docker-radicale:3.9.4.0")
             .withCopyFileToContainer(MountableFile.forHostPath("../infra/radicale/config"), "/config/config")
@@ -64,7 +69,8 @@ class InterviewIT extends IntegrationTest {
         Member admin = connect(new Member(company.adminId(), company, "yasmine", calendar("yasmine")));
         Member omar = connect(member(company, "Omar Tazi", "HIRING_MANAGER", "omar"));
         Member lina = connect(member(company, "Lina Chraibi", "RECRUITER", "lina"));
-        LocalDate monday = LocalDate.now(ZONE).with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        // Un lundi à deux jours au moins : la veille, où part le rappel, est encore à venir.
+        LocalDate monday = LocalDate.now(ZONE).plusDays(1).with(TemporalAdjusters.next(DayOfWeek.MONDAY));
         addEvent(omar, "reunion-" + UUID.randomUUID(), at(monday, 10, 0), at(monday, 12, 0));
 
         // La découverte retrouve l'agenda à partir de la seule adresse du serveur.
@@ -113,6 +119,14 @@ class InterviewIT extends IntegrationTest {
                 .andReturn().getResponse();
         assertThat(invitation.getContentAsString()).contains("BEGIN:VEVENT", "DTSTART:" + UTC.format(
                 at(monday, 14, 0)));
+
+        // La veille, un rappel : on avance son heure dans la file au lieu d'attendre.
+        assertThat(jdbc.sql("""
+                update background_job set run_after = now()
+                where type = 'interview.reminder' and payload->>'interviewId' = :id and status = 'PENDING'""")
+                .param("id", id)
+                .update()).isEqualTo(1);
+        message(candidate, "Rappel : votre entretien");
 
         // Omar déplace l'entretien dans son propre agenda : TalentHub le voit et ne change rien tout seul.
         move(omar, id, at(monday.plusDays(1), 14, 0));
