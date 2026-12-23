@@ -29,6 +29,7 @@ classés), chargez le [jeu de démonstration](data/demo/README.md) : `node data/
 
 | Document | Contenu |
 | --- | --- |
+| [Exigences](docs/exigences.md) | Chaque exigence du cahier des charges, sa réalisation et ses tests |
 | [Architecture](docs/architecture.md) | Vue d'ensemble, modules, isolation, file de tâches, sécurité, choix et limites |
 | [Score](docs/score.md) | Comment le classement est calculé, et sa pertinence mesurée |
 | [Exploitation](docs/exploitation.md) | Environnements, déploiement, sauvegardes, surveillance, dimensionnement |
