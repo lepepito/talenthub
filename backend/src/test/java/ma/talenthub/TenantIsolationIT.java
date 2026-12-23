@@ -114,7 +114,7 @@ class TenantIsolationIT extends IntegrationTest {
     /** La candidature de B que A va viser, avec son entretien. */
     private record Victim(String application, String stage, String document, String email, String interview,
             String slot, String candidate, String offer, String expense, String note, String attachment, String pool,
-            String reminder, String apiKey) {
+            String reminder, String apiKey, String draft, String approval) {
     }
 
     private static final String SLOT = LocalDate.now(ZoneId.of("Africa/Casablanca"))
@@ -206,6 +206,8 @@ class TenantIsolationIT extends IntegrationTest {
         assertThat(application.path("status").asString()).isEqualTo("ACTIVE");
         assertThat(application.path("stageId").asString()).isEqualTo(victim.stage());
         assertThat(application.path("candidate").path("anonymized").asBoolean()).isFalse();
+        var approval = send(b, request(HttpMethod.GET, "/api/v1/approvals/" + victim.approval()), null, 200);
+        assertThat(approval.path("approval").path("status").asString()).isEqualTo("PENDING");
         var interview = send(b, request(HttpMethod.GET, "/api/v1/interviews/" + victim.interview()), null, 200);
         assertThat(interview.path("status").asString()).isEqualTo("PROPOSED");
         assertThat(interview.path("slots")).hasSize(1);
@@ -270,11 +272,18 @@ class TenantIsolationIT extends IntegrationTest {
                 .path("id").asString();
         String apiKey = send(tenant, request(HttpMethod.POST, "/api/v1/api-keys"),
                 "{\"name\":\"Partenaire Secrete\",\"channel\":\"JOB_BOARD\"}", 201).path("key").path("id").asString();
+        // Circuit de validation et demande en cours sur un brouillon.
+        send(tenant, request(HttpMethod.PUT, "/api/v1/offer-approval-rules"),
+                "{\"steps\":[{\"name\":\"Validation Secrete\",\"approverId\":\"%s\"}]}"
+                        .formatted(tenant.adminId()), 200);
+        String draft = createOffer(tenant, "Brouillon Secrete");
+        String approval = send(tenant, request(HttpMethod.POST, "/api/v1/offers/" + draft + "/approval"),
+                "{\"note\":\"Demande Secrete\"}", 201).path("id").asString();
         return new Victim(card.path("id").asString(), card.path("stageId").asString(),
                 detail.path("cvDocumentId").asString(), email, interview.path("id").asString(),
                 interview.path("slots").path(0).path("id").asString(), candidate, offer.path("id").asString(), expense,
                 written.path("id").asString(), written.path("attachments").path(0).path("id").asString(), pool,
-                reminder, apiKey);
+                reminder, apiKey, draft, approval);
     }
 
     /** Une grille et un avis, dont les textes ne doivent jamais sortir de l'entreprise. */
@@ -557,6 +566,18 @@ class TenantIsolationIT extends IntegrationTest {
                 new Attack("/api/v1/reminders/" + candidature.reminder() + "/done", null, 404));
         attacks.put("DELETE /api/v1/reminders/{reminderId}",
                 new Attack("/api/v1/reminders/" + candidature.reminder(), null, 404));
+        String approvalOffer = "/api/v1/offers/" + candidature.draft() + "/approval";
+        attacks.put("GET /api/v1/offer-approval-rules", new Attack("/api/v1/offer-approval-rules", null, 200));
+        attacks.put("PUT /api/v1/offer-approval-rules", new Attack("/api/v1/offer-approval-rules",
+                "{\"steps\":[{\"name\":\"Intrus\",\"approverId\":\"%s\"}]}".formatted(victim.adminId()), 400));
+        attacks.put("GET /api/v1/offers/{id}/approval", new Attack(approvalOffer, null, 404));
+        attacks.put("POST /api/v1/offers/{id}/approval", new Attack(approvalOffer, "{}", 404));
+        attacks.put("DELETE /api/v1/offers/{id}/approval", new Attack(approvalOffer, null, 404));
+        attacks.put("GET /api/v1/approvals", new Attack("/api/v1/approvals", null, 200));
+        attacks.put("GET /api/v1/approvals/{id}", new Attack("/api/v1/approvals/" + candidature.approval(), null, 404));
+        attacks.put("POST /api/v1/approvals/{id}/decision", new Attack(
+                "/api/v1/approvals/" + candidature.approval() + "/decision", "{\"approve\":true}", 404));
+
         attacks.put("GET /api/v1/api-keys", new Attack("/api/v1/api-keys", null, 200));
         attacks.put("POST /api/v1/api-keys",
                 new Attack("/api/v1/api-keys", "{\"name\":\"Intrus\",\"channel\":\"AGENCY\"}", 201));

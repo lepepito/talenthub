@@ -30,6 +30,7 @@ import ma.talenthub.offers.ScreeningQuestion;
 import ma.talenthub.offers.Skill;
 import ma.talenthub.offers.Translation;
 import ma.talenthub.offers.EducationLevel;
+import ma.talenthub.offers.WorkMode;
 import ma.talenthub.shared.Ids;
 import ma.talenthub.shared.Slugs;
 import ma.talenthub.shared.audit.AuditTrail;
@@ -55,16 +56,18 @@ public class OfferService implements OfferCatalog {
     private final AuditTrail audit;
     private final ApplicationEventPublisher events;
     private final Quotas quotas;
+    private final ApprovalService approvals;
     private final Clock clock;
 
     OfferService(OfferRepository offers, CompanyDirectory companies, UserDirectory users, AuditTrail audit,
-            ApplicationEventPublisher events, Quotas quotas, Clock clock) {
+            ApplicationEventPublisher events, Quotas quotas, ApprovalService approvals, Clock clock) {
         this.offers = offers;
         this.companies = companies;
         this.users = users;
         this.audit = audit;
         this.events = events;
         this.quotas = quotas;
+        this.approvals = approvals;
         this.clock = clock;
     }
 
@@ -140,6 +143,7 @@ public class OfferService implements OfferCatalog {
         if (offer.getStatus() == OfferStatus.PUBLISHED) {
             requirePublishable(offer.toView());
         }
+        approvals.offerEdited(before, offer.toView());
         offers.flush();
         audit.record("offer.updated", "offer", id);
         if (criteriaDiffer(before, offer.toView())) {
@@ -165,11 +169,34 @@ public class OfferService implements OfferCatalog {
             throw ApiException.conflict("offer.archived", "Une offre archivée n'est plus modifiable");
         }
         requirePublishable(offer.toView());
+        approvals.requireApproval(offer.toView());
         quotas.requireRoom(Metric.OFFERS);
         offer.publish(clock.instant());
         offers.flush();
         audit.record("offer.published", "offer", id);
         return offer.toView();
+    }
+
+    @Transactional(readOnly = true)
+    public Approvals.OfferState approvalState(UUID id, CurrentUser user) {
+        return approvals.state(view(id, user), user);
+    }
+
+    /** Demande la validation d'une offre complète, avant de pouvoir la publier (A2). */
+    public Approvals.ApprovalView requestApproval(UUID id, Approvals.RequestInput input, CurrentUser user) {
+        OfferView offer = require(id).toView();
+        if (offer.status() == OfferStatus.PUBLISHED) {
+            throw ApiException.conflict("offer.already_published", "L'offre est déjà publiée");
+        }
+        if (offer.status() == OfferStatus.ARCHIVED) {
+            throw ApiException.conflict("offer.archived", "Une offre archivée n'est plus modifiable");
+        }
+        requirePublishable(offer);
+        return approvals.request(offer, input, user);
+    }
+
+    public void cancelApproval(UUID id) {
+        approvals.cancel(require(id).getId());
     }
 
     public OfferView close(UUID id) {
@@ -236,7 +263,7 @@ public class OfferService implements OfferCatalog {
         if (offer.description() == null || offer.description().isBlank()) {
             throw ApiException.badRequest("offer.description_required", "Ajoutez une description avant de publier");
         }
-        if (offer.workMode() != ma.talenthub.offers.WorkMode.REMOTE && (offer.city() == null || offer.city().isBlank())) {
+        if (offer.workMode() != WorkMode.REMOTE && (offer.city() == null || offer.city().isBlank())) {
             throw ApiException.badRequest("offer.city_required", "Indiquez la ville, sauf pour un poste à distance");
         }
         if (offer.closesOn() != null && offer.closesOn().isBefore(today())) {
@@ -291,12 +318,15 @@ public class OfferService implements OfferCatalog {
                     ? question.options().stream().map(String::strip).distinct().toList()
                     : List.of();
             if (question.type() == QuestionType.CHOICE && options.size() < 2) {
-                throw ApiException.badRequest("offer.question_options", "Une question à choix a au moins deux options");
+                throw ApiException.badRequest("offer.question_options",
+                        "Une question à choix a au moins deux options");
             }
             boolean eliminatory = question.eliminatory() && question.type() != QuestionType.TEXT;
             List<String> accepted = List.of();
             if (eliminatory && question.type() != QuestionType.NUMBER) {
-                Set<String> allowed = question.type() == QuestionType.YES_NO ? Set.of("yes", "no") : Set.copyOf(options);
+                Set<String> allowed = question.type() == QuestionType.YES_NO
+                        ? Set.of("yes", "no")
+                        : Set.copyOf(options);
                 accepted = question.acceptedAnswers() == null
                         ? List.of()
                         : question.acceptedAnswers().stream().map(String::strip).filter(allowed::contains).toList();

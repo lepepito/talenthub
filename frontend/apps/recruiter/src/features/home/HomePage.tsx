@@ -9,7 +9,7 @@ import { useOffersQuery, useUsersQuery } from '../../api/api';
 import { useAppSelector } from '../../app/store';
 import { PageHeader } from '../../ui/PageHeader';
 import { BillingAlert } from '../billing/BillingAlert';
-import { MentionsBlock, RemindersBlock } from './Followups';
+import { ApprovalsBlock, MentionsBlock, RemindersBlock } from './Followups';
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -35,6 +35,7 @@ export function HomePage() {
         description={support ? t('home.supportIntro') : isAdmin ? t('home.intro') : undefined}
       />
       {isAdmin && <BillingAlert />}
+      <ApprovalsBlock />
       <MentionsBlock />
       <RemindersBlock />
       {steps.length > 0 && (

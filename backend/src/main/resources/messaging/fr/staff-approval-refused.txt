@@ -1,0 +1,7 @@
+Offre refusée : {{offer.title}}
+
+{{sender.name}} a refusé l'offre « {{offer.title}} » à l'étape « {{stage.name}} » :
+
+{{approval.comment}}
+
+Ouvrir l'offre : {{recruiterUrl}}

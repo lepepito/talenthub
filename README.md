@@ -39,6 +39,11 @@ Zimbra, Fastmail…). Google Agenda et Microsoft 365 exigent OAuth et ne sont pa
 Le Maroc est revenu à l'heure UTC+0 le 20 septembre 2026 : la machine qui exécute l'application
 doit avoir la base des fuseaux horaires 2026c ou plus récente (JDK 25.0.5 ou mise à jour `tzdata`).
 
+## Validation des offres
+
+Chaque entreprise peut exiger qu'une offre soit validée (budget, direction…) avant sa publication, en
+une à cinq étapes. Voir [docs/validation-offres.md](docs/validation-offres.md).
+
 ## Diffusion des offres
 
 Les offres ouvertes sont publiées en flux XML et JSON pour les sites d'emploi, chaque canal est reconnu

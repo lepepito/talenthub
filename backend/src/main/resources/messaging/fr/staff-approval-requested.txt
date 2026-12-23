@@ -1,0 +1,5 @@
+Validation demandée : {{offer.title}}
+
+{{sender.name}} demande votre validation pour l'offre « {{offer.title}} » (étape : {{stage.name}}).
+
+Décider : {{recruiterUrl}}

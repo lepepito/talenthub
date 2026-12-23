@@ -1,0 +1,7 @@
+رُفض العرض: {{offer.title}}
+
+رفض {{sender.name}} عرض «{{offer.title}}» في مرحلة «{{stage.name}}»:
+
+{{approval.comment}}
+
+فتح العرض: {{recruiterUrl}}

@@ -1,6 +1,7 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
-import i18n from '../i18n';
+import i18n, { ready } from '../i18n';
 
 afterEach(cleanup);
-void i18n.changeLanguage('fr');
+await ready;
+await i18n.changeLanguage('fr');

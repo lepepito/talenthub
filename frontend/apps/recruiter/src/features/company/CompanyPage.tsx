@@ -22,6 +22,7 @@ import { Section } from '../../ui/Section';
 import { useToast } from '../../ui/Toast';
 import { DefaultPipeline } from '../pipeline/OfferPipeline';
 import { RetentionStatus } from '../privacy/RetentionStatus';
+import { ApprovalCircuit } from '../approvals/ApprovalCircuit';
 import { Distribution } from './Distribution';
 import { LogoField } from './LogoField';
 
@@ -41,6 +42,11 @@ export function CompanyPage() {
           <Section title={t('privacy.retention.title')} hint={t('privacy.retention.hint')}>
             <RetentionStatus />
           </Section>
+        </Box>
+      )}
+      {isAdmin && (
+        <Box sx={{ maxWidth: 760, mt: 4 }}>
+          <ApprovalCircuit />
         </Box>
       )}
       <Box sx={{ maxWidth: 760, mt: 4 }}>

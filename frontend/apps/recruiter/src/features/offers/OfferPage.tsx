@@ -9,13 +9,21 @@ import Tabs from '@mui/material/Tabs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { useDeleteOfferMutation, useOfferActionMutation, useOfferQuery, useUpdateOfferMutation } from '../../api/api';
+import {
+  useDeleteOfferMutation,
+  useOfferActionMutation,
+  useOfferApprovalQuery,
+  useOfferQuery,
+  useUpdateOfferMutation,
+} from '../../api/api';
 import { errorMessage } from '../../api/errors';
 import type { Offer, OfferData } from '../../api/types';
 import { useAppSelector } from '../../app/store';
 import { formatDate } from '../../i18n/format';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { ApplicationsBoard } from '../applications/ApplicationsBoard';
+import { ApprovalBanner } from '../approvals/ApprovalBanner';
+import { RequestDialog } from '../approvals/RequestDialog';
 import { OfferPipeline } from '../pipeline/OfferPipeline';
 import { PageHeader } from '../../ui/PageHeader';
 import { useToast } from '../../ui/Toast';
@@ -50,6 +58,8 @@ function OfferDetails({ offer }: { offer: Offer }) {
   const [deleteOffer] = useDeleteOfferMutation();
   const [confirm, setConfirm] = useState<'close' | 'delete' | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  const { data: approval } = useOfferApprovalQuery(offer.id);
   const canWrite = role !== 'HIRING_MANAGER';
   const [params, setParams] = useSearchParams();
   // Un brouillon s'ouvre sur l'annonce ; ensuite, ce sont les candidatures qui comptent.
@@ -83,13 +93,20 @@ function OfferDetails({ offer }: { offer: Offer }) {
     void navigate('/offres');
   };
 
-  // Publier enregistre d'abord les changements affichés, pour ne pas publier une version ancienne.
+  // Publier (ou demander la validation) enregistre d'abord les changements affichés, pour ne pas
+  // porter sur une version ancienne.
   const publish = async (data: OfferData, dirty: boolean) => {
     if (dirty && !(await save(data))) return;
     await run('publish');
   };
+  const askApproval = async (data: OfferData, dirty: boolean) => {
+    if (dirty && !(await save(data))) return;
+    setRequesting(true);
+  };
 
   const status = offer.status;
+  const notPublished = status === 'DRAFT' || status === 'CLOSED';
+  const needsApproval = approval?.required && !approval.publishable;
   return (
     <Box sx={{ maxWidth: tab === 'candidatures' ? 'none' : 760 }}>
       <PageHeader
@@ -128,6 +145,14 @@ function OfferDetails({ offer }: { offer: Offer }) {
         {offer.closesOn && <span>{t('offers.closesOnLabel', { date: formatDate(offer.closesOn, i18n.language) })}</span>}
       </Box>
 
+      {notPublished && approval?.required && (
+        <ApprovalBanner
+          offerId={offer.id}
+          state={approval}
+          canWrite={canWrite}
+          onPrepare={tab === 'annonce' ? undefined : () => setParams({ onglet: 'annonce' }, { replace: true })}
+        />
+      )}
       <Tabs
         value={tab}
         onChange={(_, value: TabName) => setParams({ onglet: value }, { replace: true })}
@@ -150,17 +175,29 @@ function OfferDetails({ offer }: { offer: Offer }) {
           saving={saving}
           error={error}
           onSubmit={(data) => void save(data)}
-          actions={(data, dirty) =>
-            canWrite &&
-            (status === 'DRAFT' || status === 'CLOSED') && (
+          actions={(data, dirty) => {
+            if (!canWrite || !notPublished) return false;
+            if (needsApproval) {
+              return (
+                approval.approval?.status !== 'PENDING' && (
+                  <Button variant="contained" disabled={saving} onClick={() => void askApproval(data(), dirty)}>
+                    {t('approvals.request')}
+                  </Button>
+                )
+              );
+            }
+            return (
               <Button variant="contained" disabled={acting || saving} onClick={() => void publish(data(), dirty)}>
                 {t(status === 'DRAFT' ? 'offers.publish' : 'offers.republish')}
               </Button>
-            )
-          }
+            );
+          }}
         />
       </Box>
 
+      {requesting && (
+        <RequestDialog offerId={offer.id} currency={offer.salaryCurrency} onClose={() => setRequesting(false)} />
+      )}
       {sharing && <ShareDialog slug={offer.slug} onClose={() => setSharing(false)} />}
       {confirm === 'close' && (
         <ConfirmDialog

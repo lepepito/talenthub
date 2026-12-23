@@ -1,0 +1,5 @@
+Job approved: {{offer.title}}
+
+The job “{{offer.title}}” has been approved. You can publish it.
+
+Open the job: {{recruiterUrl}}

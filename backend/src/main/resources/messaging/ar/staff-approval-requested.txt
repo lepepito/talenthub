@@ -1,0 +1,5 @@
+طلب مصادقة: {{offer.title}}
+
+يطلب {{sender.name}} مصادقتكم على عرض «{{offer.title}}» (المرحلة: {{stage.name}}).
+
+اتخاذ القرار: {{recruiterUrl}}

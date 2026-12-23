@@ -5,14 +5,55 @@ import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useMentionsQuery } from '../../api/api';
+import { useMentionsQuery, usePendingApprovalsQuery } from '../../api/api';
 import type { MentionItem } from '../../api/types';
 import { useAppSelector } from '../../app/store';
-import { formatDateTime } from '../../i18n/format';
+import { formatDate, formatDateTime } from '../../i18n/format';
 import { ReminderList } from '../talent/ReminderList';
 import { useDueReminders } from '../talent/useDueReminders';
 
 const SHOWN = 5;
+
+/** Les offres qui attendent ma validation. */
+export function ApprovalsBlock() {
+  const { t, i18n } = useTranslation();
+  const support = useAppSelector((s) => Boolean(s.auth.support));
+  const { data: waiting = [] } = usePendingApprovalsQuery(undefined, { skip: support });
+  if (waiting.length === 0) return null;
+
+  return (
+    <Block title={t('home.approvals')}>
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {waiting.map((item) => (
+          <Box
+            component="li"
+            key={item.id}
+            sx={{ position: 'relative', py: 1.25, borderTop: 1, borderColor: 'divider' }}
+          >
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              <MuiLink
+                component={Link}
+                to={`/validations/${item.id}`}
+                color="inherit"
+                underline="hover"
+                sx={{ '&::after': { content: '""', position: 'absolute', inset: 0 } }}
+              >
+                <bdi>{item.offerTitle}</bdi>
+              </MuiLink>
+            </Typography>
+            <Typography variant="body2" color="textSecondary">
+              {t('home.approvalLine', {
+                label: item.stepName,
+                name: item.requestedByName,
+                date: formatDate(item.requestedAt, i18n.language),
+              })}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+    </Block>
+  );
+}
 
 /** Les notes où l'on est mentionné, les nouvelles d'abord. */
 export function MentionsBlock() {

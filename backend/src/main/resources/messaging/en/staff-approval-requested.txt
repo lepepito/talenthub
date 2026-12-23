@@ -1,0 +1,5 @@
+Approval requested: {{offer.title}}
+
+{{sender.name}} is asking you to approve the job “{{offer.title}}” (step: {{stage.name}}).
+
+Decide: {{recruiterUrl}}

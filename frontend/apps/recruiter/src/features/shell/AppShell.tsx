@@ -24,7 +24,12 @@ import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { useLogoutMutation, useMentionsQuery, usePendingEvaluationsQuery } from '../../api/api';
+import {
+  useLogoutMutation,
+  useMentionsQuery,
+  usePendingApprovalsQuery,
+  usePendingEvaluationsQuery,
+} from '../../api/api';
 import { useAppSelector } from '../../app/store';
 import { Highlight } from '../../ui/Highlight';
 import { LanguageSelect } from '../../ui/LanguageSelect';
@@ -111,6 +116,10 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 
   const { data: mentions = [] } = useMentionsQuery(undefined, { pollingInterval: 60_000, skip: platform || support });
   const unreadMentions = mentions.filter((mention) => mention.unread).length;
+  const { data: approvals = [] } = usePendingApprovalsQuery(undefined, {
+    pollingInterval: 60_000,
+    skip: platform || support,
+  });
   const dueReminders = useDueReminders().length;
 
   const platformLinks = [
@@ -119,7 +128,7 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
     { to: '/plateforme/journal', label: t('nav.audit'), icon: HistoryOutlined, visible: true },
   ];
   const companyLinks = [
-    { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true, count: unreadMentions },
+    { to: '/', label: t('nav.home'), icon: HomeOutlined, visible: true, count: unreadMentions + approvals.length },
     { to: '/pilotage', label: t('nav.dashboard'), icon: InsightsOutlined, visible: true },
     { to: '/offres', label: t('nav.offers'), icon: WorkOutlineRounded, visible: true },
     { to: '/candidats', label: t('nav.candidates'), icon: PersonSearchOutlined, visible: user?.role !== 'HIRING_MANAGER' },

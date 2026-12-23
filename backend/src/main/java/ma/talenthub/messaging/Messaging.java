@@ -52,6 +52,11 @@ public interface Messaging {
     /** Une relance à faire aujourd'hui. */
     String STAFF_REMINDER = "staff-reminder";
 
+    /** Circuit de validation d'une offre : décision attendue, puis réponse à la personne qui l'a demandée. */
+    String STAFF_APPROVAL_REQUESTED = "staff-approval-requested";
+    String STAFF_APPROVAL_GRANTED = "staff-approval-granted";
+    String STAFF_APPROVAL_REFUSED = "staff-approval-refused";
+
     /** Demander à un candidat s'il accepte que son profil soit gardé. */
     String TALENT_POOL_REQUEST = "talent-pool-request";
 

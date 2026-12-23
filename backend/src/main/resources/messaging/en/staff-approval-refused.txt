@@ -1,0 +1,7 @@
+Job rejected: {{offer.title}}
+
+{{sender.name}} rejected the job “{{offer.title}}” at the step “{{stage.name}}”:
+
+{{approval.comment}}
+
+Open the job: {{recruiterUrl}}

@@ -1,0 +1,5 @@
+Offre validée : {{offer.title}}
+
+L'offre « {{offer.title}} » est validée. Vous pouvez la publier.
+
+Ouvrir l'offre : {{recruiterUrl}}

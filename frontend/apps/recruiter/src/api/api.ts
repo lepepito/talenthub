@@ -8,6 +8,9 @@ import type {
   ApiKey,
   ApplicationDetail,
   ApplicationEvaluations,
+  Approval,
+  ApprovalDetail,
+  ApprovalRule,
   AuditEvent,
   BillingDetails,
   Board,
@@ -36,11 +39,13 @@ import type {
   Note,
   Notes,
   Offer,
+  OfferApprovalState,
   OfferCounts,
   OfferData,
   OfferStatus,
   Page,
   PartnerChannel,
+  PendingApproval,
   PendingEvaluation,
   Plan,
   Pool,
@@ -94,7 +99,7 @@ function changed(offerId: string, ids: string[]) {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'ApiKeys'],
+  tagTypes: ['Users', 'Company', 'Audit', 'Offers', 'Board', 'Application', 'Counts', 'Pipeline', 'Templates', 'Cv', 'Score', 'Duplicates', 'Interviews', 'Agenda', 'Retention', 'Search', 'Evaluations', 'Scorecard', 'Dashboard', 'Expenses', 'Subscription', 'Invoices', 'Platform', 'Plans', 'Notes', 'Mentions', 'Tags', 'Talent', 'Pools', 'PoolMembers', 'Reminders', 'ApiKeys', 'ApprovalRules', 'Approvals'],
   endpoints: (build) => ({
     restoreSession: build.mutation<boolean, void>({
       queryFn: async (_, queryApi) => ({ data: await refreshSession(queryApi) }),
@@ -183,15 +188,47 @@ export const api = createApi({
     }),
     updateOffer: build.mutation<Offer, OfferData & { id: string }>({
       query: ({ id, ...body }) => ({ url: `/offers/${id}`, method: 'PUT', body }),
-      invalidatesTags: (_result, _error, { id }) => [{ type: 'Offers', id }, { type: 'Offers', id: 'LIST' }, 'Audit'],
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'Offers', id }, { type: 'Offers', id: 'LIST' }, 'Approvals', 'Audit'],
     }),
     offerAction: build.mutation<Offer, { id: string; action: 'publish' | 'close' | 'archive' | 'duplicate' }>({
       query: ({ id, action }) => ({ url: `/offers/${id}/${action}`, method: 'POST' }),
-      invalidatesTags: (_result, _error, { id }) => [{ type: 'Offers', id }, { type: 'Offers', id: 'LIST' }, 'Audit'],
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'Offers', id }, { type: 'Offers', id: 'LIST' }, 'Approvals', 'Audit'],
     }),
     deleteOffer: build.mutation<void, string>({
       query: (id) => ({ url: `/offers/${id}`, method: 'DELETE' }),
       invalidatesTags: [{ type: 'Offers', id: 'LIST' }, 'Audit'],
+    }),
+    approvalRules: build.query<ApprovalRule[], void>({
+      query: () => '/offer-approval-rules',
+      providesTags: ['ApprovalRules'],
+    }),
+    saveApprovalRules: build.mutation<ApprovalRule[], { name: string; approverId: string }[]>({
+      query: (steps) => ({ url: '/offer-approval-rules', method: 'PUT', body: { steps } }),
+      invalidatesTags: ['ApprovalRules', 'Approvals', 'Audit'],
+    }),
+    offerApproval: build.query<OfferApprovalState, string>({
+      query: (offerId) => `/offers/${offerId}/approval`,
+      providesTags: ['Approvals'],
+    }),
+    requestApproval: build.mutation<Approval, { offerId: string; note?: string; budget?: number }>({
+      query: ({ offerId, ...body }) => ({ url: `/offers/${offerId}/approval`, method: 'POST', body }),
+      invalidatesTags: ['Approvals', 'Audit'],
+    }),
+    cancelApproval: build.mutation<void, string>({
+      query: (offerId) => ({ url: `/offers/${offerId}/approval`, method: 'DELETE' }),
+      invalidatesTags: ['Approvals', 'Audit'],
+    }),
+    pendingApprovals: build.query<PendingApproval[], void>({
+      query: () => '/approvals',
+      providesTags: ['Approvals'],
+    }),
+    approval: build.query<ApprovalDetail, string>({
+      query: (id) => `/approvals/${id}`,
+      providesTags: ['Approvals'],
+    }),
+    decideApproval: build.mutation<Approval, { id: string; approve: boolean; comment?: string }>({
+      query: ({ id, ...body }) => ({ url: `/approvals/${id}/decision`, method: 'POST', body }),
+      invalidatesTags: ['Approvals', 'Audit'],
     }),
     apiKeys: build.query<ApiKey[], void>({
       query: () => '/api-keys',
@@ -752,6 +789,14 @@ export const {
   useDeleteOfferMutation,
   useCompanySiteQuery,
   useApiKeysQuery,
+  useApprovalRulesQuery,
+  useSaveApprovalRulesMutation,
+  useOfferApprovalQuery,
+  useRequestApprovalMutation,
+  useCancelApprovalMutation,
+  usePendingApprovalsQuery,
+  useApprovalQuery,
+  useDecideApprovalMutation,
   useCreateApiKeyMutation,
   useRevokeApiKeyMutation,
   useUploadLogoMutation,

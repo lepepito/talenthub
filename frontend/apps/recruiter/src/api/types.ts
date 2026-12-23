@@ -13,6 +13,81 @@ export interface User {
   lastLoginAt: string | null;
 }
 
+export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+export type ApprovalDecision = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface ApprovalRule {
+  name: string;
+  approverId: string;
+  approverName: string;
+  approverActive: boolean;
+}
+
+export interface ApprovalStep {
+  name: string;
+  approverId: string;
+  approverName: string | null;
+  decision: ApprovalDecision;
+  comment: string | null;
+  decidedAt: string | null;
+}
+
+export interface Approval {
+  id: string;
+  offerId: string;
+  status: ApprovalStatus;
+  requestedBy: string;
+  requestedByName: string | null;
+  requestedAt: string;
+  note: string | null;
+  budget: number | null;
+  currency: string;
+  steps: ApprovalStep[];
+  currentStep: number | null;
+  decidedAt: string | null;
+  offerChanged: boolean;
+  canDecide: boolean;
+}
+
+export interface OfferApprovalState {
+  required: boolean;
+  publishable: boolean;
+  outdated: boolean;
+  approval: Approval | null;
+}
+
+export interface ApprovalDetail {
+  approval: Approval;
+  offer: {
+    id: string;
+    title: string;
+    status: OfferStatus;
+    department: string | null;
+    city: string | null;
+    country: string;
+    workMode: WorkMode;
+    contractType: ContractType;
+    durationMonths: number | null;
+    salaryMin: number | null;
+    salaryMax: number | null;
+    salaryCurrency: string;
+    salaryPeriod: 'MONTH' | 'YEAR';
+    description: string;
+    closesOn: string | null;
+    recruiterName: string | null;
+    managerName: string | null;
+  };
+}
+
+export interface PendingApproval {
+  id: string;
+  offerId: string;
+  offerTitle: string;
+  stepName: string;
+  requestedByName: string | null;
+  requestedAt: string;
+}
+
 export type PartnerChannel = 'JOB_BOARD' | 'SOCIAL_NETWORK' | 'REFERRAL' | 'AGENCY';
 
 /** Clé d'un partenaire qui envoie des candidatures ; {@code hint} en montre les derniers caractères. */
